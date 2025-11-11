@@ -42,10 +42,7 @@ const NavigationScreen: React.FC<Props> = ({ navigation }) => {
     <View 
       style={styles.wrapper} // This style is set to a black background to simulate the live feed area
     >
-      {/* 💡 CAMERA STREAMING PLACEMENT 
-        In a real app, this is where you would place your camera module (e.g., <Camera /> or <ExpoCamera />).
-        It should be styled to fill the container: style={{ flex: 1, ... }}
-      */}
+      {}
       
       <View style={styles.overlay}>
         <View style={styles.header}>
