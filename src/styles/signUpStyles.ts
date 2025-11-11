@@ -8,11 +8,6 @@ export default StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 40,
   },
-  formCard: {
-    borderRadius: 18,
-    padding: 14,
-    marginTop: 20,
-  },
   input: {
     height: 56,
     borderRadius: 10,
@@ -24,14 +19,33 @@ export default StyleSheet.create({
     color: "#333",
   },
   bigSignUpBtn: {
-    marginTop: 24,
-    borderRadius: 18,
-    paddingVertical: 14,
+    marginTop: 12,
+    borderRadius: 12,
+    paddingVertical: 12,
     alignItems: "center",
   },
   footerText: {
-    marginTop: 18,
-    fontSize: 16,
-    textAlign: "center",
+    fontSize: 15,
+    color: "#333",
+  },
+  profileSelector: {
+    marginTop: 12,
+    borderWidth: 1,
+    borderColor: "#e6e1e1",
+    borderRadius: 10,
+    padding: 12,
+    backgroundColor: "#fafafa",
+  },
+  passwordContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#e6e1e1",
+    borderRadius: 10,
+    marginBottom: 14,
+    paddingRight: 12,
+  },
+  showHideButton: {
+    paddingHorizontal: 10,
   },
 });

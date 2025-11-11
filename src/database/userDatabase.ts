@@ -118,3 +118,25 @@ export async function validateUser(
     return null;
   }
 }
+
+// ───────────────────────────────────────────────
+// Reset password
+// ───────────────────────────────────────────────
+export function resetPassword(email: string, newPassword: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `UPDATE users SET password = ? WHERE email = ?;`,
+        [newPassword, email],
+        (_, res) => {
+          if (res.rowsAffected > 0) resolve();
+          else reject(new Error("No user found with this email."));
+        },
+        (_, err) => {
+          reject(err);
+          return false;
+        }
+      );
+    });
+  });
+}

@@ -15,6 +15,8 @@ import common from "../styles/commonStyles";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/AppNavigator";
 import { initUserTable, validateUser } from "../database/userDatabase";
+// 1. Import the icon library
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons'; 
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignIn">;
 
@@ -32,6 +34,9 @@ const SignInScreen: React.FC<Props> = ({ navigation }) => {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  // 2. Add state for password visibility
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+
 
   const handleSignIn = async () => {
     if (!email || !password) {
@@ -46,13 +51,28 @@ const SignInScreen: React.FC<Props> = ({ navigation }) => {
         return;
       }
       Alert.alert("Welcome", `Hello ${user.fullname}`, [
-        { text: "OK", onPress: () => navigation.navigate("Intro") },
+        { text: "OK", onPress: () => navigation.navigate("Home") },
       ]);
     } catch (err) {
       console.warn(err);
       Alert.alert("Error", "Sign in failed.");
     }
   };
+  
+  const passwordInputStyle = {
+    flex: 1,
+    height: 50, // Assuming height from signInStyles.input
+    paddingHorizontal: 0, // Reset padding as it's handled by the container
+    marginBottom: 0, // Crucial: Remove margin from TextInput inside flex container
+    marginLeft: 14, // Add left margin for spacing
+    color: '#111', // Assuming text color
+  };
+  
+  const showHideButtonStyle = {
+    paddingLeft: 10,
+    paddingVertical: 5,
+  };
+
 
   return (
     <KeyboardAvoidingView
@@ -69,6 +89,7 @@ const SignInScreen: React.FC<Props> = ({ navigation }) => {
       </View>
 
       <View style={{ marginTop: 20 }}>
+        {/* Email Input */}
         <TextInput
           placeholder="abc@email.com"
           placeholderTextColor="#9b9b9b"
@@ -79,25 +100,44 @@ const SignInScreen: React.FC<Props> = ({ navigation }) => {
           style={signInStyles.input}
         />
 
-        <TextInput
-          placeholder="Your password"
-          placeholderTextColor="#9b9b9b"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          style={signInStyles.input}
-        />
+        {/* Password with toggle (New Container) */}
+        <View style={signInStyles.passwordContainer}>
+          <TextInput
+            placeholder="Your password"
+            placeholderTextColor="#9b9b9b"
+            value={password}
+            onChangeText={setPassword}
+            // Use the state to control visibility
+            secureTextEntry={!isPasswordVisible}
+            // Use local style to make it stretch and remove vertical margin
+            style={passwordInputStyle} 
+          />
+          <TouchableOpacity
+            onPress={() => setIsPasswordVisible(!isPasswordVisible)}
+            style={showHideButtonStyle}
+          >
+            {/* Icon logic */}
+            <MaterialIcons 
+              name={isPasswordVisible ? "visibility-off" : "visibility"} 
+              size={24} 
+              color="#c81b1b" 
+            />
+          </TouchableOpacity>
+        </View>
 
-        <TouchableOpacity
-          onPress={() =>
-            Alert.alert("Forgot Password", "Forgot password flow not implemented.")
-          }
-        >
-          <Text style={{ color: "#1b1b1b", marginBottom: 10 }}>
-            Forgot Password?
+        <TouchableOpacity onPress={() => navigation.navigate("ResetPassword")}>
+          <Text
+            style={{
+            color: "#c81b1b",
+            fontWeight: "600",
+            marginBottom: 10,
+            textAlign: "right",
+          }}
+          > 
+          Forgot Password?
           </Text>
         </TouchableOpacity>
-
+        
         <TouchableOpacity
           style={[common.primaryButton, signInStyles.signInBtn]}
           onPress={handleSignIn}

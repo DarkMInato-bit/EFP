@@ -18,6 +18,18 @@ export default StyleSheet.create({
     fontSize: 16,
     color: "#333",
   },
+  passwordContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#e6e1e1",
+    borderRadius: 10,
+    marginBottom: 14,
+    paddingRight: 12,
+  },
+  howHideButton: {
+    paddingHorizontal: 10,
+  },
   signInBtn: {
     marginTop: 12,
     borderRadius: 12,
