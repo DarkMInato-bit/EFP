@@ -103,7 +103,9 @@ export async function initTripsTable(): Promise<void> {
 // Save a new trip
 // ───────────────────────────────────────────────
 export async function saveTrip(trip: Omit<Trip, "id">): Promise<void> {
-  const { location, date, time, distance, user_email } = trip;
+  const { location, date, time, distance } = trip;
+  const user_email = await getSessionEmail();
+
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -120,14 +122,15 @@ export async function saveTrip(trip: Omit<Trip, "id">): Promise<void> {
 }
 
 // ───────────────────────────────────────────────
-// Get all trips
+// Get all trips for current user
 // ───────────────────────────────────────────────
 export async function getTrips(): Promise<Trip[]> {
+  const email = await getSessionEmail();
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT * FROM trips ORDER BY id DESC;`,
-        [],
+        `SELECT * FROM trips WHERE user_email = ? OR user_email IS NULL ORDER BY id DESC;`,
+        [email],
         (_, res) => {
           const trips: Trip[] = [];
           for (let i = 0; i < res.rows.length; i++) {
@@ -145,14 +148,15 @@ export async function getTrips(): Promise<Trip[]> {
 }
 
 // ───────────────────────────────────────────────
-// Get recent trips (top 3)
+// Get recent trips (top 3) for current user
 // ───────────────────────────────────────────────
 export async function getRecentTrips(): Promise<Trip[]> {
+  const email = await getSessionEmail();
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT * FROM trips ORDER BY id DESC LIMIT 3;`,
-        [],
+        `SELECT * FROM trips WHERE user_email = ? OR user_email IS NULL ORDER BY id DESC LIMIT 3;`,
+        [email],
         (_, res) => {
           const trips: Trip[] = [];
           for (let i = 0; i < res.rows.length; i++) {
@@ -413,12 +417,13 @@ export function updateUser(
 // ───────────────────────────────────────────────
 // Get user stats
 // ───────────────────────────────────────────────
-export async function getUserStats(email: string): Promise<{ trips: number; distance: number }> {
+export async function getUserStats(email: string | null): Promise<{ trips: number; distance: number }> {
+  const userEmail = email || await getSessionEmail();
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         `SELECT COUNT(*) as count, SUM(CAST(distance as REAL)) as totalDist FROM trips WHERE user_email = ? OR user_email IS NULL;`,
-        [email],
+        [userEmail],
         (_, res) => {
           const stats = res.rows.item(0);
           resolve({
@@ -481,12 +486,13 @@ export async function saveNotification(notification: Omit<Notification, "id">): 
   });
 }
 
-export async function getNotifications(email: string): Promise<Notification[]> {
+export async function getNotifications(email: string | null): Promise<Notification[]> {
+  const userEmail = email || await getSessionEmail();
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         `SELECT * FROM notifications WHERE user_email = ? OR user_email IS NULL ORDER BY id DESC;`,
-        [email],
+        [userEmail],
         (_, res) => {
           const notifications: Notification[] = [];
           for (let i = 0; i < res.rows.length; i++) {
@@ -527,13 +533,20 @@ export async function initMetadataTable(): Promise<void> {
   });
 }
 
-export async function setMetadata(email: string, key: string, value: string): Promise<void> {
+export async function getMetadata(email: string | null, key: string): Promise<string | null> {
+  const userEmail = email || 'global';
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `INSERT OR REPLACE INTO app_metadata (user_email, key, value) VALUES (?, ?, ?);`,
-        [email, key, value],
-        () => resolve(),
+        `SELECT value FROM app_metadata WHERE user_email = ? AND key = ?;`,
+        [userEmail, key],
+        (_, res) => {
+          if (res.rows.length > 0) {
+            resolve(res.rows.item(0).value);
+          } else {
+            resolve(null);
+          }
+        },
         (_, err) => {
           reject(err);
           return false;
@@ -543,19 +556,14 @@ export async function setMetadata(email: string, key: string, value: string): Pr
   });
 }
 
-export async function getMetadata(email: string, key: string): Promise<string | null> {
+export async function setMetadata(email: string | null, key: string, value: string): Promise<void> {
+  const userEmail = email || 'global';
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT value FROM app_metadata WHERE user_email = ? AND key = ?;`,
-        [email, key],
-        (_, res) => {
-          if (res.rows.length > 0) {
-            resolve(res.rows.item(0).value);
-          } else {
-            resolve(null);
-          }
-        },
+        `INSERT OR REPLACE INTO app_metadata (user_email, key, value) VALUES (?, ?, ?);`,
+        [userEmail, key, value],
+        () => resolve(),
         (_, err) => {
           reject(err);
           return false;

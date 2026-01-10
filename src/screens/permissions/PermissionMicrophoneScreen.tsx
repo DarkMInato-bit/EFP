@@ -4,6 +4,8 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/AppNavigator';
 import { COLORS } from '../../styles/theme/theme';
 import styles from '../../styles/screens/permissions/permissionMicrophone';
+import { Camera } from 'react-native-vision-camera';
+import { setMetadata } from '../../database/userDatabase';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PermissionMicrophone'>;
 
@@ -42,11 +44,18 @@ const PermissionMicrophoneScreen: React.FC<Props> = ({ navigation }) => {
     }).start();
   };
 
-  const handleAllow = () => {
+  const handleAllow = async () => {
+    try {
+      await Camera.requestMicrophonePermission();
+    } catch (err) {
+      console.warn(err);
+    }
+    await setMetadata(null, "hasSeenPermissions", "true");
     navigation.navigate('UserSelection', {});
   };
 
-  const handleDeny = () => {
+  const handleDeny = async () => {
+    await setMetadata(null, "hasSeenPermissions", "true");
     navigation.navigate('UserSelection', {});
   };
 

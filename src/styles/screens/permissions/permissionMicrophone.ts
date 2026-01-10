@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
-import { COLORS } from '../../theme/globalStyles';
+import { COLORS, BORDER_RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { scale, moderateScale, verticalScale } from '../../../utils/responsive';
 
 const styles = StyleSheet.create({
   wrapper: {
@@ -10,7 +11,7 @@ const styles = StyleSheet.create({
     flex: 1.2,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingTop: 40,
+    paddingTop: verticalScale(40),
   },
   illustration: {
     width: '80%',
@@ -19,53 +20,53 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     flex: 1,
-    paddingHorizontal: 30,
+    paddingHorizontal: SPACING.xl,
     alignItems: 'center',
     justifyContent: 'flex-start',
   },
   title: {
-    fontSize: 32,
+    fontSize: TYPOGRAPHY.h1,
     fontWeight: '900',
     textAlign: 'center',
     color: '#111',
     letterSpacing: -0.5,
   },
   subtitle: {
-    fontSize: 17,
+    fontSize: TYPOGRAPHY.body + 1,
     textAlign: 'center',
     color: '#555',
-    marginTop: 15,
-    lineHeight: 24,
+    marginTop: SPACING.md,
+    lineHeight: scale(24),
     opacity: 0.8,
   },
   footer: {
-    paddingHorizontal: 25,
-    paddingBottom: 50,
+    paddingHorizontal: SPACING.lg,
+    paddingBottom: verticalScale(50),
   },
   primaryButton: {
     backgroundColor: COLORS.primary,
-    borderRadius: 20,
-    paddingVertical: 18,
+    borderRadius: BORDER_RADIUS.lg,
+    paddingVertical: SPACING.md,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 6 },
+    shadowOffset: { width: 0, height: scale(6) },
     shadowOpacity: 0.3,
-    shadowRadius: 10,
+    shadowRadius: scale(10),
     elevation: 8,
   },
   primaryButtonText: {
     color: '#FFFFFF',
-    fontSize: 18,
+    fontSize: TYPOGRAPHY.h6,
     fontWeight: '800',
   },
   secondaryButton: {
-    marginTop: 20,
+    marginTop: SPACING.md,
     alignItems: 'center',
   },
   secondaryButtonText: {
     color: '#3282B8',
-    fontSize: 16,
+    fontSize: TYPOGRAPHY.body,
     fontWeight: '700',
   },
 });

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, Animated, Image } from 'react-native';
+import { View, Text, TouchableOpacity, Animated, Image, PermissionsAndroid, Platform } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/AppNavigator';
 import { COLORS } from '../../styles/theme/theme';
@@ -42,7 +42,24 @@ const PermissionLocationScreen: React.FC<Props> = ({ navigation }) => {
     }).start();
   };
 
-  const handleAllow = () => {
+  const handleAllow = async () => {
+    if (Platform.OS === 'android') {
+      try {
+        await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+          {
+            title: "Location Permission",
+            message: "Eye For Blind needs access to your location for navigation.",
+            buttonNeutral: "Ask Me Later",
+            buttonNegative: "Cancel",
+            buttonPositive: "OK"
+          }
+        );
+      } catch (err) {
+        console.warn(err);
+      }
+    }
+    // Navigate regardless of result for now to keep flow moving
     navigation.navigate('PermissionCamera');
   };
 

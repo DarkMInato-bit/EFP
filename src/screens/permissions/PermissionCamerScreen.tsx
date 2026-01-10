@@ -4,6 +4,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/AppNavigator';
 import { COLORS } from '../../styles/theme/theme';
 import styles from '../../styles/screens/permissions/permissionCamera';
+import { Camera } from 'react-native-vision-camera';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PermissionCamera'>;
 
@@ -42,7 +43,12 @@ const PermissionCameraScreen: React.FC<Props> = ({ navigation }) => {
     }).start();
   };
 
-  const handleAllow = () => {
+  const handleAllow = async () => {
+    try {
+      await Camera.requestCameraPermission();
+    } catch (err) {
+      console.warn(err);
+    }
     navigation.navigate('PermissionMicrophone');
   };
 

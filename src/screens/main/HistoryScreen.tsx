@@ -59,7 +59,10 @@ const HistoryScreen: React.FC<Props> = ({ navigation }) => {
 
             <ScrollView
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={styles.listContainer}
+                contentContainerStyle={[
+                    styles.listContainer,
+                    { paddingBottom: Math.max(insets.bottom, 20) + 90 }
+                ]}
             >
                 <Text style={styles.sectionTitle}>Navigation Log</Text>
                 {trips.length > 0 ? (

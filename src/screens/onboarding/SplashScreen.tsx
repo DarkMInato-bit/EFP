@@ -5,7 +5,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/AppNavigator";
 import common from "../../styles/components/commonStyles";
 import Logo from "../../assets/logo.svg";
-import { initUserTable } from "../../database/userDatabase";
+import { initUserTable, initSessionTable, initMetadataTable, initTripsTable, initNotificationsTable, getSessionEmail, getMetadata } from "../../database/userDatabase";
 import { COLORS } from "../../styles/theme/theme";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Splash">;
@@ -16,9 +16,33 @@ const SplashScreen: React.FC<Props> = ({ navigation }) => {
   useEffect(() => {
     const initializeApp = async () => {
       try {
+        // Initialize tables
         await initUserTable();
+        await initSessionTable();
+        await initMetadataTable();
+        await initTripsTable();
+        await initNotificationsTable();
+
+        // Check if user has seen permissions
+        const hasSeenPermissions = await getMetadata(null, "hasSeenPermissions");
+
+        // Check if user is logged in
+        const sessionEmail = await getSessionEmail();
+
+        setTimeout(() => {
+          if (hasSeenPermissions !== "true") {
+            navigation.replace("PermissionLocation");
+          } else if (sessionEmail) {
+            navigation.replace("Main", { screen: "HomeTab" });
+          } else {
+            navigation.replace("Intro");
+          }
+        }, 1500);
+
       } catch (error) {
         console.error("Failed to initialize database", error);
+        // Fallback to Intro if something goes wrong
+        setTimeout(() => navigation.replace("Intro"), 1500);
       }
     };
 
@@ -26,16 +50,10 @@ const SplashScreen: React.FC<Props> = ({ navigation }) => {
 
     Animated.timing(fadeAnim, {
       toValue: 1,
-      duration: 1500,
+      duration: 1000,
       useNativeDriver: true,
     }).start();
-
-    const timer = setTimeout(() => {
-      navigation.replace("Intro");
-    }, 2500);
-
-    return () => clearTimeout(timer);
-  }, [fadeAnim, navigation]);
+  }, [navigation]);
 
   return (
     <View style={{ flex: 1, backgroundColor: COLORS.background, justifyContent: 'center', alignItems: 'center' }}>

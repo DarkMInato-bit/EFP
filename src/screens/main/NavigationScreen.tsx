@@ -3,7 +3,8 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { MainTabParamList } from '../../navigation/MainTabNavigator';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import { Camera, useCameraDevices } from 'react-native-vision-camera';
+import { useIsFocused } from '@react-navigation/native';
+import { Camera, useCameraDevice } from 'react-native-vision-camera';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from '../../styles/screens/main/navigationStyles';
 import { COLORS } from '../../styles/theme/theme';
@@ -15,9 +16,10 @@ const NavigationScreen: React.FC<Props> = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
   const params = route.params;
   const destinationText = params ? `Navigating to Plan Set` : 'Navigation Started';
-  const devices = useCameraDevices();
-  const device = devices.find((d) => d.position === 'back');
+  const device = useCameraDevice('back');
   const [hasPermission, setHasPermission] = useState(false);
+  const isFocused = useIsFocused();
+  const isActive = isFocused && hasPermission && !!device;
 
   // Request permissions and save trip
   useEffect(() => {
@@ -54,7 +56,8 @@ const NavigationScreen: React.FC<Props> = ({ navigation, route }) => {
         <Camera
           style={StyleSheet.absoluteFill}
           device={device}
-          isActive={true}
+          isActive={isActive}
+          photo={true}
         />
       ) : (
         <View style={[StyleSheet.absoluteFill, { backgroundColor: 'black', justifyContent: 'center', alignItems: 'center' }]}>
@@ -63,7 +66,7 @@ const NavigationScreen: React.FC<Props> = ({ navigation, route }) => {
       )}
 
       {/* Overlay and UI */}
-      <View style={[styles.overlay, { paddingTop: insets.top + 10 }]}>
+      <View style={[styles.overlay, { paddingTop: insets.top + 10, paddingBottom: Math.max(insets.bottom, 20) + 120 }]}>
         <View style={styles.header}>
           <Text style={styles.title}>{destinationText}</Text>
           <TouchableOpacity style={styles.speakerIcon}>

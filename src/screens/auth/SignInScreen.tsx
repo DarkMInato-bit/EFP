@@ -15,9 +15,10 @@ import common from "../../styles/components/commonStyles";
 import Logo from "../../assets/logo.svg";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/AppNavigator";
-import { validateUser } from "../../database/userDatabase";
+import { validateUser, setSession } from "../../database/userDatabase";
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import { COLORS } from "../../styles/theme/theme";
+import { COLORS, TYPOGRAPHY, SPACING, COMPONENT_SIZES } from "../../styles/theme/theme";
+import { scale, iconSize } from "../../utils/responsive";
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignIn">;
 
@@ -40,6 +41,10 @@ const SignInScreen: React.FC<Props> = ({ navigation }) => {
         Alert.alert("Sign in failed", "Invalid email or password.");
         return;
       }
+
+      // Set the session for persistent login
+      await setSession(user.email);
+
       Alert.alert("Welcome", `Hello ${user.fullname}`, [
         { text: "OK", onPress: () => navigation.navigate("Main", { screen: 'HomeTab' }) },
       ]);
@@ -51,35 +56,35 @@ const SignInScreen: React.FC<Props> = ({ navigation }) => {
 
   const passwordInputStyle = {
     flex: 1,
-    height: 50,
+    height: COMPONENT_SIZES.inputHeight,
     paddingHorizontal: 0,
     marginBottom: 0,
-    marginLeft: 14,
+    marginLeft: SPACING.sm,
     color: COLORS.textDark,
   };
 
   const showHideButtonStyle = {
-    paddingLeft: 10,
-    paddingVertical: 5,
+    paddingLeft: SPACING.sm,
+    paddingVertical: scale(5),
   };
 
   return (
     <KeyboardAvoidingView
-      style={[styles.wrapper, { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }]}
+      style={[styles.wrapper, { paddingTop: insets.top + scale(20), paddingBottom: insets.bottom + scale(20) }]}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
       <View style={{ alignItems: "center", marginTop: 20, marginBottom: 10 }}>
         <Logo style={common.logo} />
-        <Text style={{ fontSize: 32, fontWeight: "900", color: COLORS.textDark, letterSpacing: -0.5 }}>
+        <Text style={{ fontSize: TYPOGRAPHY.h1, fontWeight: "900", color: COLORS.textDark, letterSpacing: -0.5 }}>
           See Beyond Sight
         </Text>
-        <Text style={{ fontSize: 18, color: COLORS.textGray, marginTop: 4 }}>Sign in to continue</Text>
+        <Text style={{ fontSize: TYPOGRAPHY.h6, color: COLORS.textGray, marginTop: scale(4) }}>Sign in to continue</Text>
       </View>
 
       <View style={styles.card}>
         <View style={{ marginBottom: 10 }}>
-          <Text style={{ fontSize: 22, fontWeight: "800", color: COLORS.textDark }}>Sign In</Text>
+          <Text style={{ fontSize: TYPOGRAPHY.h4, fontWeight: "800", color: COLORS.textDark }}>Sign In</Text>
         </View>
 
         <TextInput
@@ -107,7 +112,7 @@ const SignInScreen: React.FC<Props> = ({ navigation }) => {
           >
             <MaterialIcons
               name={isPasswordVisible ? "visibility-off" : "visibility"}
-              size={24}
+              size={iconSize(24)}
               color={COLORS.primary}
             />
           </TouchableOpacity>

@@ -3,16 +3,13 @@ import {
     View,
     TouchableOpacity,
     StyleSheet,
-    Dimensions,
     Text,
 } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import { COLORS } from '../styles/theme/theme';
-
-const { width } = Dimensions.get('window');
-const TAB_BAR_HEIGHT = 70;
+import { COLORS, COMPONENT_SIZES, BORDER_RADIUS } from '../styles/theme/theme';
+import { scale, moderateScale, iconSize, fontSize, wp } from '../utils/responsive';
 
 const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigation }) => {
     const insets = useSafeAreaInsets();
@@ -25,7 +22,7 @@ const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
     }
 
     return (
-        <View style={[styles.wrapper, { paddingBottom: Math.max(insets.bottom, 20) }]}>
+        <View style={[styles.wrapper, { paddingBottom: Math.max(insets.bottom, scale(20)) }]}>
             <View style={styles.container}>
                 {state.routes.map((route, index) => {
                     const { options } = descriptors[route.key];
@@ -70,7 +67,7 @@ const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
                                 activeOpacity={0.8}
                             >
                                 <View style={styles.centerButton}>
-                                    <MaterialIcons name={iconName} size={32} color="#FFFFFF" />
+                                    <MaterialIcons name={iconName} size={iconSize(32)} color="#FFFFFF" />
                                 </View>
                             </TouchableOpacity>
                         );
@@ -85,7 +82,7 @@ const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
                         >
                             <MaterialIcons
                                 name={iconName}
-                                size={26}
+                                size={iconSize(26)}
                                 color={isFocused ? COLORS.primary : '#555555'}
                             />
                             <Text style={[
@@ -106,26 +103,26 @@ const styles = StyleSheet.create({
     wrapper: {
         position: 'absolute',
         bottom: 0,
-        width: width,
+        width: wp(100),
         alignItems: 'center',
-        paddingHorizontal: 20,
+        paddingHorizontal: scale(20),
     },
     container: {
         flexDirection: 'row',
         width: '100%',
-        height: TAB_BAR_HEIGHT,
-        borderRadius: 40,
+        height: COMPONENT_SIZES.tabBarHeight,
+        borderRadius: BORDER_RADIUS.xxl,
         alignItems: 'center',
         justifyContent: 'space-around',
-        paddingHorizontal: 10,
+        paddingHorizontal: scale(10),
         borderWidth: 1,
         backgroundColor: COLORS.secondarySurface,
         borderColor: COLORS.primary,
         // Shadow for iOS
         shadowColor: '#000',
-        shadowOffset: { width: 0, height: 10 },
+        shadowOffset: { width: 0, height: scale(10) },
         shadowOpacity: 0.12,
-        shadowRadius: 15,
+        shadowRadius: scale(15),
         // Elevation for Android
         elevation: 10,
     },
@@ -133,27 +130,27 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: 'center',
         justifyContent: 'center',
-        paddingTop: 10,
+        paddingTop: scale(10),
     },
     centerButtonWrapper: {
-        marginTop: -30,
+        marginTop: -scale(30),
     },
     centerButton: {
-        width: 65,
-        height: 65,
-        borderRadius: 33,
+        width: moderateScale(65),
+        height: moderateScale(65),
+        borderRadius: moderateScale(33),
         justifyContent: 'center',
         alignItems: 'center',
         elevation: 20,
         backgroundColor: COLORS.primary,
         shadowColor: COLORS.primary,
-        shadowOffset: { width: 0, height: 6 },
+        shadowOffset: { width: 0, height: scale(6) },
         shadowOpacity: 0.4,
-        shadowRadius: 10,
+        shadowRadius: scale(10),
     },
     label: {
-        fontSize: 11,
-        marginTop: 4,
+        fontSize: fontSize(11),
+        marginTop: scale(4),
     },
 });
 

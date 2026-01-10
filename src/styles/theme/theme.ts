@@ -29,22 +29,69 @@ export const DARK_COLORS = {
   success: '#00cc00',
 };
 
+import { scale, fontSize, iconSize, borderRadius, moderateScale } from '../../utils/responsive';
+
+// Responsive spacing scale
 export const SPACING = {
-  xs: 4,
-  sm: 8,
-  md: 16,
-  lg: 24,
-  xl: 32,
+  xs: scale(4),
+  sm: scale(8),
+  md: scale(16),
+  lg: scale(24),
+  xl: scale(32),
+  xxl: scale(40),
+};
+
+// Responsive typography scale
+export const TYPOGRAPHY = {
+  h1: fontSize(32),
+  h2: fontSize(28),
+  h3: fontSize(24),
+  h4: fontSize(22),
+  h5: fontSize(20),
+  h6: fontSize(18),
+  body: fontSize(16),
+  bodySmall: fontSize(14),
+  caption: fontSize(12),
+  tiny: fontSize(10),
+};
+
+// Responsive component sizes
+export const COMPONENT_SIZES = {
+  buttonHeight: moderateScale(50),
+  buttonHeightLarge: moderateScale(55),
+  inputHeight: moderateScale(50),
+  tabBarHeight: moderateScale(70),
+  iconSmall: iconSize(20),
+  iconMedium: iconSize(24),
+  iconLarge: iconSize(32),
+  iconXLarge: iconSize(40),
+};
+
+// Responsive border radius
+export const BORDER_RADIUS = {
+  xs: borderRadius(8),
+  sm: borderRadius(12),
+  md: borderRadius(16),
+  lg: borderRadius(20),
+  xl: borderRadius(25),
+  xxl: borderRadius(30),
+  round: borderRadius(999),
 };
 
 export const theme = {
   light: {
     colors: LIGHT_COLORS,
     spacing: SPACING,
+    typography: TYPOGRAPHY,
+    componentSizes: COMPONENT_SIZES,
+    borderRadius: BORDER_RADIUS,
   },
   dark: {
     colors: DARK_COLORS,
     spacing: SPACING,
+    typography: TYPOGRAPHY,
+    componentSizes: COMPONENT_SIZES,
+    borderRadius: BORDER_RADIUS,
   },
 };
 

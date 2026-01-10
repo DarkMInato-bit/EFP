@@ -91,7 +91,16 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
       </MapLibreGL.MapView>
 
       {/* UI Overlay Container (Flexbox based) */}
-      <View style={[styles.overlayContainer, { paddingTop: insets.top + 10 }]} pointerEvents="box-none">
+      <View
+        style={[
+          styles.overlayContainer,
+          {
+            paddingTop: insets.top + 10,
+            paddingBottom: Math.max(insets.bottom, 20) + 120 // Increased from 90 to move button higher
+          }
+        ]}
+        pointerEvents="box-none"
+      >
         <View pointerEvents="box-none">
           <View style={styles.topBar}>
             <TouchableOpacity
@@ -117,7 +126,7 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
               </Text>
             </TouchableOpacity>
             {/* Spacer to maintain symmetry */}
-            <View style={{ width: 50, marginLeft: 15 }} />
+            <View style={[styles.locationIcon, { opacity: 0 }]} pointerEvents="none" />
           </View>
         </View>
 

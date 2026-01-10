@@ -7,7 +7,8 @@ import { MainTabParamList } from '../../navigation/MainTabNavigator';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import styles from '../../styles/screens/main/homeStyle';
 import { getRecentTrips, Trip } from '../../database/userDatabase';
-import { COLORS } from '../../styles/theme/theme';
+import { COLORS, TYPOGRAPHY, SPACING, COMPONENT_SIZES } from '../../styles/theme/theme';
+import { scale, iconSize } from '../../utils/responsive';
 
 type Props = BottomTabScreenProps<MainTabParamList, 'HomeTab'>;
 
@@ -42,7 +43,7 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
   const renderHistoryItem = (item: Trip) => (
     <TouchableOpacity key={item.id.toString()} style={styles.historyItem} activeOpacity={0.7}>
       <View style={styles.historyIconContainer}>
-        <MaterialIcons name="location-on" size={24} color={COLORS.primary} />
+        <MaterialIcons name="location-on" size={iconSize(24)} color={COLORS.primary} />
       </View>
       <View style={styles.historyInfo}>
         <Text style={styles.historyLocation} numberOfLines={1}>{item.location}</Text>
@@ -55,15 +56,19 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: COLORS.background }}
-      contentContainerStyle={{ paddingTop: insets.top + 20, paddingHorizontal: 20, paddingBottom: 100 }}
+      contentContainerStyle={{
+        paddingTop: insets.top + scale(20),
+        paddingHorizontal: SPACING.md,
+        paddingBottom: Math.max(insets.bottom, 20) + scale(90)
+      }}
       showsVerticalScrollIndicator={false}
     >
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
       <View style={{ marginBottom: 30 }}>
-        <Text style={{ fontSize: 32, fontWeight: "900", color: COLORS.textDark, letterSpacing: -1 }}>
+        <Text style={{ fontSize: TYPOGRAPHY.h1, fontWeight: "900", color: COLORS.textDark, letterSpacing: -1 }}>
           Dashboard
         </Text>
-        <Text style={{ fontSize: 18, color: COLORS.textGray, marginTop: 4 }}>Select an option to start</Text>
+        <Text style={{ fontSize: TYPOGRAPHY.h6, color: COLORS.textGray, marginTop: scale(4) }}>Select an option to start</Text>
       </View>
 
       <View style={styles.optionsCard}>
@@ -87,8 +92,8 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
         {history.length > 0 ? (
           history.map(renderHistoryItem)
         ) : (
-          <View style={{ padding: 20, backgroundColor: COLORS.surface, borderRadius: 20, alignItems: 'center' }}>
-            <Text style={{ color: COLORS.textGray, fontSize: 14 }}>No recent trips found</Text>
+          <View style={{ padding: SPACING.md, backgroundColor: COLORS.surface, borderRadius: scale(20), alignItems: 'center' }}>
+            <Text style={{ color: COLORS.textGray, fontSize: TYPOGRAPHY.bodySmall }}>No recent trips found</Text>
           </View>
         )}
       </View>

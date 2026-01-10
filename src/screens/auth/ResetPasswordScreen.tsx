@@ -64,7 +64,7 @@ const ResetPasswordScreen: React.FC<Props> = ({ navigation }) => {
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
       <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom + 20 }}>
         <View style={[styles.wrapper, { paddingTop: insets.top + 20 }]}>
-          <View style={{ alignItems: "center", marginBottom: 20 }}>
+          <View style={{ alignItems: "center", marginTop: 20, marginBottom: 10 }}>
             <Logo style={common.logo} />
             <Text style={{ fontSize: 32, fontWeight: "900", color: COLORS.textDark, letterSpacing: -0.5 }}>
               Reset Password

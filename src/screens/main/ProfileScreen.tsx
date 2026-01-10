@@ -91,7 +91,10 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
       <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} />
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: Math.max(insets.bottom, 20) + 90 }
+        ]}
       >
         <View style={[styles.heroSection, { paddingTop: insets.top }]}>
           <View style={styles.profileHeader}>
