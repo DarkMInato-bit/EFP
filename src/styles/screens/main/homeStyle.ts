@@ -1,0 +1,106 @@
+import { StyleSheet } from 'react-native';
+import { COLORS } from '../../theme/theme';
+
+export default StyleSheet.create({
+  wrapper: {
+    flex: 1,
+    paddingHorizontal: 25,
+    backgroundColor: COLORS.background,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: '800',
+    color: COLORS.textDark,
+    marginBottom: 20,
+  },
+  optionsCard: {
+    backgroundColor: COLORS.surface,
+    padding: 25,
+    borderRadius: 30,
+    elevation: 8,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.1,
+    shadowRadius: 15,
+    marginBottom: 35,
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+  },
+  buttonLarge: {
+    backgroundColor: COLORS.primary,
+    paddingVertical: 20,
+    borderRadius: 18,
+    alignItems: "center",
+    marginBottom: 15,
+    elevation: 4,
+    shadowColor: COLORS.primary,
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 4 },
+  },
+  buttonTextLarge: {
+    color: "#ffffff",
+    fontSize: 20,
+    fontWeight: "800",
+    textAlign: 'center',
+  },
+  historySection: {
+    marginTop: 10,
+  },
+  historyHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 15,
+  },
+  historyTitle: {
+    fontSize: 22,
+    fontWeight: "800",
+    color: COLORS.textDark,
+  },
+  viewAllText: {
+    color: COLORS.primary,
+    fontWeight: "700",
+    fontSize: 16,
+  },
+  historyItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: COLORS.surface,
+    padding: 18,
+    borderRadius: 20,
+    marginBottom: 12,
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 2 },
+  },
+  historyIconContainer: {
+    width: 45,
+    height: 45,
+    borderRadius: 12,
+    backgroundColor: COLORS.secondarySurface,
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 15,
+  },
+  historyInfo: {
+    flex: 1,
+  },
+  historyLocation: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: COLORS.textDark,
+  },
+  historyDate: {
+    fontSize: 14,
+    color: COLORS.textGray,
+    marginTop: 2,
+  },
+  historyDistance: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: COLORS.primary,
+  },
+});

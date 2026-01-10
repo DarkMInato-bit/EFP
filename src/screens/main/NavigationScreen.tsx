@@ -1,0 +1,82 @@
+import React, { useEffect, useState } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import { MainTabParamList } from '../../navigation/MainTabNavigator';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import { Camera, useCameraDevices } from 'react-native-vision-camera';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import styles from '../../styles/screens/main/navigationStyles';
+import { COLORS } from '../../styles/theme/theme';
+import { saveTrip } from '../../database/userDatabase';
+
+type Props = BottomTabScreenProps<MainTabParamList, 'NavigationTab'>;
+
+const NavigationScreen: React.FC<Props> = ({ navigation, route }) => {
+  const insets = useSafeAreaInsets();
+  const params = route.params;
+  const destinationText = params ? `Navigating to Plan Set` : 'Navigation Started';
+  const devices = useCameraDevices();
+  const device = devices.find((d) => d.position === 'back');
+  const [hasPermission, setHasPermission] = useState(false);
+
+  // Request permissions and save trip
+  useEffect(() => {
+    const init = async () => {
+      // Permissions
+      const status = await Camera.requestCameraPermission();
+      setHasPermission(status === 'granted');
+
+      // Save Trip dynamically if params exist
+      if (params) {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+
+        try {
+          await saveTrip({
+            location: `Trip to ${params.end.latitude.toFixed(4)}, ${params.end.longitude.toFixed(4)}`, // Placeholder location name
+            date: dateStr,
+            time: timeStr,
+            distance: 'Calculated' // In a real app, calculate real distance
+          });
+        } catch (e) {
+          console.error('Failed to save trip:', e);
+        }
+      }
+    };
+    init();
+  }, [params]);
+
+  return (
+    <View style={styles.wrapper}>
+      {/* Camera Feed */}
+      {device != null && hasPermission ? (
+        <Camera
+          style={StyleSheet.absoluteFill}
+          device={device}
+          isActive={true}
+        />
+      ) : (
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'black', justifyContent: 'center', alignItems: 'center' }]}>
+          <Text style={{ color: 'white' }}>Camera Loading...</Text>
+        </View>
+      )}
+
+      {/* Overlay and UI */}
+      <View style={[styles.overlay, { paddingTop: insets.top + 10 }]}>
+        <View style={styles.header}>
+          <Text style={styles.title}>{destinationText}</Text>
+          <TouchableOpacity style={styles.speakerIcon}>
+            <MaterialIcons name="volume-up" size={30} color={COLORS.textLight} />
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.footer}>
+          <Text style={styles.instructionText}>Keep your camera straight</Text>
+        </View>
+      </View>
+    </View>
+  );
+};
+
+export default NavigationScreen;
