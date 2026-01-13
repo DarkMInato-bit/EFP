@@ -5,6 +5,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/AppNavigator';
 import { useTheme } from '../../context/ThemeContext';
 import styles from '../../styles/screens/permissions/permissionCamera';
+import { Camera } from 'react-native-vision-camera';
 import AccessibleButton from '../../components/AccessibleButton';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PermissionCamera'>;
@@ -47,7 +48,14 @@ const PermissionCameraScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const handleAllow = async () => {
-    // Camera.requestCameraPermission() removed
+    try {
+      const status = await Camera.requestCameraPermission();
+      if (status === 'granted') {
+         console.log('Camera permission grated');
+      }
+    } catch (err) {
+      console.warn(err);
+    }
     navigation.navigate("SignIn");
   };
 
