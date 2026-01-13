@@ -4,7 +4,7 @@ import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { MainTabParamList } from '../../navigation/MainTabNavigator';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useIsFocused } from '@react-navigation/native';
-// import { Camera, useCameraDevice } from 'react-native-vision-camera';
+import { Camera, useCameraDevice, useCameraPermission } from 'react-native-vision-camera';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from '../../styles/screens/main/navigationStyles';
 import { useTheme } from '../../context/ThemeContext';
@@ -18,8 +18,8 @@ const NavigationScreen: React.FC<Props> = ({ navigation, route }) => {
   const { colors, isDark } = useTheme();
   const params = route.params;
   const destinationText = params ? `Navigating to Plan Set` : 'Navigation Started';
-  // const device = useCameraDevice('back');
-  const [hasPermission, setHasPermission] = useState(true); // Mock permission
+  const device = useCameraDevice('back');
+  const { hasPermission } = useCameraPermission();
   const scanAnim = useRef(new Animated.Value(0)).current;
   const isFocused = useIsFocused();
   const isActive = isFocused && hasPermission;
@@ -69,11 +69,18 @@ const NavigationScreen: React.FC<Props> = ({ navigation, route }) => {
 
   return (
     <View style={[styles.wrapper, { backgroundColor: colors.background }]}>
-      {/* Camera Feed Placeholder */}
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: '#1A1A1A', justifyContent: 'center', alignItems: 'center' }]}>
-        <MaterialIcons name="camera" size={120} color={colors.primary} style={{ opacity: 0.3 }} />
-        <Text style={{ color: colors.textGray, marginTop: 20 }}>Camera Feed Prototype</Text>
-      </View>
+      {/* Camera Feed */}
+      {device && hasPermission ? (
+        <Camera
+          style={StyleSheet.absoluteFill}
+          device={device}
+          isActive={isActive}
+        />
+      ) : (
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: '#1A1A1A', justifyContent: 'center', alignItems: 'center' }]}>
+          <Text style={{ color: colors.textGray }}>No Camera Device or Permission</Text>
+        </View>
+      )}
 
       {/* Scanning Animation */}
       {isActive && <Animated.View style={scanLineStyle} />}
