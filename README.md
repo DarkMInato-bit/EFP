@@ -5,7 +5,24 @@
 
 # Getting Started
 
-## Step 1: Start Metro
+## Prerequisites
+
+Before you begin, ensure you have the following installed:
+- [Node.js](https://nodejs.org/) (Version 20 or newer is recommended)
+- [Android Studio](https://developer.android.com/studio) (with Android SDK and Emulator configured)
+- [Xcode](https://developer.apple.com/xcode/) (Mac only, for iOS development)
+
+## Step 1: Install Dependencies
+
+The `node_modules` folder is not included in the source code. You must install the dependencies first.
+
+Open your terminal in the project directory and run:
+
+```sh
+npm install
+```
+
+## Step 2: Start Metro
 
 First, you will need to run **Metro**, the JavaScript build tool for React Native.
 
