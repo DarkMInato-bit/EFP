@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
   },
   destinationInput: {
     backgroundColor: '#FFFFFF',
-    borderRadius: BORDER_RADIUS.md,
+    borderRadius: BORDER_RADIUS.lg,
     borderWidth: 1,
     borderColor: 'rgba(50, 130, 184, 0.2)',
     paddingVertical: SPACING.sm,
@@ -81,13 +81,14 @@ const styles = StyleSheet.create({
   },
   bottomButton: {
     backgroundColor: COLORS.primary,
-    borderRadius: BORDER_RADIUS.md,
-    paddingVertical: SPACING.md,
+    borderRadius: BORDER_RADIUS.xl,
+    paddingVertical: SPACING.md + 4,
+    marginHorizontal: SPACING.lg,
     alignItems: 'center',
     shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: scale(6) },
-    shadowOpacity: 0.3,
-    shadowRadius: scale(8),
+    shadowOffset: { width: 0, height: scale(8) },
+    shadowOpacity: 0.4,
+    shadowRadius: scale(12),
     elevation: 10,
   },
   bottomButtonText: {

@@ -34,11 +34,11 @@ export default StyleSheet.create({
   passwordContainer: {
     flexDirection: "row",
     alignItems: "center",
+    height: COMPONENT_SIZES.inputHeight,
     borderWidth: 1,
     borderColor: COLORS.border,
     borderRadius: BORDER_RADIUS.sm,
     marginBottom: SPACING.md,
-    paddingRight: SPACING.sm,
     backgroundColor: COLORS.secondarySurface,
   },
   showHideButton: {

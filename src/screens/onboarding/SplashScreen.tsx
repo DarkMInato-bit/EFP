@@ -5,45 +5,24 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/AppNavigator";
 import common from "../../styles/components/commonStyles";
 import Logo from "../../assets/logo.svg";
-import { initUserTable, initSessionTable, initMetadataTable, initTripsTable, initNotificationsTable, getSessionEmail, getMetadata } from "../../database/userDatabase";
-import { COLORS } from "../../styles/theme/theme";
+// Removed database imports for UI-only version
+import { useTheme } from "../../context/ThemeContext";
+// import TTSService from "../../utils/TTSService";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Splash">;
 
 const SplashScreen: React.FC<Props> = ({ navigation }) => {
+  const { colors, isDark } = useTheme();
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    const initializeApp = async () => {
-      try {
-        // Initialize tables
-        await initUserTable();
-        await initSessionTable();
-        await initMetadataTable();
-        await initTripsTable();
-        await initNotificationsTable();
+    const initializeApp = () => {
+      // TTSService removed
 
-        // Check if user has seen permissions
-        const hasSeenPermissions = await getMetadata(null, "hasSeenPermissions");
-
-        // Check if user is logged in
-        const sessionEmail = await getSessionEmail();
-
-        setTimeout(() => {
-          if (hasSeenPermissions !== "true") {
-            navigation.replace("PermissionLocation");
-          } else if (sessionEmail) {
-            navigation.replace("Main", { screen: "HomeTab" });
-          } else {
-            navigation.replace("Intro");
-          }
-        }, 1500);
-
-      } catch (error) {
-        console.error("Failed to initialize database", error);
-        // Fallback to Intro if something goes wrong
-        setTimeout(() => navigation.replace("Intro"), 1500);
-      }
+      // Simple timeout for UI transition in this mock version
+      setTimeout(() => {
+        navigation.replace("Intro");
+      }, 2000);
     };
 
     initializeApp();
@@ -56,9 +35,11 @@ const SplashScreen: React.FC<Props> = ({ navigation }) => {
   }, [navigation]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: COLORS.background, justifyContent: 'center', alignItems: 'center' }}>
-      <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
-      <Logo width={280} height={280} />
+    <View style={{ flex: 1, backgroundColor: colors.background, justifyContent: 'center', alignItems: 'center' }}>
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={colors.background} />
+      <Animated.View style={{ opacity: fadeAnim, transform: [{ scale: fadeAnim.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }] }}>
+        <Logo width={280} height={280} />
+      </Animated.View>
     </View>
   );
 };

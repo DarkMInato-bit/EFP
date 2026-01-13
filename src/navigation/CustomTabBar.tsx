@@ -8,11 +8,13 @@ import {
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import { COLORS, COMPONENT_SIZES, BORDER_RADIUS } from '../styles/theme/theme';
+import { COMPONENT_SIZES, BORDER_RADIUS } from '../styles/theme/theme';
 import { scale, moderateScale, iconSize, fontSize, wp } from '../utils/responsive';
+import { useTheme } from '../context/ThemeContext';
 
 const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigation }) => {
     const insets = useSafeAreaInsets();
+    const { colors } = useTheme();
 
     const focusedOptions = descriptors[state.routes[state.index].key].options;
 
@@ -23,7 +25,7 @@ const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
 
     return (
         <View style={[styles.wrapper, { paddingBottom: Math.max(insets.bottom, scale(20)) }]}>
-            <View style={styles.container}>
+            <View style={[styles.container, { backgroundColor: colors.surface, borderColor: colors.primary }]}>
                 {state.routes.map((route, index) => {
                     const { options } = descriptors[route.key];
                     const isFocused = state.index === index;
@@ -40,6 +42,8 @@ const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
                     };
 
                     const onPress = () => {
+                        const displayName = getDisplayName(route.name);
+
                         const event = navigation.emit({
                             type: 'tabPress',
                             target: route.key,
@@ -66,8 +70,8 @@ const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
                                 style={styles.centerButtonWrapper}
                                 activeOpacity={0.8}
                             >
-                                <View style={styles.centerButton}>
-                                    <MaterialIcons name={iconName} size={iconSize(32)} color="#FFFFFF" />
+                                <View style={[styles.centerButton, { backgroundColor: colors.primary, shadowColor: colors.primary }]}>
+                                    <MaterialIcons name={iconName} size={iconSize(32)} color={colors.textLight} />
                                 </View>
                             </TouchableOpacity>
                         );
@@ -83,11 +87,11 @@ const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
                             <MaterialIcons
                                 name={iconName}
                                 size={iconSize(26)}
-                                color={isFocused ? COLORS.primary : '#555555'}
+                                color={isFocused ? colors.primary : colors.textGray}
                             />
                             <Text style={[
                                 styles.label,
-                                { color: isFocused ? COLORS.primary : '#555555', fontWeight: isFocused ? '600' : '400' }
+                                { color: isFocused ? colors.primary : colors.textGray, fontWeight: isFocused ? '600' : '400' }
                             ]}>
                                 {getDisplayName(route.name)}
                             </Text>
@@ -116,10 +120,7 @@ const styles = StyleSheet.create({
         justifyContent: 'space-around',
         paddingHorizontal: scale(10),
         borderWidth: 1,
-        backgroundColor: COLORS.secondarySurface,
-        borderColor: COLORS.primary,
-        // Shadow for iOS
-        shadowColor: '#000',
+        // shadowColor: '#000',
         shadowOffset: { width: 0, height: scale(10) },
         shadowOpacity: 0.12,
         shadowRadius: scale(15),
@@ -142,8 +143,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         elevation: 20,
-        backgroundColor: COLORS.primary,
-        shadowColor: COLORS.primary,
         shadowOffset: { width: 0, height: scale(6) },
         shadowOpacity: 0.4,
         shadowRadius: scale(10),

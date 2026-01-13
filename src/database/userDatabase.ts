@@ -1,14 +1,25 @@
-import SQLite from "react-native-sqlite-2";
+// SQLite import removed for UI-only mockup
+// import SQLite from "react-native-sqlite-2";
 
 // ───────────────────────────────────────────────
-// Database configuration
+// Mock Database state
 // ───────────────────────────────────────────────
-const DB_NAME = "eye_for_blind.db";
-const DB_VERSION = "1.0";
-const DB_DISPLAYNAME = "Eye For Blind Database";
-const DB_SIZE = 200000;
+let mockUsers: User[] = [
+  { id: 1, fullname: "Demo User", email: "demo@example.com", password: "password", userType: "Blind" }
+];
+let mockTrips: Trip[] = [
+  { id: 1, location: "Pharmacy", date: "2024-01-10", time: "10:30 AM", distance: "0.5 km", user_email: "demo@example.com" },
+  { id: 2, location: "Grocery Store", date: "2024-01-11", time: "02:15 PM", distance: "1.2 km", user_email: "demo@example.com" },
+  { id: 3, location: "Park", date: "2024-01-12", time: "05:00 PM", distance: "0.8 km", user_email: "demo@example.com" }
+];
+let mockNotifications: Notification[] = [
+  { id: 1, user_email: "demo@example.com", title: "Welcome", message: "Welcome to See Beyond Sight!", time: "Recently", icon: "notifications", color: "#4A90E2", is_read: 0 }
+];
+let mockSessionEmail: string | null = "demo@example.com";
+let mockMetadata: Record<string, string> = {};
 
-const db = SQLite.openDatabase(DB_NAME, DB_VERSION, DB_DISPLAYNAME, DB_SIZE);
+// No database actually opened
+// const db = SQLite.openDatabase(DB_NAME, DB_VERSION, DB_DISPLAYNAME, DB_SIZE);
 
 // ───────────────────────────────────────────────
 // Types
@@ -45,161 +56,43 @@ export interface Notification {
 // Initialize trips table
 // ───────────────────────────────────────────────
 export async function initTripsTable(): Promise<void> {
-  return new Promise((resolve, reject) => {
-    try {
-      db.transaction(tx => {
-        // Create table if not exists
-        tx.executeSql(
-          `CREATE TABLE IF NOT EXISTS trips (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_email TEXT,
-            location TEXT NOT NULL,
-            date TEXT NOT NULL,
-            time TEXT NOT NULL,
-            distance TEXT NOT NULL
-          );`,
-          [],
-          () => {
-            // Check if user_email column exists (migration for older installs)
-            tx.executeSql(
-              "PRAGMA table_info(trips);",
-              [],
-              (_, res) => {
-                let columnExists = false;
-                for (let i = 0; i < res.rows.length; i++) {
-                  if (res.rows.item(i).name === 'user_email') {
-                    columnExists = true;
-                    break;
-                  }
-                }
-
-                if (!columnExists) {
-                  tx.executeSql(
-                    "ALTER TABLE trips ADD COLUMN user_email TEXT;",
-                    [],
-                    () => resolve(),
-                    (_, err) => { reject(err); return false; }
-                  );
-                } else {
-                  resolve();
-                }
-              },
-              (_, err) => { reject(err); return false; }
-            );
-          },
-          (_, err) => {
-            reject(err);
-            return false;
-          }
-        );
-      });
-    } catch (err) {
-      reject(err);
-    }
-  });
+  return Promise.resolve();
 }
 
 // ───────────────────────────────────────────────
 // Save a new trip
 // ───────────────────────────────────────────────
 export async function saveTrip(trip: Omit<Trip, "id">): Promise<void> {
-  const { location, date, time, distance } = trip;
-  const user_email = await getSessionEmail();
-
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `INSERT INTO trips (user_email, location, date, time, distance) VALUES (?, ?, ?, ?, ?);`,
-        [user_email || null, location, date, time, distance],
-        () => resolve(),
-        (_, err) => {
-          reject(err);
-          return false;
-        }
-      );
-    });
-  });
+  const newTrip: Trip = {
+    ...trip,
+    id: mockTrips.length + 1,
+    user_email: mockSessionEmail || undefined
+  };
+  mockTrips.unshift(newTrip);
+  return Promise.resolve();
 }
 
 // ───────────────────────────────────────────────
 // Get all trips for current user
 // ───────────────────────────────────────────────
 export async function getTrips(): Promise<Trip[]> {
-  const email = await getSessionEmail();
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `SELECT * FROM trips WHERE user_email = ? OR user_email IS NULL ORDER BY id DESC;`,
-        [email],
-        (_, res) => {
-          const trips: Trip[] = [];
-          for (let i = 0; i < res.rows.length; i++) {
-            trips.push(res.rows.item(i) as Trip);
-          }
-          resolve(trips);
-        },
-        (_, err) => {
-          reject(err);
-          return false;
-        }
-      );
-    });
-  });
+  const trips = mockTrips.filter(t => t.user_email === mockSessionEmail || !t.user_email);
+  return Promise.resolve(trips);
 }
 
 // ───────────────────────────────────────────────
 // Get recent trips (top 3) for current user
 // ───────────────────────────────────────────────
 export async function getRecentTrips(): Promise<Trip[]> {
-  const email = await getSessionEmail();
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `SELECT * FROM trips WHERE user_email = ? OR user_email IS NULL ORDER BY id DESC LIMIT 3;`,
-        [email],
-        (_, res) => {
-          const trips: Trip[] = [];
-          for (let i = 0; i < res.rows.length; i++) {
-            trips.push(res.rows.item(i) as Trip);
-          }
-          resolve(trips);
-        },
-        (_, err) => {
-          reject(err);
-          return false;
-        }
-      );
-    });
-  });
+  const trips = mockTrips.filter(t => t.user_email === mockSessionEmail || !t.user_email).slice(0, 3);
+  return Promise.resolve(trips);
 }
 
 // ───────────────────────────────────────────────
 // Initialize user table
 // ───────────────────────────────────────────────
 export async function initUserTable(): Promise<void> {
-  return new Promise((resolve, reject) => {
-    try {
-      db.transaction(tx => {
-        tx.executeSql(
-          `CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            fullname TEXT NOT NULL,
-            email TEXT UNIQUE,
-            password TEXT NOT NULL,
-            userType TEXT
-          );`,
-          [],
-          () => resolve(),
-          (_, err) => {
-            reject(err);
-            return false;
-          }
-        );
-      });
-    } catch (err) {
-      reject(err);
-    }
-  });
+  return Promise.resolve();
 }
 
 // ───────────────────────────────────────────────
@@ -211,123 +104,44 @@ export async function createUser(user: {
   password: string;
   userType?: string | null;
 }): Promise<void> {
-  const { fullname, email, password, userType } = user;
-
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `INSERT INTO users (fullname, email, password, userType)
-         VALUES (?, ?, ?, ?);`,
-        [fullname, email, password, userType],
-        () => resolve(),
-        (_, err) => {
-          reject(err);
-          return false;
-        }
-      );
-    });
-  });
+  const newUser: User = {
+    id: mockUsers.length + 1,
+    fullname: user.fullname,
+    email: user.email || `user${mockUsers.length + 1}@example.com`,
+    password: user.password,
+    userType: user.userType
+  };
+  mockUsers.push(newUser);
+  return Promise.resolve();
 }
 
 // ───────────────────────────────────────────────
 // Find user by email
 // ───────────────────────────────────────────────
 export function findUserByEmail(email: string): Promise<User | null> {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `SELECT * FROM users WHERE email = ? LIMIT 1;`,
-        [email],
-        (_, res) => {
-          if (res.rows.length > 0) {
-            resolve(res.rows.item(0) as User);
-          } else {
-            resolve(null);
-          }
-        },
-        (_, err) => {
-          reject(err);
-          return false;
-        }
-      );
-    });
-  });
+  const user = mockUsers.find(u => u.email === email) || null;
+  return Promise.resolve(user);
 }
 
 // ───────────────────────────────────────────────
 // Session management
 // ───────────────────────────────────────────────
 export async function initSessionTable(): Promise<void> {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `CREATE TABLE IF NOT EXISTS session (
-          id INTEGER PRIMARY KEY DEFAULT 1,
-          email TEXT NOT NULL
-        );`,
-        [],
-        () => resolve(),
-        (_, err) => {
-          reject(err);
-          return false;
-        }
-      );
-    });
-  });
+  return Promise.resolve();
 }
 
 export async function setSession(email: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `INSERT OR REPLACE INTO session (id, email) VALUES (1, ?);`,
-        [email],
-        () => resolve(),
-        (_, err) => {
-          reject(err);
-          return false;
-        }
-      );
-    });
-  });
+  mockSessionEmail = email;
+  return Promise.resolve();
 }
 
 export async function getSessionEmail(): Promise<string | null> {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `SELECT email FROM session WHERE id = 1;`,
-        [],
-        (_, res) => {
-          if (res.rows.length > 0) {
-            resolve(res.rows.item(0).email);
-          } else {
-            resolve(null);
-          }
-        },
-        (_, err) => {
-          reject(err);
-          return false;
-        }
-      );
-    });
-  });
+  return Promise.resolve(mockSessionEmail);
 }
 
 export async function clearSession(): Promise<void> {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `DELETE FROM session WHERE id = 1;`,
-        [],
-        () => resolve(),
-        (_, err) => {
-          reject(err);
-          return false;
-        }
-      );
-    });
-  });
+  mockSessionEmail = null;
+  return Promise.resolve();
 }
 
 // ───────────────────────────────────────────────
@@ -355,22 +169,12 @@ export async function validateUser(
 // Reset password
 // ───────────────────────────────────────────────
 export function resetPassword(email: string, newPassword: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `UPDATE users SET password = ? WHERE email = ?;`,
-        [newPassword, email],
-        (_, res) => {
-          if (res.rowsAffected > 0) resolve();
-          else reject(new Error("No user found with this email."));
-        },
-        (_, err) => {
-          reject(err);
-          return false;
-        }
-      );
-    });
-  });
+  const user = mockUsers.find(u => u.email === email);
+  if (user) {
+    user.password = newPassword;
+    return Promise.resolve();
+  }
+  return Promise.reject(new Error("No user found with this email."));
 }
 
 // ───────────────────────────────────────────────
@@ -380,63 +184,25 @@ export function updateUser(
   email: string,
   updatedData: { fullname?: string; password?: string }
 ): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const fields: string[] = [];
-    const values: any[] = [];
-
-    if (updatedData.fullname) {
-      fields.push("fullname = ?");
-      values.push(updatedData.fullname);
-    }
-    if (updatedData.password) {
-      fields.push("password = ?");
-      values.push(updatedData.password);
-    }
-
-    if (fields.length === 0) {
-      resolve();
-      return;
-    }
-
-    values.push(email);
-
-    db.transaction(tx => {
-      tx.executeSql(
-        `UPDATE users SET ${fields.join(", ")} WHERE email = ?;`,
-        values,
-        () => resolve(),
-        (_, err) => {
-          reject(err);
-          return false;
-        }
-      );
-    });
-  });
+  const userIndex = mockUsers.findIndex(u => u.email === email);
+  if (userIndex !== -1) {
+    if (updatedData.fullname) mockUsers[userIndex].fullname = updatedData.fullname;
+    if (updatedData.password) mockUsers[userIndex].password = updatedData.password;
+    return Promise.resolve();
+  }
+  return Promise.resolve();
 }
 
 // ───────────────────────────────────────────────
 // Get user stats
 // ───────────────────────────────────────────────
 export async function getUserStats(email: string | null): Promise<{ trips: number; distance: number }> {
-  const userEmail = email || await getSessionEmail();
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `SELECT COUNT(*) as count, SUM(CAST(distance as REAL)) as totalDist FROM trips WHERE user_email = ? OR user_email IS NULL;`,
-        [userEmail],
-        (_, res) => {
-          const stats = res.rows.item(0);
-          resolve({
-            trips: stats.count || 0,
-            distance: parseFloat((stats.totalDist || 0).toFixed(1))
-          });
-        },
-        (_, err) => {
-          reject(err);
-          return false;
-        }
-      );
-    });
+  const userEmail = email || mockSessionEmail;
+  const userTrips = mockTrips.filter(t => t.user_email === userEmail || !t.user_email);
+  const totalDist = userTrips.reduce((acc, t) => acc + parseFloat(t.distance), 0);
+  return Promise.resolve({
+    trips: userTrips.length,
+    distance: parseFloat(totalDist.toFixed(1))
   });
 }
 
@@ -444,131 +210,40 @@ export async function getUserStats(email: string | null): Promise<{ trips: numbe
 // Notifications management
 // ───────────────────────────────────────────────
 export async function initNotificationsTable(): Promise<void> {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `CREATE TABLE IF NOT EXISTS notifications (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          user_email TEXT,
-          title TEXT NOT NULL,
-          message TEXT NOT NULL,
-          time TEXT NOT NULL,
-          icon TEXT NOT NULL,
-          color TEXT NOT NULL,
-          is_read INTEGER DEFAULT 0
-        );`,
-        [],
-        () => resolve(),
-        (_, err) => {
-          reject(err);
-          return false;
-        }
-      );
-    });
-  });
+  return Promise.resolve();
 }
 
 export async function saveNotification(notification: Omit<Notification, "id">): Promise<void> {
-  const { user_email, title, message, time, icon, color, is_read } = notification;
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `INSERT INTO notifications (user_email, title, message, time, icon, color, is_read) 
-         VALUES (?, ?, ?, ?, ?, ?, ?);`,
-        [user_email || null, title, message, time, icon, color, is_read || 0],
-        () => resolve(),
-        (_, err) => {
-          reject(err);
-          return false;
-        }
-      );
-    });
-  });
+  const newNotif: Notification = {
+    ...notification,
+    id: mockNotifications.length + 1
+  };
+  mockNotifications.unshift(newNotif);
+  return Promise.resolve();
 }
 
 export async function getNotifications(email: string | null): Promise<Notification[]> {
-  const userEmail = email || await getSessionEmail();
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `SELECT * FROM notifications WHERE user_email = ? OR user_email IS NULL ORDER BY id DESC;`,
-        [userEmail],
-        (_, res) => {
-          const notifications: Notification[] = [];
-          for (let i = 0; i < res.rows.length; i++) {
-            notifications.push(res.rows.item(i) as Notification);
-          }
-          resolve(notifications);
-        },
-        (_, err) => {
-          reject(err);
-          return false;
-        }
-      );
-    });
-  });
+  const userEmail = email || mockSessionEmail;
+  const notifications = mockNotifications.filter(n => n.user_email === userEmail || !n.user_email);
+  return Promise.resolve(notifications);
 }
 
 // ───────────────────────────────────────────────
 // Metadata / Preferences management
 // ───────────────────────────────────────────────
 export async function initMetadataTable(): Promise<void> {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `CREATE TABLE IF NOT EXISTS app_metadata (
-          user_email TEXT,
-          key TEXT,
-          value TEXT,
-          PRIMARY KEY(user_email, key)
-        );`,
-        [],
-        () => resolve(),
-        (_, err) => {
-          reject(err);
-          return false;
-        }
-      );
-    });
-  });
+  return Promise.resolve();
 }
 
 export async function getMetadata(email: string | null, key: string): Promise<string | null> {
   const userEmail = email || 'global';
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `SELECT value FROM app_metadata WHERE user_email = ? AND key = ?;`,
-        [userEmail, key],
-        (_, res) => {
-          if (res.rows.length > 0) {
-            resolve(res.rows.item(0).value);
-          } else {
-            resolve(null);
-          }
-        },
-        (_, err) => {
-          reject(err);
-          return false;
-        }
-      );
-    });
-  });
+  const metaKey = `${userEmail}:${key}`;
+  return Promise.resolve(mockMetadata[metaKey] || null);
 }
 
 export async function setMetadata(email: string | null, key: string, value: string): Promise<void> {
   const userEmail = email || 'global';
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `INSERT OR REPLACE INTO app_metadata (user_email, key, value) VALUES (?, ?, ?);`,
-        [userEmail, key, value],
-        () => resolve(),
-        (_, err) => {
-          reject(err);
-          return false;
-        }
-      );
-    });
-  });
+  const metaKey = `${userEmail}:${key}`;
+  mockMetadata[metaKey] = value;
+  return Promise.resolve();
 }

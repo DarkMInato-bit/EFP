@@ -17,17 +17,25 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/AppNavigator";
 import { validateUser, setSession } from "../../database/userDatabase";
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import { COLORS, TYPOGRAPHY, SPACING, COMPONENT_SIZES } from "../../styles/theme/theme";
+import { TYPOGRAPHY, SPACING, COMPONENT_SIZES } from "../../styles/theme/theme";
 import { scale, iconSize } from "../../utils/responsive";
+import { useTheme } from "../../context/ThemeContext";
+import AccessibleButton from "../../components/AccessibleButton";
+import AccessibleInput from "../../components/AccessibleInput";
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignIn">;
 
 const SignInScreen: React.FC<Props> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
+  const { colors, isDark } = useTheme();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+
+  useEffect(() => {
+    // TTSService removed for UI-only prototype
+  }, []);
 
   const handleSignIn = async () => {
     if (!email || !password) {
@@ -56,39 +64,34 @@ const SignInScreen: React.FC<Props> = ({ navigation }) => {
 
   const passwordInputStyle = {
     flex: 1,
-    height: COMPONENT_SIZES.inputHeight,
-    paddingHorizontal: 0,
-    marginBottom: 0,
-    marginLeft: SPACING.sm,
-    color: COLORS.textDark,
+    paddingHorizontal: SPACING.md,
+    color: colors.textDark,
   };
 
   const showHideButtonStyle = {
-    paddingLeft: SPACING.sm,
+    paddingRight: SPACING.md,
     paddingVertical: scale(5),
   };
 
   return (
     <KeyboardAvoidingView
-      style={[styles.wrapper, { paddingTop: insets.top + scale(20), paddingBottom: insets.bottom + scale(20) }]}
+      style={[styles.wrapper, { backgroundColor: colors.background, paddingTop: insets.top + scale(20), paddingBottom: insets.bottom + scale(20) }]}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={colors.background} />
       <View style={{ alignItems: "center", marginTop: 20, marginBottom: 10 }}>
         <Logo style={common.logo} />
-        <Text style={{ fontSize: TYPOGRAPHY.h1, fontWeight: "900", color: COLORS.textDark, letterSpacing: -0.5 }}>
+        <Text style={{ fontSize: TYPOGRAPHY.h1, fontWeight: "900", color: colors.textDark, letterSpacing: -0.5 }}>
           See Beyond Sight
         </Text>
-        <Text style={{ fontSize: TYPOGRAPHY.h6, color: COLORS.textGray, marginTop: scale(4) }}>Sign in to continue</Text>
+        <Text style={{ fontSize: TYPOGRAPHY.h6, color: colors.textGray, marginTop: scale(4) }}>Sign in to continue</Text>
       </View>
 
-      <View style={styles.card}>
-        <View style={{ marginBottom: 10 }}>
-          <Text style={{ fontSize: TYPOGRAPHY.h4, fontWeight: "800", color: COLORS.textDark }}>Sign In</Text>
-        </View>
+      <View style={[styles.card, { backgroundColor: colors.surface }]}>
 
-        <TextInput
-          placeholder="abc@email.com"
+        <AccessibleInput
+          label="Email Field. Enter your registered email address."
+          placeholder="Enter Your Email"
           placeholderTextColor="#9b9b9b"
           value={email}
           onChangeText={setEmail}
@@ -98,7 +101,8 @@ const SignInScreen: React.FC<Props> = ({ navigation }) => {
         />
 
         <View style={styles.passwordContainer}>
-          <TextInput
+          <AccessibleInput
+            label="Password Field. Enter your password."
             placeholder="Your password"
             placeholderTextColor="#9b9b9b"
             value={password}
@@ -106,22 +110,26 @@ const SignInScreen: React.FC<Props> = ({ navigation }) => {
             secureTextEntry={!isPasswordVisible}
             style={passwordInputStyle}
           />
-          <TouchableOpacity
+          <AccessibleButton
+            label={isPasswordVisible ? "Hide Password" : "Show Password"}
             onPress={() => setIsPasswordVisible(!isPasswordVisible)}
             style={showHideButtonStyle}
           >
             <MaterialIcons
               name={isPasswordVisible ? "visibility-off" : "visibility"}
               size={iconSize(24)}
-              color={COLORS.primary}
+              color={colors.primary}
             />
-          </TouchableOpacity>
+          </AccessibleButton>
         </View>
 
-        <TouchableOpacity onPress={() => navigation.navigate("ResetPassword")}>
+        <AccessibleButton
+          label="Forgot Password?"
+          onPress={() => navigation.navigate("ResetPassword")}
+        >
           <Text
             style={{
-              color: COLORS.primary,
+              color: colors.primary,
               fontWeight: "700",
               marginBottom: 20,
               textAlign: "right",
@@ -129,21 +137,24 @@ const SignInScreen: React.FC<Props> = ({ navigation }) => {
           >
             Forgot Password?
           </Text>
-        </TouchableOpacity>
+        </AccessibleButton>
 
-        <TouchableOpacity
-          style={styles.signInBtn}
+        <AccessibleButton
+          label="Sign In"
+          style={[styles.signInBtn, { backgroundColor: colors.primary }]}
           onPress={handleSignIn}
         >
-          <Text style={common.primaryButtonText}>Sign In →</Text>
-        </TouchableOpacity>
+          <Text style={[common.primaryButtonText, { color: colors.textLight }]}>Sign In →</Text>
+        </AccessibleButton>
 
         <View style={{ marginTop: 22, alignItems: "center" }}>
-          <Text style={{ color: COLORS.textGray }}>
+          <Text style={{ color: colors.textGray }}>
             Don&apos;t have an account?{" "}
             <Text
-              style={{ color: COLORS.primary, fontWeight: "800" }}
-              onPress={() => navigation.navigate("SignUp" as any)}
+              style={{ color: colors.primary, fontWeight: "800" }}
+              onPress={() => {
+                navigation.navigate("SignUp" as any);
+              }}
             >
               Sign up
             </Text>

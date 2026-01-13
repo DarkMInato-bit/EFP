@@ -7,12 +7,14 @@ import { MainTabParamList } from '../../navigation/MainTabNavigator';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import styles from '../../styles/screens/main/historyStyle';
 import { getTrips, Trip } from '../../database/userDatabase';
-import { COLORS } from '../../styles/theme/theme';
+import { useTheme } from '../../context/ThemeContext';
+import AccessibleButton from '../../components/AccessibleButton';
 
 type Props = BottomTabScreenProps<MainTabParamList, 'HistoryTab'>;
 
 const HistoryScreen: React.FC<Props> = ({ navigation }) => {
     const insets = useSafeAreaInsets();
+    const { colors, isDark } = useTheme();
     const isFocused = useIsFocused();
     const [trips, setTrips] = useState<Trip[]>([]);
 
@@ -32,29 +34,33 @@ const HistoryScreen: React.FC<Props> = ({ navigation }) => {
     };
 
     const renderTripItem = (item: Trip) => (
-        <View key={item.id.toString()} style={styles.historyItem}>
-            <View style={styles.iconContainer}>
-                <MaterialIcons name="navigation" size={24} color={COLORS.primary} />
+        <AccessibleButton
+            key={item.id.toString()}
+            label={`Trip to ${item.location}, on ${item.date}, at ${item.time}. Distance: ${item.distance}`}
+            style={[styles.historyItem, { backgroundColor: colors.surface }]}
+        >
+            <View style={[styles.iconContainer, { backgroundColor: colors.secondarySurface }]}>
+                <MaterialIcons name="navigation" size={24} color={colors.primary} />
             </View>
             <View style={styles.infoContainer}>
-                <Text style={styles.locationName} numberOfLines={1}>{item.location}</Text>
-                <Text style={styles.dateText}>{item.date} • {item.time}</Text>
+                <Text style={[styles.locationName, { color: colors.textDark }]} numberOfLines={1}>{item.location}</Text>
+                <Text style={[styles.dateText, { color: colors.textGray }]}>{item.date} • {item.time}</Text>
             </View>
             <View style={styles.metaContainer}>
-                <Text style={styles.distanceText}>{item.distance}</Text>
-                <Text style={styles.timeText}>Completed</Text>
+                <Text style={[styles.distanceText, { color: colors.primary }]}>{item.distance}</Text>
+                <Text style={[styles.timeText, { color: colors.textGray }]}>Completed</Text>
             </View>
-        </View>
+        </AccessibleButton>
     );
 
     return (
-        <View style={[styles.wrapper, { paddingTop: insets.top + 20 }]}>
-            <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
+        <View style={[styles.wrapper, { paddingTop: insets.top + 20, backgroundColor: colors.background }]}>
+            <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={colors.background} />
             <View style={styles.header}>
-                <Text style={styles.title}>History</Text>
-                <TouchableOpacity>
-                    <MaterialIcons name="filter-list" size={28} color={COLORS.textDark} />
-                </TouchableOpacity>
+                <Text style={[styles.title, { color: colors.textDark }]}>History</Text>
+                <AccessibleButton label="Filter Logs">
+                    <MaterialIcons name="filter-list" size={28} color={colors.textDark} />
+                </AccessibleButton>
             </View>
 
             <ScrollView
@@ -64,13 +70,13 @@ const HistoryScreen: React.FC<Props> = ({ navigation }) => {
                     { paddingBottom: Math.max(insets.bottom, 20) + 90 }
                 ]}
             >
-                <Text style={styles.sectionTitle}>Navigation Log</Text>
+                <Text style={[styles.sectionTitle, { color: colors.textGray }]}>Navigation Log</Text>
                 {trips.length > 0 ? (
                     trips.map(renderTripItem)
                 ) : (
                     <View style={{ padding: 40, alignItems: 'center' }}>
-                        <MaterialIcons name="history-toggle-off" size={60} color="#ccc" />
-                        <Text style={{ color: COLORS.textGray, fontSize: 16, marginTop: 10 }}>No history found yet</Text>
+                        <MaterialIcons name="history-toggle-off" size={60} color={colors.border} />
+                        <Text style={{ color: colors.textGray, fontSize: 16, marginTop: 10 }}>No history found yet</Text>
                     </View>
                 )}
             </ScrollView>

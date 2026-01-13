@@ -9,8 +9,10 @@ import { RootStackParamList } from '../../navigation/AppNavigator';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import styles from '../../styles/screens/main/profileStyle';
-import { COLORS } from '../../styles/theme/theme';
+import { TYPOGRAPHY, SPACING } from '../../styles/theme/theme';
+import { useTheme } from '../../context/ThemeContext';
 import { getSessionEmail, findUserByEmail, User, clearSession, getUserStats } from '../../database/userDatabase';
+import AccessibleButton from '../../components/AccessibleButton';
 
 type Props = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, 'ProfileTab'>,
@@ -19,6 +21,7 @@ type Props = CompositeScreenProps<
 
 const ProfileScreen: React.FC<Props> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
+  const { colors, isDark } = useTheme();
   const isFocused = useIsFocused();
   const [user, setUser] = useState<User | null>(null);
   const [stats, setStats] = useState({ trips: 0, distance: 0 });
@@ -28,6 +31,14 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
       loadUserData();
     }
   }, [isFocused]);
+
+  useEffect(() => {
+    if (user && stats) {
+      // TTSService removed
+    } else {
+      // TTSService removed
+    }
+  }, [user, stats]);
 
   const loadUserData = async () => {
     try {
@@ -70,25 +81,26 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const renderMenuItem = (icon: string, label: string, subLabel: string, isDestructive = false, onPress?: () => void) => (
-    <TouchableOpacity
-      style={styles.menuItem}
+    <AccessibleButton
+      label={`${label}. ${subLabel}`}
+      style={[styles.menuItem, { borderBottomColor: colors.border }]}
       activeOpacity={0.7}
       onPress={onPress}
     >
-      <View style={[styles.menuIconContainer, isDestructive && styles.logoutIcon]}>
-        <MaterialIcons name={icon} size={22} color={isDestructive ? COLORS.error : COLORS.primary} />
+      <View style={[styles.menuIconContainer, isDestructive ? styles.logoutIcon : { backgroundColor: colors.secondarySurface }]}>
+        <MaterialIcons name={icon} size={22} color={isDestructive ? colors.error : colors.primary} />
       </View>
       <View style={styles.menuTextContainer}>
-        <Text style={[styles.menuLabel, isDestructive && styles.logoutText]}>{label}</Text>
-        <Text style={styles.menuSubLabel}>{subLabel}</Text>
+        <Text style={[styles.menuLabel, { color: isDestructive ? colors.error : colors.textDark }]}>{label}</Text>
+        <Text style={[styles.menuSubLabel, { color: colors.textGray }]}>{subLabel}</Text>
       </View>
-      <MaterialIcons name="chevron-right" size={20} color="#CCC" style={styles.chevron} />
-    </TouchableOpacity>
+      <MaterialIcons name="chevron-right" size={20} color={colors.border} style={styles.chevron} />
+    </AccessibleButton>
   );
 
   return (
-    <View style={styles.wrapper}>
-      <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} />
+    <View style={[styles.wrapper, { backgroundColor: colors.background }]}>
+      <StatusBar barStyle="light-content" backgroundColor={colors.primary} />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
@@ -96,37 +108,37 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
           { paddingBottom: Math.max(insets.bottom, 20) + 90 }
         ]}
       >
-        <View style={[styles.heroSection, { paddingTop: insets.top }]}>
+        <View style={[styles.heroSection, { paddingTop: insets.top, backgroundColor: colors.primary }]}>
           <View style={styles.profileHeader}>
             <View style={styles.headerTextContainer}>
-              <Text style={styles.name}>{user?.fullname || 'User'}</Text>
-              <Text style={styles.userHandle}>{user?.email ? `@${user.email.split('@')[0]}` : '@username'}</Text>
+              <Text style={[styles.name, { color: colors.textLight }]}>{user?.fullname || 'User'}</Text>
+              <Text style={[styles.userHandle, { color: 'rgba(255,255,255,0.7)' }]}>{user?.email ? `@${user.email.split('@')[0]}` : '@username'}</Text>
             </View>
           </View>
         </View>
 
         <View style={styles.statsRow}>
-          <View style={[styles.statCard, { width: '45%' }]}>
-            <Text style={styles.statValue}>{stats.trips}</Text>
-            <Text style={styles.statLabel}>Trips Total</Text>
+          <View style={[styles.statCard, { width: '45%', backgroundColor: colors.surface }]}>
+            <Text style={[styles.statValue, { color: colors.primary }]}>{stats.trips}</Text>
+            <Text style={[styles.statLabel, { color: colors.textGray }]}>Trips Total</Text>
           </View>
-          <View style={[styles.statCard, { width: '45%' }]}>
-            <Text style={styles.statValue}>{stats.distance}</Text>
-            <Text style={styles.statLabel}>Km Done</Text>
+          <View style={[styles.statCard, { width: '45%', backgroundColor: colors.surface }]}>
+            <Text style={[styles.statValue, { color: colors.primary }]}>{stats.distance}</Text>
+            <Text style={[styles.statLabel, { color: colors.textGray }]}>Km Done</Text>
           </View>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionHeader}>Account Settings</Text>
-          <View style={styles.menuCard}>
+          <Text style={[styles.sectionHeader, { color: colors.textGray }]}>Account Settings</Text>
+          <View style={[styles.menuCard, { backgroundColor: colors.surface }]}>
             {renderMenuItem('person-outline', 'Personal Info', 'Manage your profile data', false, handleEditProfile)}
             {renderMenuItem('notifications-none', 'Notifications', 'Manage alerts & sounds', false, handleNotifications)}
           </View>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionHeader}>Other</Text>
-          <View style={styles.menuCard}>
+          <Text style={[styles.sectionHeader, { color: colors.textGray }]}>Other</Text>
+          <View style={[styles.menuCard, { backgroundColor: colors.surface }]}>
             {renderMenuItem('logout', 'Sign Out', 'Log out from your account', true, handleLogout)}
           </View>
         </View>

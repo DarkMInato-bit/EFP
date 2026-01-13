@@ -1,8 +1,9 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# See Beyond Sight - UI-Only Prototype
+
+> [!IMPORTANT]
+> This project has been refactored into a **UI-only prototype**. All backend dependencies (SQLite) have been removed, and the database layer is now mocked for demonstration purposes.
 
 # Getting Started
-
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
 
 ## Step 1: Start Metro
 

@@ -78,6 +78,8 @@ export const BORDER_RADIUS = {
   round: borderRadius(999),
 };
 
+export type ThemeColors = typeof LIGHT_COLORS;
+
 export const theme = {
   light: {
     colors: LIGHT_COLORS,
@@ -95,4 +97,6 @@ export const theme = {
   },
 };
 
+// Default export for backward compatibility where needed, 
+// but hooks should be used for dynamic theme
 export const COLORS = LIGHT_COLORS;

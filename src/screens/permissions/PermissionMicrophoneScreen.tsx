@@ -1,15 +1,17 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, Animated, Image } from 'react-native';
+import { View, Text, TouchableOpacity, Animated, StatusBar } from 'react-native';
+import MicIllustration from '../../assets/illustrations/microphone-svgrepo-com.svg';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/AppNavigator';
-import { COLORS } from '../../styles/theme/theme';
+import { useTheme } from '../../context/ThemeContext';
 import styles from '../../styles/screens/permissions/permissionMicrophone';
-import { Camera } from 'react-native-vision-camera';
 import { setMetadata } from '../../database/userDatabase';
+import AccessibleButton from '../../components/AccessibleButton';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PermissionMicrophone'>;
 
 const PermissionMicrophoneScreen: React.FC<Props> = ({ navigation }) => {
+  const { colors, isDark } = useTheme();
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
   const scaleAnim = useRef(new Animated.Value(1)).current;
@@ -45,13 +47,9 @@ const PermissionMicrophoneScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const handleAllow = async () => {
-    try {
-      await Camera.requestMicrophonePermission();
-    } catch (err) {
-      console.warn(err);
-    }
+    // Camera.requestMicrophonePermission() removed
     await setMetadata(null, "hasSeenPermissions", "true");
-    navigation.navigate('UserSelection', {});
+    navigation.navigate("PermissionCamera");
   };
 
   const handleDeny = async () => {
@@ -60,7 +58,8 @@ const PermissionMicrophoneScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, { backgroundColor: colors.background }]}>
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={colors.background} />
       <Animated.View style={[
         styles.illustrationContainer,
         {
@@ -68,8 +67,9 @@ const PermissionMicrophoneScreen: React.FC<Props> = ({ navigation }) => {
           transform: [{ translateY: slideAnim }]
         }
       ]}>
-        <Image
-          source={require('../../assets/illustrations/microphone-svgrepo-com.svg')}
+        <MicIllustration
+          width={250}
+          height={250}
           style={styles.illustration}
         />
       </Animated.View>
@@ -81,8 +81,8 @@ const PermissionMicrophoneScreen: React.FC<Props> = ({ navigation }) => {
           transform: [{ translateY: slideAnim }]
         }
       ]}>
-        <Text style={styles.title}>Voice Recognition</Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.title, { color: colors.textDark }]}>Voice Recognition</Text>
+        <Text style={[styles.subtitle, { color: colors.textGray }]}>
           Enable microphone access to use voice commands and receive auditory feedback about your environment.
         </Text>
       </Animated.View>
@@ -95,20 +95,25 @@ const PermissionMicrophoneScreen: React.FC<Props> = ({ navigation }) => {
         }
       ]}>
         <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-          <TouchableOpacity
+          <AccessibleButton
+            label="Enable Microphone"
             activeOpacity={0.9}
             onPressIn={onPressIn}
             onPressOut={onPressOut}
-            style={styles.primaryButton}
+            style={[styles.primaryButton, { backgroundColor: colors.primary, shadowColor: colors.primary }]}
             onPress={handleAllow}
           >
-            <Text style={styles.primaryButtonText}>Enable Mic</Text>
-          </TouchableOpacity>
+            <Text style={[styles.primaryButtonText, { color: colors.textLight }]}>Enable Mic</Text>
+          </AccessibleButton>
         </Animated.View>
 
-        <TouchableOpacity style={styles.secondaryButton} onPress={handleDeny}>
-          <Text style={styles.secondaryButtonText}>Not Now</Text>
-        </TouchableOpacity>
+        <AccessibleButton
+          label="Not Now"
+          style={[styles.secondaryButton, { borderColor: colors.primary }]}
+          onPress={handleDeny}
+        >
+          <Text style={[styles.secondaryButtonText, { color: colors.primary }]}>Not Now</Text>
+        </AccessibleButton>
       </Animated.View>
     </View>
   );

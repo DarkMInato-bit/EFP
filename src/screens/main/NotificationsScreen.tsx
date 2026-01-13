@@ -5,12 +5,14 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/AppNavigator';
 import { getNotifications, getSessionEmail, initNotificationsTable, saveNotification, getMetadata, setMetadata, initMetadataTable, Notification } from '../../database/userDatabase';
-import { COLORS } from '../../styles/theme/theme';
+import { useTheme } from '../../context/ThemeContext';
+import AccessibleButton from '../../components/AccessibleButton';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Notifications'>;
 
 const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
     const insets = useSafeAreaInsets();
+    const { colors, isDark } = useTheme();
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
@@ -32,7 +34,7 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
                         message: 'Stay updated with your navigation alerts and system updates right here.',
                         time: 'Just now',
                         icon: 'notifications-active',
-                        color: COLORS.primary,
+                        color: colors.primary,
                         is_read: 0
                     });
                     await setMetadata(email, 'welcome_notification_sent', 'true');
@@ -59,44 +61,48 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
     };
 
     return (
-        <View style={styles.container}>
-            <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
-            <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
-                <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-                    <MaterialIcons name="arrow-back" size={24} color={COLORS.textDark} />
-                </TouchableOpacity>
-                <Text style={styles.headerTitle}>Notifications</Text>
+        <View style={[styles.container, { backgroundColor: colors.background }]}>
+            <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={colors.background} />
+            <View style={[styles.header, { paddingTop: insets.top + 10, backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
+                <AccessibleButton label="Go back" onPress={() => navigation.goBack()} style={styles.backButton}>
+                    <MaterialIcons name="arrow-back" size={24} color={colors.textDark} />
+                </AccessibleButton>
+                <Text style={[styles.headerTitle, { color: colors.textDark }]}>Notifications</Text>
             </View>
 
             {loading ? (
                 <View style={styles.centerContainer}>
-                    <ActivityIndicator size="large" color={COLORS.primary} />
+                    <ActivityIndicator size="large" color={colors.primary} />
                 </View>
             ) : (
                 <ScrollView
                     contentContainerStyle={styles.scrollContent}
                     refreshControl={
-                        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.primary]} tintColor={COLORS.primary} />
+                        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} tintColor={colors.primary} />
                     }
                 >
                     {notifications.length > 0 ? (
                         notifications.map((item) => (
-                            <View key={item.id} style={[styles.notificationCard, item.is_read === 0 && styles.unreadCard]}>
+                            <AccessibleButton
+                                key={item.id}
+                                label={`${item.title}. ${item.message}. Shared ${item.time} `}
+                                style={[styles.notificationCard, { backgroundColor: colors.surface }, item.is_read === 0 && { borderLeftColor: colors.primary, borderLeftWidth: 4 }]}
+                            >
                                 <View style={[styles.iconContainer, { backgroundColor: item.color + '20' }]}>
                                     <MaterialIcons name={item.icon} size={24} color={item.color} />
                                 </View>
                                 <View style={styles.textContainer}>
-                                    <Text style={styles.title}>{item.title}</Text>
-                                    <Text style={styles.message}>{item.message}</Text>
-                                    <Text style={styles.time}>{item.time}</Text>
+                                    <Text style={[styles.title, { color: colors.textDark }]}>{item.title}</Text>
+                                    <Text style={[styles.message, { color: colors.textGray }]}>{item.message}</Text>
+                                    <Text style={[styles.time, { color: colors.textGray }]}>{item.time}</Text>
                                 </View>
-                                {item.is_read === 0 && <View style={styles.unreadDot} />}
-                            </View>
+                                {item.is_read === 0 && <View style={[styles.unreadDot, { backgroundColor: colors.primary }]} />}
+                            </AccessibleButton>
                         ))
                     ) : (
                         <View style={styles.emptyContainer}>
-                            <MaterialIcons name="notifications-none" size={80} color="#DDD" />
-                            <Text style={styles.emptyText}>No notifications yet</Text>
+                            <MaterialIcons name="notifications-none" size={80} color={colors.border} />
+                            <Text style={[styles.emptyText, { color: colors.textGray }]}>No notifications yet</Text>
                         </View>
                     )}
                 </ScrollView>
@@ -108,16 +114,13 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: COLORS.secondarySurface,
     },
     header: {
         flexDirection: 'row',
         alignItems: 'center',
         paddingHorizontal: 25,
         paddingBottom: 20,
-        backgroundColor: COLORS.surface,
         borderBottomWidth: 1,
-        borderBottomColor: '#EEE',
     },
     backButton: {
         padding: 5,
@@ -126,7 +129,6 @@ const styles = StyleSheet.create({
     headerTitle: {
         fontSize: 20,
         fontWeight: 'bold',
-        color: COLORS.textDark,
     },
     scrollContent: {
         padding: 25,
@@ -134,7 +136,6 @@ const styles = StyleSheet.create({
     },
     notificationCard: {
         flexDirection: 'row',
-        backgroundColor: COLORS.surface,
         borderRadius: 15,
         padding: 15,
         marginBottom: 15,
@@ -147,7 +148,6 @@ const styles = StyleSheet.create({
     },
     unreadCard: {
         borderLeftWidth: 4,
-        borderLeftColor: COLORS.primary,
     },
     iconContainer: {
         width: 50,
@@ -163,25 +163,21 @@ const styles = StyleSheet.create({
     title: {
         fontSize: 16,
         fontWeight: 'bold',
-        color: COLORS.textDark,
         marginBottom: 4,
     },
     message: {
         fontSize: 14,
-        color: COLORS.textGray,
         lineHeight: 20,
         marginBottom: 8,
     },
     time: {
         fontSize: 12,
-        color: COLORS.textGray,
         opacity: 0.6,
     },
     unreadDot: {
         width: 10,
         height: 10,
         borderRadius: 5,
-        backgroundColor: COLORS.primary,
         position: 'absolute',
         top: 15,
         right: 15,
@@ -199,7 +195,6 @@ const styles = StyleSheet.create({
     },
     emptyText: {
         fontSize: 16,
-        color: COLORS.textGray,
         marginTop: 10,
     }
 });
