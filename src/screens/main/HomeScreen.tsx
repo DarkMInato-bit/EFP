@@ -6,12 +6,12 @@ import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { MainTabParamList } from '../../navigation/MainTabNavigator';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import styles from '../../styles/screens/main/homeStyle';
-import { Trip } from '../../database/userDatabase';
+import { getRecentTrips, Trip } from '../../database/userDatabase';
 import { TYPOGRAPHY, SPACING, COMPONENT_SIZES } from '../../styles/theme/theme';
 import { scale, iconSize } from '../../utils/responsive';
 import { useTheme } from '../../context/ThemeContext';
 import AccessibleButton from '../../components/AccessibleButton';
-
+import TTSService from '../../utils/TTSService';
 
 type Props = BottomTabScreenProps<MainTabParamList, 'HomeTab'>;
 
@@ -19,21 +19,22 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
   const isFocused = useIsFocused();
-  const [history, setHistory] = useState<Trip[]>([
-    { id: 1, location: "The University of Faisalabad", date: "Jan 12, 2026", distance: "1.2 km", time: "10:30 AM" },
-    { id: 2, location: "Faisalabad Clock Tower", date: "Jan 11, 2026", distance: "3.5 km", time: "02:15 PM" },
-    { id: 3, location: "Chen One Road", date: "Jan 10, 2026", distance: "0.8 km", time: "09:45 AM" },
-  ]);
+  const [history, setHistory] = useState<Trip[]>([]);
 
   useEffect(() => {
     if (isFocused) {
-      // TTSService removed
-      loadData();
+      loadHistory();
+      TTSService.speak("Home Dashboard. Here you can start the vision assistant, access the guided map, or view your recent travel history.");
     }
   }, [isFocused]);
 
-  const loadData = () => {
-    // Mock data load
+  const loadHistory = async () => {
+    try {
+      const trips = await getRecentTrips();
+      setHistory(trips);
+    } catch (e) {
+      console.error('Failed to load recent trips:', e);
+    }
   };
 
   const handleStartNavigation = () => {
@@ -81,19 +82,17 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
       </View>
 
       <View style={[styles.optionsCard, { backgroundColor: colors.surface }]}>
-        <View style={{ marginBottom: SPACING.sm }}>
-          <AccessibleButton
-            label="Start Assistant"
-            style={[styles.buttonLarge, { backgroundColor: colors.primary }]}
-            onPress={handleStartNavigation}
-          >
-            <Text style={[styles.buttonTextLarge, { color: colors.textLight }]}>Start Assistant</Text>
-          </AccessibleButton>
-        </View>
+        <AccessibleButton
+          label="Start Assistant"
+          style={[styles.buttonLarge, { backgroundColor: colors.primary }]}
+          onPress={handleStartNavigation}
+        >
+          <Text style={[styles.buttonTextLarge, { color: colors.textLight }]}>Start Assistant</Text>
+        </AccessibleButton>
 
         <AccessibleButton
           label="Guided Map"
-          style={[styles.buttonLarge, { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.primary, elevation: 0, shadowOpacity: 0 }]}
+          style={[styles.buttonLarge, { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primary }]}
           onPress={handleInsertLocation}
         >
           <Text style={[styles.buttonTextLarge, { color: colors.primary }]}>Guided Map</Text>

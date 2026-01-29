@@ -7,6 +7,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/AppNavigator";
 import { useTheme } from "../../context/ThemeContext";
 import AccessibleButton from "../../components/AccessibleButton";
+import TTSService from "../../utils/TTSService";
 import { useEffect } from "react";
 
 type Props = NativeStackScreenProps<RootStackParamList, "UserSelection">;
@@ -20,7 +21,7 @@ const UserSelectionScreen: React.FC<Props> = ({ navigation, route }) => {
   );
 
   useEffect(() => {
-    // TTSService removed
+    TTSService.speak("Customize Your Guidance Screen. Please select your visual status to help us tailor the instructions for you.");
   }, []);
 
   return (

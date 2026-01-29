@@ -9,6 +9,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { findUserByEmail, getSessionEmail, updateUser } from '../../database/userDatabase';
 import AccessibleButton from '../../components/AccessibleButton';
 import AccessibleInput from '../../components/AccessibleInput';
+import TTSService from '../../utils/TTSService';
 import { scale, iconSize } from '../../utils/responsive';
 import { SPACING } from '../../styles/theme/theme';
 
@@ -24,6 +25,7 @@ const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
 
     useEffect(() => {
         loadUserData();
+        TTSService.speak("Edit Profile Screen. You can update your full name and password here.");
     }, []);
 
     const loadUserData = async () => {

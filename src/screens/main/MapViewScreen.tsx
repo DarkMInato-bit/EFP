@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from '../../styles/screens/main/mapviewstyle';
 import { useTheme } from '../../context/ThemeContext';
 import AccessibleButton from '../../components/AccessibleButton';
+import TTSService from '../../utils/TTSService';
 import { useEffect } from 'react';
 
 // Set off-line tile server or a public style URL if available. 
@@ -29,7 +30,7 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
   const [selectionMode, setSelectionMode] = useState<'start' | 'end'>('start');
 
   useEffect(() => {
-    // TTSService removed
+    TTSService.speak("Map Screen. Long press on the map to set your starting point and destination. Press the buttons at the top to toggle between start and end selection.");
   }, []);
 
   const handleMapPress = (event: any) => {
@@ -38,9 +39,12 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
     const newLocation = { latitude, longitude };
 
     if (selectionMode === 'start') {
+      TTSService.speak("Start location set.");
       setStartLocation(newLocation);
       setSelectionMode('end');
+      TTSService.speak("Now, long press for destination.");
     } else {
+      TTSService.speak("Destination set.");
       setEndLocation(newLocation);
       setSelectionMode('start');
     }
@@ -123,7 +127,7 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
               label="Clear locations"
               style={[styles.locationIcon, { backgroundColor: colors.surface }]}
               onPress={() => {
-                // TTSService.speak("Locations cleared."); // Removed
+                TTSService.speak("Locations cleared.");
                 clearLocations();
               }}
             >

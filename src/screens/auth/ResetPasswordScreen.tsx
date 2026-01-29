@@ -23,6 +23,7 @@ import { scale, iconSize } from "../../utils/responsive";
 import { useTheme } from "../../context/ThemeContext";
 import AccessibleButton from "../../components/AccessibleButton";
 import AccessibleInput from "../../components/AccessibleInput";
+import TTSService from "../../utils/TTSService";
 import { useEffect } from "react";
 
 type Props = NativeStackScreenProps<RootStackParamList, "ResetPassword">;
@@ -38,7 +39,7 @@ const ResetPasswordScreen: React.FC<Props> = ({ navigation }) => {
   const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false);
 
   useEffect(() => {
-    // TTSService removed
+    TTSService.speak("Reset Password Screen. Please provide your email and your new password to secure your account.");
   }, []);
 
   const handleReset = async () => {
@@ -168,6 +169,7 @@ const ResetPasswordScreen: React.FC<Props> = ({ navigation }) => {
                 <Text
                   style={{ color: colors.primary, fontWeight: "800" }}
                   onPress={() => {
+                    TTSService.speak("Go to Sign In");
                     navigation.navigate("SignIn");
                   }}
                 >

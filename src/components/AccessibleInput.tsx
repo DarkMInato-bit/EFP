@@ -1,15 +1,28 @@
-import React from 'react';
-import { TextInput, TextInputProps, View, StyleSheet } from 'react-native';
-import { TYPOGRAPHY, SPACING } from '../styles/theme/theme';
-// import TTSService from '../utils/TTSService';
-import { useTheme } from '../context/ThemeContext';
+import React, { useRef } from 'react';
+import { TextInput, TextInputProps, TouchableWithoutFeedback, View, StyleSheet } from 'react-native';
+import TTSService from '../utils/TTSService';
 
 interface AccessibleInputProps extends TextInputProps {
     label: string;
 }
 
 const AccessibleInput: React.FC<AccessibleInputProps> = ({ label, style, onFocus, ...props }) => {
-    // Single tap interaction logic
+    const lastTap = useRef<number>(0);
+    const inputRef = useRef<TextInput>(null);
+    const DOUBLE_TAP_DELAY = 500;
+
+    const handlePress = () => {
+        const now = Date.now();
+        if (now - lastTap.current < DOUBLE_TAP_DELAY) {
+            // Double tap: Allow editing
+            inputRef.current?.focus();
+        } else {
+            // Single tap: Announce
+            TTSService.speak(label);
+        }
+        lastTap.current = now;
+    };
+
     const flatStyle = (StyleSheet.flatten(style) || {}) as any;
 
     // Divide styles into container and text properties
@@ -31,14 +44,17 @@ const AccessibleInput: React.FC<AccessibleInputProps> = ({ label, style, onFocus
     });
 
     return (
-        <View style={containerStyle}>
-            <TextInput
-                accessibilityLabel={label}
-                style={[{ flex: 1, paddingHorizontal: flatStyle.paddingHorizontal || flatStyle.padding || 0 }, textStyle]}
-                onFocus={onFocus}
-                {...props}
-            />
-        </View>
+        <TouchableWithoutFeedback onPress={handlePress}>
+            <View style={containerStyle} pointerEvents="box-only">
+                <TextInput
+                    ref={inputRef}
+                    accessibilityLabel={label}
+                    style={[{ flex: 1, paddingHorizontal: flatStyle.paddingHorizontal || flatStyle.padding || 0 }, textStyle]}
+                    pointerEvents="none"
+                    {...props}
+                />
+            </View>
+        </TouchableWithoutFeedback>
     );
 };
 

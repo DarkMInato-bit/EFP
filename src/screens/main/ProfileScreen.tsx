@@ -13,6 +13,7 @@ import { TYPOGRAPHY, SPACING } from '../../styles/theme/theme';
 import { useTheme } from '../../context/ThemeContext';
 import { getSessionEmail, findUserByEmail, User, clearSession, getUserStats } from '../../database/userDatabase';
 import AccessibleButton from '../../components/AccessibleButton';
+import TTSService from '../../utils/TTSService';
 
 type Props = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, 'ProfileTab'>,
@@ -33,12 +34,12 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
   }, [isFocused]);
 
   useEffect(() => {
-    if (user && stats) {
-      // TTSService removed
-    } else {
-      // TTSService removed
+    if (isFocused && user) {
+      TTSService.speak(`Profile Screen for ${user.fullname}. Your total trips are ${stats.trips}, and your total distance covered is ${stats.distance} kilometers.`);
+    } else if (isFocused) {
+      TTSService.speak("Profile Screen. You can manage your account settings and view your statistics here.");
     }
-  }, [user, stats]);
+  }, [isFocused, user, stats]);
 
   const loadUserData = async () => {
     try {

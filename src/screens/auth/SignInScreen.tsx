@@ -22,6 +22,7 @@ import { scale, iconSize } from "../../utils/responsive";
 import { useTheme } from "../../context/ThemeContext";
 import AccessibleButton from "../../components/AccessibleButton";
 import AccessibleInput from "../../components/AccessibleInput";
+import TTSService from "../../utils/TTSService";
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignIn">;
 
@@ -34,7 +35,7 @@ const SignInScreen: React.FC<Props> = ({ navigation }) => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
   useEffect(() => {
-    // TTSService removed for UI-only prototype
+    TTSService.speak("Sign In Screen. Please enter your email and password to continue.");
   }, []);
 
   const handleSignIn = async () => {
@@ -153,6 +154,7 @@ const SignInScreen: React.FC<Props> = ({ navigation }) => {
             <Text
               style={{ color: colors.primary, fontWeight: "800" }}
               onPress={() => {
+                TTSService.speak("Go to Sign Up");
                 navigation.navigate("SignUp" as any);
               }}
             >

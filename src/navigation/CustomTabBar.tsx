@@ -11,6 +11,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { COMPONENT_SIZES, BORDER_RADIUS } from '../styles/theme/theme';
 import { scale, moderateScale, iconSize, fontSize, wp } from '../utils/responsive';
 import { useTheme } from '../context/ThemeContext';
+import TTSService from '../utils/TTSService';
 
 const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigation }) => {
     const insets = useSafeAreaInsets();
@@ -43,6 +44,7 @@ const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
 
                     const onPress = () => {
                         const displayName = getDisplayName(route.name);
+                        TTSService.speak(`Switching to ${displayName} tab`);
 
                         const event = navigation.emit({
                             type: 'tabPress',

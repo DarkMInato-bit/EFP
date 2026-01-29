@@ -5,6 +5,7 @@ import { RootStackParamList } from "../../navigation/AppNavigator";
 import Logo from "../../assets/logo.svg";
 import { useTheme } from "../../context/ThemeContext";
 import AccessibleButton from "../../components/AccessibleButton";
+import TTSService from "../../utils/TTSService";
 import { useEffect } from "react";
 import { setMetadata } from "../../database/userDatabase";
 
@@ -14,7 +15,7 @@ const IntroScreen: React.FC<Props> = ({ navigation }) => {
   const { colors, isDark } = useTheme();
 
   useEffect(() => {
-    // TTSService removed
+    TTSService.speak("Intro Screen. Welcome to See Beyond Sight. Empowering your journey with advanced vision assistance.");
   }, []);
 
   const handleGetStarted = async () => {

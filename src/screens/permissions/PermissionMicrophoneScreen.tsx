@@ -5,8 +5,10 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/AppNavigator';
 import { useTheme } from '../../context/ThemeContext';
 import styles from '../../styles/screens/permissions/permissionMicrophone';
+import { Camera } from 'react-native-vision-camera';
 import { setMetadata } from '../../database/userDatabase';
 import AccessibleButton from '../../components/AccessibleButton';
+import TTSService from '../../utils/TTSService';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PermissionMicrophone'>;
 
@@ -30,6 +32,7 @@ const PermissionMicrophoneScreen: React.FC<Props> = ({ navigation }) => {
         useNativeDriver: true,
       }),
     ]).start();
+    TTSService.speak("Voice Recognition. Enable microphone access to use voice commands and receive auditory feedback about your environment.");
   }, []);
 
   const onPressIn = () => {
@@ -47,9 +50,13 @@ const PermissionMicrophoneScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const handleAllow = async () => {
-    // Camera.requestMicrophonePermission() removed
+    try {
+      await Camera.requestMicrophonePermission();
+    } catch (err) {
+      console.warn(err);
+    }
     await setMetadata(null, "hasSeenPermissions", "true");
-    navigation.navigate("PermissionCamera");
+    navigation.navigate('UserSelection', {});
   };
 
   const handleDeny = async () => {

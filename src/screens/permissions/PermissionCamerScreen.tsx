@@ -7,6 +7,7 @@ import { useTheme } from '../../context/ThemeContext';
 import styles from '../../styles/screens/permissions/permissionCamera';
 import { Camera } from 'react-native-vision-camera';
 import AccessibleButton from '../../components/AccessibleButton';
+import TTSService from '../../utils/TTSService';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PermissionCamera'>;
 
@@ -30,7 +31,7 @@ const PermissionCameraScreen: React.FC<Props> = ({ navigation }) => {
         useNativeDriver: true,
       }),
     ]).start();
-    // TTSService removed
+    TTSService.speak("Camera Access. We need camera access to describe surroundings, identify objects, and read text for you through the lens.");
   }, []);
 
   const onPressIn = () => {
@@ -49,14 +50,11 @@ const PermissionCameraScreen: React.FC<Props> = ({ navigation }) => {
 
   const handleAllow = async () => {
     try {
-      const status = await Camera.requestCameraPermission();
-      if (status === 'granted') {
-         console.log('Camera permission grated');
-      }
+      await Camera.requestCameraPermission();
     } catch (err) {
       console.warn(err);
     }
-    navigation.navigate("SignIn");
+    navigation.navigate('PermissionMicrophone');
   };
 
   const handleDeny = () => {

@@ -6,6 +6,7 @@ import { RootStackParamList } from '../../navigation/AppNavigator';
 import { useTheme } from '../../context/ThemeContext';
 import styles from '../../styles/screens/permissions/permissionLocation';
 import AccessibleButton from '../../components/AccessibleButton';
+import TTSService from '../../utils/TTSService';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PermissionLocation'>;
 
@@ -29,6 +30,7 @@ const PermissionLocationScreen: React.FC<Props> = ({ navigation }) => {
         useNativeDriver: true,
       }),
     ]).start();
+    TTSService.speak("Enable Location. Allow See Beyond Sight to access your location to provide accurate real-time navigation and spatial awareness.");
   }, []);
 
   const onPressIn = () => {

@@ -9,6 +9,7 @@ import styles from '../../styles/screens/main/historyStyle';
 import { getTrips, Trip } from '../../database/userDatabase';
 import { useTheme } from '../../context/ThemeContext';
 import AccessibleButton from '../../components/AccessibleButton';
+import TTSService from '../../utils/TTSService';
 
 type Props = BottomTabScreenProps<MainTabParamList, 'HistoryTab'>;
 
@@ -21,6 +22,7 @@ const HistoryScreen: React.FC<Props> = ({ navigation }) => {
     useEffect(() => {
         if (isFocused) {
             loadTrips();
+            TTSService.speak("History Screen. You can review your past navigation logs here.");
         }
     }, [isFocused]);
 

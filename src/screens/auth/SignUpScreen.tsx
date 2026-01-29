@@ -22,7 +22,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { SPACING, COMPONENT_SIZES } from "../../styles/theme/theme";
 import AccessibleButton from "../../components/AccessibleButton";
 import AccessibleInput from "../../components/AccessibleInput";
-// import TTSService from "../../utils/TTSService";
+import TTSService from "../../utils/TTSService";
 
 type Props = NativeStackScreenProps<RootStackParamList, "SignUp">;
 
@@ -43,7 +43,7 @@ const SignUpScreen: React.FC<Props> = ({ navigation, route }) => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
   useEffect(() => {
-    // TTSService removed for UI-only prototype
+    TTSService.speak("Sign Up Screen. Create your account to join See Beyond Sight.");
   }, []);
 
 
@@ -173,6 +173,7 @@ const SignUpScreen: React.FC<Props> = ({ navigation, route }) => {
                 <Text
                   style={{ color: colors.primary, fontWeight: "800" }}
                   onPress={() => {
+                    TTSService.speak("Go to Sign In");
                     navigation.navigate("SignIn");
                   }}
                 >

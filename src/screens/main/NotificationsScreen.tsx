@@ -7,6 +7,7 @@ import { RootStackParamList } from '../../navigation/AppNavigator';
 import { getNotifications, getSessionEmail, initNotificationsTable, saveNotification, getMetadata, setMetadata, initMetadataTable, Notification } from '../../database/userDatabase';
 import { useTheme } from '../../context/ThemeContext';
 import AccessibleButton from '../../components/AccessibleButton';
+import TTSService from '../../utils/TTSService';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Notifications'>;
 
@@ -53,6 +54,7 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
 
     useEffect(() => {
         loadNotifications();
+        TTSService.speak("Notifications Screen. Stay updated with your navigation alerts and system updates. You can pull down to refresh.");
     }, [loadNotifications]);
 
     const onRefresh = () => {
@@ -85,7 +87,7 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
                         notifications.map((item) => (
                             <AccessibleButton
                                 key={item.id}
-                                label={`${item.title}. ${item.message}. Shared ${item.time} `}
+                                label={`${item.title}. ${item.message}. Shared ${item.time}`}
                                 style={[styles.notificationCard, { backgroundColor: colors.surface }, item.is_read === 0 && { borderLeftColor: colors.primary, borderLeftWidth: 4 }]}
                             >
                                 <View style={[styles.iconContainer, { backgroundColor: item.color + '20' }]}>

@@ -1,6 +1,6 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import { TouchableOpacity, TouchableOpacityProps, Text, StyleSheet } from 'react-native';
-// import TTSService from '../utils/TTSService'; // TTSService removed
+import TTSService from '../utils/TTSService';
 
 interface AccessibleButtonProps extends TouchableOpacityProps {
     label: string;
@@ -8,13 +8,22 @@ interface AccessibleButtonProps extends TouchableOpacityProps {
 }
 
 const AccessibleButton: React.FC<AccessibleButtonProps> = ({ label, onPress, children, style, ...props }) => {
-    // const lastTap = React.useRef<number>(0); // Double tap logic removed
-    // const DOUBLE_TAP_DELAY = 500; // Double tap logic removed
+    const lastTap = React.useRef<number>(0);
+    const DOUBLE_TAP_DELAY = 500;
 
-    const handlePress = useCallback((event: any) => {
-        // TTSService removed
-        if (onPress) onPress(event);
-    }, [onPress]); // label is not needed in dependencies if not used in the callback
+    const handlePress = (event: any) => {
+        const now = Date.now();
+        if (now - lastTap.current < DOUBLE_TAP_DELAY) {
+            // Double tap detected
+            if (onPress) {
+                onPress(event);
+            }
+        } else {
+            // Single tap detected
+            TTSService.speak(label);
+        }
+        lastTap.current = now;
+    };
 
     return (
         <TouchableOpacity
