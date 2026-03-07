@@ -44,6 +44,7 @@ endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for each subdirectory.
+  include("/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/RNCGeolocationSpec_autolinked_build/cmake_install.cmake")
   include("/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/safeareacontext_autolinked_build/cmake_install.cmake")
   include("/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/rnscreens_autolinked_build/cmake_install.cmake")
   include("/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/rnsvg_autolinked_build/cmake_install.cmake")

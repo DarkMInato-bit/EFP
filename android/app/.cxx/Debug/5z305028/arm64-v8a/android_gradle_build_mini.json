@@ -1,5 +1,6 @@
 {
   "buildFiles": [
+    "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/@react-native-community/geolocation/android/build/generated/source/codegen/jni/CMakeLists.txt",
     "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-safe-area-context/android/src/main/jni/CMakeLists.txt",
     "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-screens/android/src/main/jni/CMakeLists.txt",
     "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-svg/android/src/main/jni/CMakeLists.txt",
@@ -74,6 +75,11 @@
         "/Users/hammadawan/.gradle/caches/9.0.0/transforms/1e84847373c8b60ddb3f088099977c2a/transformed/react-android-0.82.1-debug/prefab/modules/jsi/libs/android.arm64-v8a/libjsi.so",
         "/Users/hammadawan/.gradle/caches/9.0.0/transforms/5fa135f9220cf0ae1e3ee40cd371125b/transformed/fbjni-0.7.0/prefab/modules/fbjni/libs/android.arm64-v8a/libfbjni.so"
       ]
+    },
+    "react_codegen_RNCGeolocationSpec::@1b959fcb56e23f7716ba": {
+      "artifactName": "react_codegen_RNCGeolocationSpec",
+      "abi": "arm64-v8a",
+      "runtimeFiles": []
     }
   }
 }

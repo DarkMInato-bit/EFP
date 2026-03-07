@@ -6,4 +6,4 @@ android/build/
 android/app/build/
 .expo/
 .env
-.DS_Store
+.DS_Storegit status
