@@ -1,10 +1,13 @@
 import Tts from 'react-native-tts';
+import { DeviceEventEmitter } from 'react-native';
 
 class TTSService {
     private isInitialized = false;
+    private speaking = false;
 
     constructor() {
         this.init();
+        this.setupListeners();
     }
 
     private async init() {
@@ -23,6 +26,25 @@ class TTSService {
         }
     }
 
+    private setupListeners() {
+        Tts.addEventListener('tts-start', () => {
+            this.speaking = true;
+            DeviceEventEmitter.emit('TTS_START');
+        });
+        Tts.addEventListener('tts-finish', () => {
+            this.speaking = false;
+            DeviceEventEmitter.emit('TTS_FINISH');
+        });
+        Tts.addEventListener('tts-cancel', () => {
+            this.speaking = false;
+            DeviceEventEmitter.emit('TTS_FINISH');
+        });
+        Tts.addEventListener('tts-error', () => {
+            this.speaking = false;
+            DeviceEventEmitter.emit('TTS_FINISH');
+        });
+    }
+
     /**
      * Speak a string
      * @param text The text to speak
@@ -37,6 +59,11 @@ class TTSService {
 
     public stop() {
         Tts.stop();
+        this.speaking = false;
+    }
+
+    public isSpeaking(): boolean {
+        return this.speaking;
     }
 }
 

@@ -4,6 +4,9 @@ ios/build/
 android/.gradle/
 android/build/
 android/app/build/
+android/app/.cxx/
+android/.kotlin/
+android/.settings/
 .expo/
 .env
-.DS_Storegit status
+.DS_Store
