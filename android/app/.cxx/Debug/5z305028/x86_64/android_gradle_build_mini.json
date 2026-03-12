@@ -5,6 +5,7 @@
     "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-screens/android/src/main/jni/CMakeLists.txt",
     "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-svg/android/src/main/jni/CMakeLists.txt",
     "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-vector-icons/android/build/generated/source/codegen/jni/CMakeLists.txt",
+    "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-vosk/android/build/generated/source/codegen/jni/CMakeLists.txt",
     "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native/ReactAndroid/cmake-utils/default-app-setup/CMakeLists.txt",
     "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/whisper.rn/android/build/generated/source/codegen/jni/CMakeLists.txt"
   ],
@@ -65,6 +66,11 @@
         "/Users/hammadawan/.gradle/caches/9.0.0/transforms/1e84847373c8b60ddb3f088099977c2a/transformed/react-android-0.82.1-debug/prefab/modules/jsi/libs/android.x86_64/libjsi.so",
         "/Users/hammadawan/.gradle/caches/9.0.0/transforms/1e84847373c8b60ddb3f088099977c2a/transformed/react-android-0.82.1-debug/prefab/modules/reactnative/libs/android.x86_64/libreactnative.so"
       ]
+    },
+    "react_codegen_VoskSpec::@3df5e1c51fbd037a1198": {
+      "artifactName": "react_codegen_VoskSpec",
+      "abi": "x86_64",
+      "runtimeFiles": []
     },
     "react_codegen_rnsvg::@4f40eb209d0c0b4a3b65": {
       "artifactName": "react_codegen_rnsvg",

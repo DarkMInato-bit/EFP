@@ -203,6 +203,31 @@ if(NOT "${NEW_GLOB}" STREQUAL "${OLD_GLOB}")
   file(TOUCH_NOCREATE "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/CMakeFiles/cmake.verify_globs")
 endif()
 
+# react_codegen_SRCS at /Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-vosk/android/build/generated/source/codegen/jni/CMakeLists.txt:9 (file)
+file(GLOB NEW_GLOB LIST_DIRECTORIES true "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-vosk/android/build/generated/source/codegen/jni/*.cpp")
+set(OLD_GLOB
+  "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-vosk/android/build/generated/source/codegen/jni/VoskSpec-generated.cpp"
+  )
+if(NOT "${NEW_GLOB}" STREQUAL "${OLD_GLOB}")
+  message("-- GLOB mismatch!")
+  file(TOUCH_NOCREATE "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/CMakeFiles/cmake.verify_globs")
+endif()
+
+# react_codegen_SRCS at /Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-vosk/android/build/generated/source/codegen/jni/CMakeLists.txt:9 (file)
+file(GLOB NEW_GLOB LIST_DIRECTORIES true "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-vosk/android/build/generated/source/codegen/jni/react/renderer/components/VoskSpec/*.cpp")
+set(OLD_GLOB
+  "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-vosk/android/build/generated/source/codegen/jni/react/renderer/components/VoskSpec/ComponentDescriptors.cpp"
+  "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-vosk/android/build/generated/source/codegen/jni/react/renderer/components/VoskSpec/EventEmitters.cpp"
+  "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-vosk/android/build/generated/source/codegen/jni/react/renderer/components/VoskSpec/Props.cpp"
+  "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-vosk/android/build/generated/source/codegen/jni/react/renderer/components/VoskSpec/ShadowNodes.cpp"
+  "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-vosk/android/build/generated/source/codegen/jni/react/renderer/components/VoskSpec/States.cpp"
+  "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-vosk/android/build/generated/source/codegen/jni/react/renderer/components/VoskSpec/VoskSpecJSI-generated.cpp"
+  )
+if(NOT "${NEW_GLOB}" STREQUAL "${OLD_GLOB}")
+  message("-- GLOB mismatch!")
+  file(TOUCH_NOCREATE "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/CMakeFiles/cmake.verify_globs")
+endif()
+
 # override_cpp_SRC at /Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native/ReactAndroid/cmake-utils/ReactNative-application.cmake:50 (file)
 # input_SRC at /Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native/ReactAndroid/cmake-utils/ReactNative-application.cmake:55 (file)
 file(GLOB NEW_GLOB LIST_DIRECTORIES true "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native/ReactAndroid/cmake-utils/default-app-setup/*.cpp")

@@ -49,6 +49,7 @@ if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   include("/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/arm64-v8a/rnscreens_autolinked_build/cmake_install.cmake")
   include("/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/arm64-v8a/rnsvg_autolinked_build/cmake_install.cmake")
   include("/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/arm64-v8a/RNVectorIconsSpec_autolinked_build/cmake_install.cmake")
+  include("/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/arm64-v8a/VoskSpec_autolinked_build/cmake_install.cmake")
   include("/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/arm64-v8a/RNWhisperSpec_autolinked_build/cmake_install.cmake")
 
 endif()

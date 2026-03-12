@@ -5,6 +5,7 @@
     "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-screens/android/src/main/jni/CMakeLists.txt",
     "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-svg/android/src/main/jni/CMakeLists.txt",
     "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-vector-icons/android/build/generated/source/codegen/jni/CMakeLists.txt",
+    "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-vosk/android/build/generated/source/codegen/jni/CMakeLists.txt",
     "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native/ReactAndroid/cmake-utils/default-app-setup/CMakeLists.txt",
     "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/whisper.rn/android/build/generated/source/codegen/jni/CMakeLists.txt"
   ],
@@ -51,6 +52,11 @@
       "toolchain": "toolchain",
       "abi": "x86_64",
       "artifactName": "react_codegen_RNWhisperSpec"
+    },
+    "react_codegen_VoskSpec::@3df5e1c51fbd037a1198": {
+      "toolchain": "toolchain",
+      "abi": "x86_64",
+      "artifactName": "react_codegen_VoskSpec"
     },
     "react_codegen_rnscreens::@25bcbd507e98d3a854ad": {
       "toolchain": "toolchain",
