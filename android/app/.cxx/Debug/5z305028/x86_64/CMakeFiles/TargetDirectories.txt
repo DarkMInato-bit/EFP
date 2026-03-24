@@ -4,6 +4,9 @@
 /Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/RNCGeolocationSpec_autolinked_build/CMakeFiles/react_codegen_RNCGeolocationSpec.dir
 /Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/RNCGeolocationSpec_autolinked_build/CMakeFiles/edit_cache.dir
 /Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/RNCGeolocationSpec_autolinked_build/CMakeFiles/rebuild_cache.dir
+/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/RNTfliteSpec_autolinked_build/CMakeFiles/react_codegen_RNTfliteSpec.dir
+/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/RNTfliteSpec_autolinked_build/CMakeFiles/edit_cache.dir
+/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/RNTfliteSpec_autolinked_build/CMakeFiles/rebuild_cache.dir
 /Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/safeareacontext_autolinked_build/CMakeFiles/react_codegen_safeareacontext.dir
 /Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/safeareacontext_autolinked_build/CMakeFiles/edit_cache.dir
 /Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/safeareacontext_autolinked_build/CMakeFiles/rebuild_cache.dir
@@ -19,6 +22,12 @@
 /Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/VoskSpec_autolinked_build/CMakeFiles/react_codegen_VoskSpec.dir
 /Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/VoskSpec_autolinked_build/CMakeFiles/edit_cache.dir
 /Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/VoskSpec_autolinked_build/CMakeFiles/rebuild_cache.dir
+/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/RNWorkletsSpec_autolinked_build/CMakeFiles/react_codegen_RNWorkletsSpec.dir
+/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/RNWorkletsSpec_autolinked_build/CMakeFiles/edit_cache.dir
+/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/RNWorkletsSpec_autolinked_build/CMakeFiles/rebuild_cache.dir
+/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/RNVisionCameraResizePluginSpec_autolinked_build/CMakeFiles/react_codegen_RNVisionCameraResizePluginSpec.dir
+/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/RNVisionCameraResizePluginSpec_autolinked_build/CMakeFiles/edit_cache.dir
+/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/RNVisionCameraResizePluginSpec_autolinked_build/CMakeFiles/rebuild_cache.dir
 /Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/RNWhisperSpec_autolinked_build/CMakeFiles/react_codegen_RNWhisperSpec.dir
 /Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/RNWhisperSpec_autolinked_build/CMakeFiles/edit_cache.dir
 /Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64/RNWhisperSpec_autolinked_build/CMakeFiles/rebuild_cache.dir

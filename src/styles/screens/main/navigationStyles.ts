@@ -55,6 +55,18 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     backgroundColor: 'transparent',
   },
+  loadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+  loadingText: {
+    color: '#FFFFFF',
+    fontSize: TYPOGRAPHY.body,
+    fontWeight: '600',
+    marginTop: SPACING.sm,
+  },
 });
 
 export default styles;
