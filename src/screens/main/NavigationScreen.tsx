@@ -167,16 +167,16 @@ const NavigationScreen: React.FC<Props> = ({ navigation, route }) => {
   const isActive = isFocused && hasPermission && !!device;
 
   // Navigation Engine hookup
-  const engineRef = React.useRef(new NavigationEngine(640, 640)); // using model input size
+  const engineRef = React.useRef(new NavigationEngine());
   const [instruction, setInstruction] = useState('Keep your camera straight');
-  
+
   // Object detection state
   const [detections, setDetections] = useState<Detection[]>([]);
 
   // Wrapper around setDetections to also process navigation instructions
   const handleDetections = useCallback((d: Detection[]) => {
     setDetections(d);
-    
+
     // Only process navigation logic if navigation is active (params exist)
     if (params) {
       const newInstruction = engineRef.current.generateInstruction(d);
@@ -184,6 +184,7 @@ const NavigationScreen: React.FC<Props> = ({ navigation, route }) => {
         setInstruction(newInstruction);
         TTSService.speak(newInstruction);
       }
+
     }
   }, [params]);
 

@@ -1,174 +1,229 @@
 import { useMemo, useCallback } from 'react';
 import { useSharedValue, Worklets } from 'react-native-worklets-core';
-import { useTensorflowModel } from 'react-native-fast-tflite';
+import { useTensorflow } from '../context/TensorflowContext';
 import { useResizePlugin } from 'vision-camera-resize-plugin';
 import { Platform } from 'react-native';
 import { COCO_LABELS } from '../utils/cocoLabels';
 
 // ─── Types ────────────────────────────────────────────────
 export interface Detection {
-  x1: number;   // normalized 0-1 (after dividing by MODEL_INPUT_SIZE)
+  x1: number;   // normalized 0-1
   y1: number;
   x2: number;
   y2: number;
   score: number;
   classId: number;
   className: string;
-  area: number;
-  centerX: number;
+  area: number;     // normalized 0-1 (w*h)
+  centerX: number;  // normalized 0-1
 }
 
 // ─── Constants ────────────────────────────────────────────
-const MODEL_INPUT_SIZE = 640;
+const MODEL_INPUT_SIZE = 320;
+const NUM_CLASSES = 80;
+const NUM_ANCHORS = 2100;  // 320x320 → 2100 anchors
 
-// ✅ Lowered from 0.35 → 0.15 based on live YOLO output showing scores ~0.04–0.15
-// The model outputs lower-than-expected scores; this threshold captures real detections
-const CONFIDENCE_THRESHOLD = 0.15;
-
+const CONFIDENCE_THRESHOLD = 0.20;
+const IOU_THRESHOLD = 0.45;
 const MAX_DETECTIONS = 10;
 
+// ─── Worklet-safe NMS ─────────────────────────────────────
+function iou(
+  ax1: number, ay1: number, ax2: number, ay2: number,
+  bx1: number, by1: number, bx2: number, by2: number
+): number {
+  'worklet';
+  const ix1 = ax1 > bx1 ? ax1 : bx1;
+  const iy1 = ay1 > by1 ? ay1 : by1;
+  const ix2 = ax2 < bx2 ? ax2 : bx2;
+  const iy2 = ay2 < by2 ? ay2 : by2;
+  const iw = ix2 - ix1;
+  const ih = iy2 - iy1;
+  if (iw <= 0 || ih <= 0) return 0;
+  const inter = iw * ih;
+  const aArea = (ax2 - ax1) * (ay2 - ay1);
+  const bArea = (bx2 - bx1) * (by2 - by1);
+  return inter / (aArea + bArea - inter);
+}
+
+function applyNMS(detections: Detection[]): Detection[] {
+  'worklet';
+  detections.sort((a, b) => b.score - a.score);
+  const kept: Detection[] = [];
+  const suppressed = new Array(detections.length).fill(false);
+
+  for (let i = 0; i < detections.length; i++) {
+    if (suppressed[i]) continue;
+    kept.push(detections[i]);
+    for (let j = i + 1; j < detections.length; j++) {
+      if (suppressed[j]) continue;
+      const overlap = iou(
+        detections[i].x1, detections[i].y1, detections[i].x2, detections[i].y2,
+        detections[j].x1, detections[j].y1, detections[j].x2, detections[j].y2
+      );
+      if (overlap > IOU_THRESHOLD) suppressed[j] = true;
+    }
+  }
+  return kept;
+}
+
+// ─── Hook ─────────────────────────────────────────────────
 export function useObjectDetection(
   onDetections?: (detections: Detection[]) => void
 ) {
-  // Wrap JS callback so it's callable from worklet thread
   const onDetectionsJS = useMemo(() => {
     return onDetections
       ? Worklets.createRunOnJS(onDetections)
       : undefined;
   }, [onDetections]);
 
-  // Load TFLite model via require with NNAPI for hardware acceleration
-  // This prevents the 600ms UI freeze that was causing the camera lag!
-  const delegate = Platform.OS === 'ios' ? 'core-ml' : 'default';
-
-  // 1. Memoize Source to prevent infinite reload loop!
-  const source = useMemo(() => (
-    Platform.OS === 'android' ? { url: 'yolov10n' } : require('../assets/models/yolov10n.tflite')
-  ), []);
-
-  const model = useTensorflowModel(source, delegate);
-  const actualModel = model.state === 'loaded' ? model.model : undefined;
-
+  const { model: actualModel, state: modelState } = useTensorflow();
   const { resize } = useResizePlugin();
   const detectionsShared = useSharedValue<Detection[]>([]);
-
-  // Guard flag to drop frames gracefully while an inference is already running
   const isProcessing = useSharedValue(false);
 
   const processFrame = useCallback(
     (frame: any) => {
       'worklet';
-      // If model not ready OR we are already crunching a frame, drop this one instantly.
-      // This prevents the frame processing queue from building up and slowing down the camera feed!
       if (actualModel == null || isProcessing.value) return;
-
       isProcessing.value = true;
+
       try {
-        // Resize frame to MODEL_INPUT_SIZE x MODEL_INPUT_SIZE in float32 (0.0–1.0)
+        // ── 1. Resize frame → uint8 ──────────────────────────────────────
         const resized = resize(frame, {
-          scale: {
-            width: MODEL_INPUT_SIZE,
-            height: MODEL_INPUT_SIZE,
-          },
-          // Android back camera sensors are natively rotated 90deg landscape. 
-          // We must rotate the buffer so YOLO doesn't see people sideways!
+          scale: { width: MODEL_INPUT_SIZE, height: MODEL_INPUT_SIZE },
           rotation: Platform.OS === 'android' ? '90deg' : '0deg',
-          pixelFormat: 'bgr', // OpenCV uses BGR natively, aligning with Python script
-          dataType: 'float32',
+          pixelFormat: 'rgb',
+          dataType: 'uint8',
         });
 
-        if (resized == null || resized.length === 0) {
-          console.log("[YOLO] Resize failed - null or empty buffer!");
-          return;
+        if (resized == null || resized.length === 0) return;
+
+        // ── 2. Convert uint8 → float32 normalized 0-1 ───────────────────
+        const normalized = new Float32Array(resized.length);
+        for (let i = 0; i < resized.length; i++) {
+          normalized[i] = (resized[i] as number) / 255.0;
         }
 
-        const start = Date.now();
+        // ── 3. Run inference ─────────────────────────────────────────────
         let outputs: any[];
         try {
-          outputs = actualModel.runSync([resized]);
-        } catch (runError: any) {
-          console.log(`[YOLO_CRASH] TFLite runSync failed: ${runError.message}`);
-          return;
-        }
-        const end = Date.now();
-
-        if (outputs == null || outputs.length === 0) {
-          console.log("[YOLO] Model returned no outputs!");
+          outputs = actualModel.runSync([normalized]);
+        } catch (e: any) {
+          console.log(`[YOLOv8] runSync failed: ${e.message}`);
           return;
         }
 
+        if (outputs == null || outputs.length === 0) return;
+
+        // ── 4. Parse output: shape [1, 84, 2100] ────────────────────────
         const output = outputs[0];
-        if (output == null) {
-          console.log("[YOLO] Model output[0] is null!");
-          return;
-        }
-
-        // Debug logging every 10 frames
         const frameIndex = (frame as any).index ?? 0;
-        if (frameIndex % 10 === 0) {
-          console.log(`[YOLO] Inference: ${end - start}ms | Output len: ${output.length}`);
 
-          if (!(output instanceof BigInt64Array || output instanceof BigUint64Array)) {
-            const preview = Array.from(output.slice(0, 6)) as number[];
-            console.log(`[YOLO] First box raw: ${preview.map(v => v.toFixed(4)).join(', ')}`);
+        // ── Debug block (every 30 frames) ───────────────────────────────
+        if (__DEV__ && frameIndex % 30 === 0) {
+          console.log(`[DEBUG] Output length: ${output.length}`);
+          console.log(
+            `[DEBUG] cx[0]: ${output[0]}, ` +
+            `cy[0]: ${output[NUM_ANCHORS]}, ` +
+            `w[0]: ${output[2 * NUM_ANCHORS]}, ` +
+            `h[0]: ${output[3 * NUM_ANCHORS]}`
+          );
+          console.log(
+            `[DEBUG] normalized[0]: ${normalized[0].toFixed(4)}, ` +
+            `normalized[1000]: ${normalized[1000].toFixed(4)}, ` +
+            `normalized[50000]: ${normalized[50000].toFixed(4)}`
+          );
+
+          let maxScore = 0;
+          let maxAnchor = 0;
+          let maxClass = 0;
+          for (let c = 0; c < NUM_CLASSES; c++) {
+            for (let a = 0; a < NUM_ANCHORS; a++) {
+              const s = output[(4 + c) * NUM_ANCHORS + a] as number;
+              if (s > maxScore) { maxScore = s; maxAnchor = a; maxClass = c; }
+            }
           }
+          console.log(
+            `[DEBUG] Max score: ${maxScore.toFixed(4)} ` +
+            `at anchor ${maxAnchor}, class "${COCO_LABELS[maxClass] ?? maxClass}"`
+          );
         }
 
-        // ── Parse output: shape (300, 6) ─────────────────────────
-        // Each row: [x1, y1, x2, y2, confidence, class_id]
-        // Coordinates are in pixel space (0–640) — confirmed from live logs
-        const numDetections = output.length / 6;
-        const results: Detection[] = [];
+        // ── 5. Decode detections ─────────────────────────────────────────
+        const rawDetections: Detection[] = [];
 
-        for (let i = 0; i < numDetections; i++) {
-          const offset = i * 6;
-          const score = output[offset + 4] as number;
+        for (let anchor = 0; anchor < NUM_ANCHORS; anchor++) {
+          let bestScore = 0;
+          let bestClass = 0;
 
-          if (score < CONFIDENCE_THRESHOLD) continue;
+          for (let c = 0; c < NUM_CLASSES; c++) {
+            const s = output[(4 + c) * NUM_ANCHORS + anchor] as number;
+            if (s > bestScore) {
+              bestScore = s;
+              bestClass = c;
+            }
+          }
 
-          const x1Raw = output[offset] as number;
-          const y1Raw = output[offset + 1] as number;
-          const x2Raw = output[offset + 2] as number;
-          const y2Raw = output[offset + 3] as number;
+          if (bestScore < CONFIDENCE_THRESHOLD) continue;
 
-          // Validate box makes sense (skip degenerate boxes)
-          if (x1Raw < 0 || y1Raw < 0 || x2Raw <= x1Raw || y2Raw <= y1Raw) continue;
+          const cx = output[0 * NUM_ANCHORS + anchor] as number;
+          const cy = output[1 * NUM_ANCHORS + anchor] as number;
+          const w = output[2 * NUM_ANCHORS + anchor] as number;
+          const h = output[3 * NUM_ANCHORS + anchor] as number;
 
-          const classId = Math.round(output[offset + 5] as number);
-          const className = COCO_LABELS[classId] || `class_${classId}`;
+          if (w <= 0 || h <= 0) continue;
 
-          const area = (x2Raw - x1Raw) * (y2Raw - y1Raw);
-          const centerX = (x1Raw + x2Raw) / 2;
+          // ── KEY FIX: coords are already normalized 0-1 ──────────────
+          // DO NOT divide by MODEL_INPUT_SIZE — that makes them 320x smaller
+          // Just convert center format → corner format
+          const x1 = cx - w / 2;
+          const y1 = cy - h / 2;
+          const x2 = cx + w / 2;
+          const y2 = cy + h / 2;
 
-          // ✅ Normalize coordinates to 0-1 by dividing by model input size
-          // Confirmed from logs: coords are in pixel space (e.g. 1.5, 3.1, 638.5, 635.3)
-          results.push({
-            x1: x1Raw / MODEL_INPUT_SIZE,
-            y1: y1Raw / MODEL_INPUT_SIZE,
-            x2: x2Raw / MODEL_INPUT_SIZE,
-            y2: y2Raw / MODEL_INPUT_SIZE,
-            score,
-            classId,
+          // Clamp to [0, 1]
+          const cx1 = x1 < 0 ? 0 : x1 > 1 ? 1 : x1;
+          const cy1 = y1 < 0 ? 0 : y1 > 1 ? 1 : y1;
+          const cx2 = x2 < 0 ? 0 : x2 > 1 ? 1 : x2;
+          const cy2 = y2 < 0 ? 0 : y2 > 1 ? 1 : y2;
+
+          if (cx2 <= cx1 || cy2 <= cy1) continue;
+
+          const className = COCO_LABELS[bestClass] || `class_${bestClass}`;
+
+          rawDetections.push({
+            x1: cx1, y1: cy1, x2: cx2, y2: cy2,
+            score: bestScore,
+            classId: bestClass,
             className,
-            area,
-            centerX
+            area: w * h,   // normalized area 0-1
+            centerX: cx,   // normalized centerX 0-1
           });
         }
 
-        // Sort by confidence, keep top N
-        results.sort((a, b) => b.score - a.score);
-        const finalDetections = results.slice(0, MAX_DETECTIONS);
+        // ── 6. NMS + cap ─────────────────────────────────────────────────
+        const afterNMS = applyNMS(rawDetections);
+        const finalDetections = afterNMS.slice(0, MAX_DETECTIONS);
+
+        // ── Detection summary (every 10 frames) ──────────────────────────
+        if (__DEV__ && frameIndex % 10 === 0) {
+          console.log(`[YOLOv8] ${finalDetections.length} detections after NMS`);
+          if (finalDetections.length > 0) {
+            const top = finalDetections[0];
+            console.log(`[YOLOv8] Top: ${top.className} @ ${(top.score * 100).toFixed(1)}%`);
+            console.log(`[YOLOv8] Box: x1=${top.x1.toFixed(3)} y1=${top.y1.toFixed(3)} x2=${top.x2.toFixed(3)} y2=${top.y2.toFixed(3)}`);
+          }
+        }
 
         detectionsShared.value = finalDetections;
-
         if (onDetectionsJS) {
           onDetectionsJS(finalDetections);
         }
 
       } catch (e) {
-        console.error('[YOLO] Frame processing error:', e);
+        console.error('[YOLOv8] Frame processing error:', e);
       } finally {
-        // Unlock to grab the newest available frame
         isProcessing.value = false;
       }
     },
@@ -176,7 +231,7 @@ export function useObjectDetection(
   );
 
   return {
-    modelState: model.state,
+    modelState,
     processFrame,
     detectionsShared,
   };

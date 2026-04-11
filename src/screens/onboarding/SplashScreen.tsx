@@ -8,11 +8,14 @@ import Logo from "../../assets/logo.svg";
 import { initUserTable, initSessionTable, initMetadataTable, initTripsTable, initNotificationsTable, getSessionEmail, getMetadata } from "../../database/userDatabase";
 import { useTheme } from "../../context/ThemeContext";
 import TTSService from "../../utils/TTSService";
+import { useTensorflow } from "../../context/TensorflowContext";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Splash">;
 
 const SplashScreen: React.FC<Props> = ({ navigation }) => {
   const { colors, isDark } = useTheme();
+  const { state: modelState } = useTensorflow();
+  const navigationAttempted = useRef(false);
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -21,11 +24,13 @@ const SplashScreen: React.FC<Props> = ({ navigation }) => {
         TTSService.speak("Welcome to Eye For Blind");
 
         // Initialize tables
-        await initUserTable();
-        await initSessionTable();
-        await initMetadataTable();
-        await initTripsTable();
-        await initNotificationsTable();
+        await Promise.all([
+          initUserTable(),
+          initSessionTable(),
+          initMetadataTable(),
+          initTripsTable(),
+          initNotificationsTable()
+        ]);
 
         // Check if user has seen permissions and intro
         const hasSeenPermissions = await getMetadata(null, "hasSeenPermissions");
@@ -34,22 +39,40 @@ const SplashScreen: React.FC<Props> = ({ navigation }) => {
         // Check if user is logged in
         const sessionEmail = await getSessionEmail();
 
-        setTimeout(() => {
-          if (sessionEmail) {
-            navigation.replace("Main", { screen: "HomeTab" });
-          } else if (hasSeenPermissions === "true") {
-            navigation.replace("SignIn");
-          } else if (hasSeenIntro === "true") {
-            navigation.replace("PermissionLocation");
-          } else {
-            navigation.replace("Intro");
+        // Wait for model or timeout (5 seconds max for model)
+        let modelLoadingTimeout = false;
+        const timeoutPromise = new Promise(resolve => setTimeout(() => {
+          modelLoadingTimeout = true;
+          resolve(true);
+        }, 5000));
+
+        const waitForModel = async () => {
+          while (modelState === 'loading' && !modelLoadingTimeout) {
+            await new Promise(resolve => setTimeout(() => resolve(undefined), 100));
           }
-        }, 1500);
+        };
+
+        await Promise.race([waitForModel(), timeoutPromise]);
+
+        if (navigationAttempted.current) return;
+        navigationAttempted.current = true;
+
+        if (sessionEmail) {
+          navigation.replace("Main", { screen: "HomeTab" });
+        } else if (hasSeenPermissions === "true") {
+          navigation.replace("SignIn");
+        } else if (hasSeenIntro === "true") {
+          navigation.replace("PermissionLocation");
+        } else {
+          navigation.replace("Intro");
+        }
 
       } catch (error) {
-        console.error("Failed to initialize database", error);
-        // Fallback to Intro if something goes wrong
-        setTimeout(() => navigation.replace("Intro"), 1500);
+        console.error("Failed to initialize app", error);
+        if (!navigationAttempted.current) {
+          navigationAttempted.current = true;
+          navigation.replace("Intro");
+        }
       }
     };
 
@@ -60,7 +83,7 @@ const SplashScreen: React.FC<Props> = ({ navigation }) => {
       duration: 1000,
       useNativeDriver: true,
     }).start();
-  }, [navigation]);
+  }, [navigation, modelState]);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background, justifyContent: 'center', alignItems: 'center' }}>

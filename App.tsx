@@ -2,6 +2,7 @@ import React from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import AppNavigator from "./src/navigation/AppNavigator";
 import { ThemeProvider } from "./src/context/ThemeContext";
+import { TensorflowProvider } from "./src/context/TensorflowContext";
 import VoiceCommandService from "./src/utils/VoiceCommandService";
 import { DeviceEventEmitter } from "react-native";
 import TTSService from "./src/utils/TTSService";
@@ -69,11 +70,13 @@ const App = () => {
   };
 
   return (
-    <ThemeProvider>
-      <NavigationContainer ref={navigationRef}>
-        <AppNavigator />
-      </NavigationContainer>
-    </ThemeProvider>
+    <TensorflowProvider>
+      <ThemeProvider>
+        <NavigationContainer ref={navigationRef}>
+          <AppNavigator />
+        </NavigationContainer>
+      </ThemeProvider>
+    </TensorflowProvider>
   );
 };
 

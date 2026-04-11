@@ -1,24 +1,16 @@
 import React from 'react';
-import { View, Text, StyleSheet, Dimensions } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Detection } from '../hooks/useObjectDetection';
 import { COCO_LABELS, getBoxColor } from '../utils/cocoLabels';
 
+// Adjust this to control how much padding around each box
+const PADDING = 0.015;
+
 interface BoundingBoxOverlayProps {
   detections: Detection[];
-  // Model input dimensions (coordinates are in this space)
-  modelWidth?: number;
-  modelHeight?: number;
 }
 
-/**
- * Renders bounding boxes over the camera preview.
- * Transforms model coordinates (0-640) to screen percentages.
- */
-const BoundingBoxOverlay: React.FC<BoundingBoxOverlayProps> = ({
-  detections,
-  modelWidth = 640,
-  modelHeight = 640,
-}) => {
+const BoundingBoxOverlay: React.FC<BoundingBoxOverlayProps> = ({ detections }) => {
   if (!detections || detections.length === 0) return null;
 
   return (
@@ -28,50 +20,27 @@ const BoundingBoxOverlay: React.FC<BoundingBoxOverlayProps> = ({
         const label = COCO_LABELS[det.classId] || `Class ${det.classId}`;
         const confidence = Math.round(det.score * 100);
 
-        // Convert model coordinates to percentage-based positioning
-        // Determine if it's center format [cx, cy, w, h] or corner format [x1, y1, x2, y2]
-        // Heuristic: If x2 < x1 or y2 < y1, it's likely center format (where x2/y2 are width/height)
-        const isCenterFormat = det.x2 < det.x1 || det.y2 < det.y1;
+        // Expand box by PADDING in all directions, clamped to [0, 1]
+        const paddedX1 = Math.max(0, det.x1 - PADDING);
+        const paddedY1 = Math.max(0, det.y1 - PADDING);
+        const paddedX2 = Math.min(1, det.x2 + PADDING);
+        const paddedY2 = Math.min(1, det.y2 + PADDING);
 
-        let x1 = det.x1;
-        let y1 = det.y1;
-        let x2 = det.x2;
-        let y2 = det.y2;
-
-        if (isCenterFormat) {
-          x1 = det.x1 - det.x2 / 2;
-          y1 = det.y1 - det.y2 / 2;
-          x2 = det.x1 + det.x2 / 2;
-          y2 = det.y1 + det.y2 / 2;
-        }
-
-        // Check if coordinates are normalized (0-1) or in pixel space (e.g. 0-640)
-        const isNormalized = x1 <= 1 && y1 <= 1 && x2 <= 1 && y2 <= 1;
-
-        let left, top, width, height;
-
-        if (isNormalized) {
-          left = `${x1 * 100}%`;
-          top = `${y1 * 100}%`;
-          width = `${(x2 - x1) * 100}%`;
-          height = `${(y2 - y1) * 100}%`;
-        } else {
-          left = `${(x1 / modelWidth) * 100}%`;
-          top = `${(y1 / modelHeight) * 100}%`;
-          width = `${((x2 - x1) / modelWidth) * 100}%`;
-          height = `${((y2 - y1) / modelHeight) * 100}%`;
-        }
+        const leftPct = `${(paddedX1 * 100).toFixed(2)}%`;
+        const topPct = `${(paddedY1 * 100).toFixed(2)}%`;
+        const widthPct = `${((paddedX2 - paddedX1) * 100).toFixed(2)}%`;
+        const heightPct = `${((paddedY2 - paddedY1) * 100).toFixed(2)}%`;
 
         return (
           <View
-            key={`det-${index}`}
+            key={`det-${index}-${det.classId}`}
             style={[
               styles.box,
               {
-                left: left as any,
-                top: top as any,
-                width: width as any,
-                height: height as any,
+                left: leftPct as any,
+                top: topPct as any,
+                width: widthPct as any,
+                height: heightPct as any,
                 borderColor: color,
               },
             ]}
