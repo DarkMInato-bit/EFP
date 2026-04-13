@@ -1,0 +1,190 @@
+$MLRN_NATIVE_VERSION ||= "6.25.0"
+$MLRN_SPM_SPEC ||= {
+  url: "https://github.com/maplibre/maplibre-gl-native-distribution",
+  requirement: {
+    kind: "exactVersion",
+    version: $MLRN_NATIVE_VERSION
+  },
+  product_name: "MapLibre"
+}
+$MLRN = Object.new
+def $MLRN._add_spm_to_target(project, target, url, requirement, product_name)
+  pkg_class = Xcodeproj::Project::Object::XCRemoteSwiftPackageReference
+  ref_class = Xcodeproj::Project::Object::XCSwiftPackageProductDependency
+  pkg = project.root_object.package_references.find { |p| p.class == pkg_class && p.repositoryURL == url }
+  if !pkg
+    pkg = project.new(pkg_class)
+    pkg.repositoryURL = url
+    project.root_object.package_references << pkg
+  end
+  pkg.requirement = requirement
+  ref = target.package_product_dependencies.find { |r| r.class == ref_class && r.package == pkg && r.product_name == product_name }
+  if !ref
+    ref = project.new(ref_class)
+    ref.package = pkg
+    ref.product_name = product_name
+    target.package_product_dependencies << ref
+  end
+end
+def $MLRN.post_install(installer)
+  spm_spec = $MLRN_SPM_SPEC
+  project = installer.pods_project
+  self._add_spm_to_target(
+    project,
+    project.targets.find { |t| t.name == "maplibre-react-native"},
+    spm_spec[:url],
+    spm_spec[:requirement],
+    spm_spec[:product_name]
+  )
+  installer.aggregate_targets.group_by(&:user_project).each do |project, targets|
+    targets.each do |target|
+      target.user_targets.each do |user_target|
+        self._add_spm_to_target(
+          project,
+          user_target,
+          spm_spec[:url],
+          spm_spec[:requirement],
+          spm_spec[:product_name]
+        )
+      end
+    end
+  end
+end
+
+platform :ios, '16.0'
+
+require_relative '../node_modules/react-native/scripts/react_native_pods'
+
+use_frameworks! :linkage => :static
+
+target 'eyeforblindpeople' do
+  config = use_native_modules!
+
+  use_react_native!(
+      :path => config[:reactNativePath],
+      :app_path => "#{Pod::Config.instance.installation_root}/..",
+      :fabric_enabled => false,    # ← ADD THIS
+      :hermes_enabled => true
+  )
+
+  post_install do |installer|
+    # Fix codegen output path - copy from project root to ios/build
+    project_root = "#{Pod::Config.instance.installation_root}/.."
+    src = "#{project_root}/build/generated/ios"
+    dst = "#{project_root}/ios/build/generated/ios"
+    if Dir.exist?(src) && src != dst
+      system("mkdir -p #{dst} && cp -rn #{src}/* #{dst}/ 2>/dev/null || true")
+      puts "✅ Copied codegen artifacts to ios/build/generated/ios"
+    end
+
+    $MLRN.post_install(installer)
+    react_native_post_install(installer)
+
+    # Fix C++20 concepts syntax (required for RN 0.82 / Xcode 26)
+    installer.generated_projects.each do |project|
+      project.targets.each do |target|
+        target.build_configurations.each do |config|
+          config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++20'
+          config.build_settings['CLANG_CXX_LIBRARY'] = 'libc++'
+        end
+      end
+    end
+
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.0'
+        config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++20'
+        config.build_settings['CLANG_CXX_LIBRARY'] = 'libc++'
+        config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
+        config.build_settings['ENABLE_BITCODE'] = 'NO'
+        config.build_settings['GCC_TREAT_WARNINGS_AS_ERRORS'] = 'NO'
+        config.build_settings['SWIFT_TREAT_WARNINGS_AS_ERRORS'] = 'NO'
+
+        if target.name == 'maplibre-react-native'
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.0'
+          config.build_settings['OTHER_CFLAGS'] ||= ['$(inherited)']
+          config.build_settings['OTHER_CFLAGS'] << '-fmodules'
+        end
+
+        if target.name == 'fmt'
+          config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
+          config.build_settings['CLANG_CXX_LIBRARY'] = 'libc++'
+          config.build_settings['GCC_WARN_INHIBIT_ALL_WARNINGS'] = 'YES'
+        end
+
+        if target.name == 'glog'
+          config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
+          config.build_settings['CLANG_CXX_LIBRARY'] = 'libc++'
+          config.build_settings['WARNING_CFLAGS'] ||= ['$(inherited)']
+          config.build_settings['WARNING_CFLAGS'] << '-Wno-documentation'
+          config.build_settings['GCC_WARN_INHIBIT_ALL_WARNINGS'] = 'YES'
+        end
+
+        if target.name == 'TensorFlowLiteC'
+          config.build_settings['EXCLUDED_ARCHS[sdk=iphonesimulator*]'] = ''
+        end
+
+        if target.name == 'VisionCamera'
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.0'
+          config.build_settings['SWIFT_TREAT_WARNINGS_AS_ERRORS'] = 'NO'
+        end
+      end
+    end
+
+    # Patch fmt source for Xcode 26 Clang consteval compatibility
+    fmt_inl_path = "#{installer.sandbox.root}/fmt/include/fmt/format-inl.h"
+    if File.exist?(fmt_inl_path)
+      content = File.read(fmt_inl_path)
+      if content.include?('FMT_STRING')
+        content.gsub!(/fmt::format_to\(it,\s*FMT_STRING\("{}{}"\),\s*message,\s*SEP\)/, 'fmt::format_to(it, "{}{}", message, SEP)')
+        content.gsub!(/fmt::format_to\(it,\s*FMT_STRING\("{}{}"\),\s*ERROR_STR,\s*error_code\)/, 'fmt::format_to(it, "{}{}", ERROR_STR, error_code)')
+        content.gsub!(/fmt::format_to\(out,\s*FMT_STRING\("{:x}"\),\s*value\)/, 'fmt::format_to(out, "{:x}", value)')
+        content.gsub!(/fmt::format_to\(out,\s*FMT_STRING\("{:08x}"\),\s*value\)/, 'fmt::format_to(out, "{:08x}", value)')
+        content.gsub!(/fmt::format_to\(out,\s*FMT_STRING\("p{}"\),/, 'fmt::format_to(out, "p{}",')
+        File.write(fmt_inl_path, content)
+        puts "✅ Patched fmt/format-inl.h for Xcode 26 compatibility"
+      else
+        puts "ℹ️  fmt/format-inl.h already patched"
+      end
+    else
+      puts "⚠️  fmt/format-inl.h not found at #{fmt_inl_path}"
+    end
+
+    # Patch VisionCamera UIWindowScene availability
+    vision_camera_file = "#{Pod::Config.instance.installation_root}/../node_modules/react-native-vision-camera/ios/Core/Extensions/UIApplication+interfaceOrientation.swift"
+    if File.exist?(vision_camera_file)
+      content = File.read(vision_camera_file)
+      if !content.include?('@available(iOS 13.0, *)')
+        patched = content.gsub(
+          'extension UIApplication {',
+          "@available(iOS 13.0, *)\nextension UIApplication {"
+        )
+        File.write(vision_camera_file, patched)
+        puts "✅ Patched VisionCamera UIApplication+interfaceOrientation.swift"
+      else
+        puts "ℹ️  UIApplication+interfaceOrientation.swift already patched"
+      end
+    else
+      puts "⚠️  UIApplication+interfaceOrientation.swift not found"
+    end
+
+    # Patch OrientationManager
+    orientation_manager_path = "#{Pod::Config.instance.installation_root}/../node_modules/react-native-vision-camera/ios/Core/OrientationManager.swift"
+    if File.exist?(orientation_manager_path)
+      content = File.read(orientation_manager_path)
+      if content.include?('UIApplication.shared.interfaceOrientation') && !content.include?('#available(iOS 13.0')
+        content.gsub!(
+          'interfaceOrientation = Orientation(interfaceOrientation: UIApplication.shared.interfaceOrientation)',
+          "if #available(iOS 13.0, *) {\n      interfaceOrientation = Orientation(interfaceOrientation: UIApplication.shared.interfaceOrientation)\n    }"
+        )
+        File.write(orientation_manager_path, content)
+        puts "✅ Patched OrientationManager.swift"
+      else
+        puts "ℹ️  OrientationManager.swift already patched"
+      end
+    else
+      puts "⚠️  OrientationManager.swift not found"
+    end
+
+  end
+end

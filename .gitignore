@@ -1,0 +1,12 @@
+node_modules/
+ios/Pods/
+ios/build/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/.cxx/
+android/.kotlin/
+android/.settings/
+.expo/
+.env
+.DS_Store
