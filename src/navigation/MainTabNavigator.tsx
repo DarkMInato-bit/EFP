@@ -16,7 +16,9 @@ export type MainTabParamList = {
     MapTab: undefined;
     NavigationTab: {
         start: { latitude: number; longitude: number };
-        end: { latitude: number; longitude: number }
+        end: { latitude: number; longitude: number };
+        distance?: number;
+        destinationName?: string;
     } | undefined;
     HistoryTab: undefined;
     ProfileTab: undefined;

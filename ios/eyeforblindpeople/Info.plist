@@ -33,6 +33,12 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>This app uses the camera to detect objects and obstacles around you.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>This app uses the microphone to listen for voice commands.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>This app uses speech recognition to understand your voice commands.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>This app needs your location to show your position on the map and provide navigation assistance.</string>
 	<key>RCTNewArchEnabled</key>

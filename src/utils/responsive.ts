@@ -109,10 +109,6 @@ export const spacing = {
     xxl: scale(40),
 };
 
-/**
- * Responsive typography helper
- * Returns scaled font sizes for common text styles
- */
 export const typography = {
     h1: fontSize(32),
     h2: fontSize(28),

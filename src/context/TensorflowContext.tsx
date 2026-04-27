@@ -13,9 +13,10 @@ const TensorflowContext = createContext<TensorflowContextValue | undefined>(unde
 export const TensorflowProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const source = useMemo(() => require('../assets/models/yolov8n_float16.tflite'), []);
 
-  // Use 'default' to let the library choose the best available delegate (GPU/NPU/CPU)
-  // Forced 'android-gpu' can cause crashes on emulators or unsupported hardware.
-  const delegate = Platform.OS === 'ios' ? 'core-ml' : 'nnapi';
+  // CoreML delegate requires a Neural Engine — present on real iPhones (A12+),
+  // absent on the iOS simulator, where attaching it makes the interpreter fail
+  // to construct entirely. Omit the delegate on iOS so we fall back to CPU.
+  const delegate = Platform.OS === 'ios' ? undefined : 'nnapi';
 
   const tflite = useTensorflowModel(source, delegate);
 

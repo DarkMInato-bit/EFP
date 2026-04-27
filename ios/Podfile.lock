@@ -1789,7 +1789,7 @@ PODS:
     - React-RCTFBReactNativeSpec
     - ReactCommon/turbomodule/core
     - SocketRocket
-  - react-native-background-actions (4.0.1):
+  - react-native-background-actions (4.1.0):
     - React-Core
   - react-native-fast-tflite (2.0.0):
     - boost
@@ -1819,6 +1819,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - TensorFlowLiteC (= 2.17.0)
+    - TensorFlowLiteC/CoreML (= 2.17.0)
     - Yoga
   - react-native-geolocation (3.4.0):
     - boost
@@ -1848,7 +1849,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - react-native-safe-area-context (5.6.2):
+  - react-native-safe-area-context (5.7.0):
     - boost
     - DoubleConversion
     - fast_float
@@ -1866,8 +1867,8 @@ PODS:
     - React-graphics
     - React-ImageManager
     - React-jsi
-    - react-native-safe-area-context/common (= 5.6.2)
-    - react-native-safe-area-context/fabric (= 5.6.2)
+    - react-native-safe-area-context/common (= 5.7.0)
+    - react-native-safe-area-context/fabric (= 5.7.0)
     - React-NativeModulesApple
     - React-RCTFabric
     - React-renderercss
@@ -1878,7 +1879,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - react-native-safe-area-context/common (5.6.2):
+  - react-native-safe-area-context/common (5.7.0):
     - boost
     - DoubleConversion
     - fast_float
@@ -1906,7 +1907,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - react-native-safe-area-context/fabric (5.6.2):
+  - react-native-safe-area-context/fabric (5.7.0):
     - boost
     - DoubleConversion
     - fast_float
@@ -2680,6 +2681,8 @@ PODS:
   - TensorFlowLiteC (2.17.0):
     - TensorFlowLiteC/Core (= 2.17.0)
   - TensorFlowLiteC/Core (2.17.0)
+  - TensorFlowLiteC/CoreML (2.17.0):
+    - TensorFlowLiteC/Core
   - TextToSpeech (4.1.1):
     - React-Core
   - vision-camera-resize-plugin (3.2.0):
@@ -3073,10 +3076,10 @@ SPEC CHECKSUMS:
   React-logger: fceaaedb9c715923a1900af68a7534e9b3a601a1
   React-Mapbuffer: 60a42c90f1db2c852d5e06577f3d3d5d3233d45b
   React-microtasksnativemodule: 044e6549d565f0a5f23b01cf3ed745541cb980e0
-  react-native-background-actions: ea5bab231a28710eea614acb9ca595594415a5ec
-  react-native-fast-tflite: ec6b0ca6bb00a4a718e62d3c8b766481d4afe797
+  react-native-background-actions: 7f9a821aa7407704fde837221addb0f11283201e
+  react-native-fast-tflite: fc2e82ea295bb01107d4183310800dbe5c9ffe7f
   react-native-geolocation: 6a788ce9bd63469be6b9d181f403ddec235234eb
-  react-native-safe-area-context: fea29ae0275beaa22f72d0a8be1eb0ab09c3feae
+  react-native-safe-area-context: 7e0ba374906d8f5009aaf96cd19d4866d8de342b
   react-native-sqlite-2: a6586090b2abba426dfdaa710bea0f79f9897326
   react-native-vosk: 5c6ebfc07fc2574f8916a677faf6d81651b1a944
   react-native-worklets-core: 815686ba4b0866cc516ff2ea8f513097e796cc2c
@@ -3123,6 +3126,6 @@ SPEC CHECKSUMS:
   whisper-rn: dda3db66731ebfd4ea75a4b47760ed362eccfeab
   Yoga: 526f25666395d30c297d53154398ffd249eaf9e1
 
-PODFILE CHECKSUM: 36a7d510c20fc81e3fc5cf0a34492f69588d1ae5
+PODFILE CHECKSUM: 0bf77840d580b26211c4f3142f4e15f3f6a14f5f
 
 COCOAPODS: 1.16.2

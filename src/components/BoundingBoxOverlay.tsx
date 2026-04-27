@@ -3,7 +3,6 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Detection } from '../hooks/useObjectDetection';
 import { COCO_LABELS, getBoxColor } from '../utils/cocoLabels';
 
-// Adjust this to control how much padding around each box
 const PADDING = 0.015;
 
 interface BoundingBoxOverlayProps {

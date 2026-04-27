@@ -8,10 +8,11 @@
 
 /* Begin PBXBuildFile section */
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
-		19EBD0C444A7BF76E48EDD78 /* Pods_eyeforblindpeople.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 837C5D58CEFD04F6C88EB231 /* Pods_eyeforblindpeople.framework */; };
 		26D549FF2F8C547A008986A4 /* MapLibre in Frameworks */ = {isa = PBXBuildFile; productRef = 1F0A8C064C90511D87901433 /* MapLibre */; };
+		4EE65BBF3586CDB6D6008C74 /* Pods_eyeforblindpeople.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0CBCFAF2973EB9E72E8E554 /* Pods_eyeforblindpeople.framework */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		8ABB82166719AEBBC660B9FE /* model-en in Resources */ = {isa = PBXBuildFile; fileRef = A144EAAA03AE357F42B7FFFA /* model-en */; };
 		E18D0D4ACEDAF745831836E6 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
@@ -20,11 +21,12 @@
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = eyeforblindpeople/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = eyeforblindpeople/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = eyeforblindpeople/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		1AFBE9FD19F1E8A2700F4F2C /* Pods-eyeforblindpeople.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-eyeforblindpeople.release.xcconfig"; path = "Target Support Files/Pods-eyeforblindpeople/Pods-eyeforblindpeople.release.xcconfig"; sourceTree = "<group>"; };
+		71A413A2E91AF79322D8EE79 /* Pods-eyeforblindpeople.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-eyeforblindpeople.debug.xcconfig"; path = "Target Support Files/Pods-eyeforblindpeople/Pods-eyeforblindpeople.debug.xcconfig"; sourceTree = "<group>"; };
+		760D1BA9744264EC18B16C2C /* Pods-eyeforblindpeople.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-eyeforblindpeople.release.xcconfig"; path = "Target Support Files/Pods-eyeforblindpeople/Pods-eyeforblindpeople.release.xcconfig"; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = eyeforblindpeople/AppDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = eyeforblindpeople/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		837C5D58CEFD04F6C88EB231 /* Pods_eyeforblindpeople.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_eyeforblindpeople.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		B9F78F94BE2763EC3D1AFA84 /* Pods-eyeforblindpeople.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-eyeforblindpeople.debug.xcconfig"; path = "Target Support Files/Pods-eyeforblindpeople/Pods-eyeforblindpeople.debug.xcconfig"; sourceTree = "<group>"; };
+		A144EAAA03AE357F42B7FFFA /* model-en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = "model-en"; path = "eyeforblindpeople/model-en"; sourceTree = SOURCE_ROOT; };
+		C0CBCFAF2973EB9E72E8E554 /* Pods_eyeforblindpeople.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_eyeforblindpeople.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -34,7 +36,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				26D549FF2F8C547A008986A4 /* MapLibre in Frameworks */,
-				19EBD0C444A7BF76E48EDD78 /* Pods_eyeforblindpeople.framework in Frameworks */,
+				4EE65BBF3586CDB6D6008C74 /* Pods_eyeforblindpeople.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -49,6 +51,7 @@
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
+				A144EAAA03AE357F42B7FFFA /* model-en */,
 			);
 			name = eyeforblindpeople;
 			sourceTree = "<group>";
@@ -57,7 +60,7 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				837C5D58CEFD04F6C88EB231 /* Pods_eyeforblindpeople.framework */,
+				C0CBCFAF2973EB9E72E8E554 /* Pods_eyeforblindpeople.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -94,8 +97,8 @@
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				B9F78F94BE2763EC3D1AFA84 /* Pods-eyeforblindpeople.debug.xcconfig */,
-				1AFBE9FD19F1E8A2700F4F2C /* Pods-eyeforblindpeople.release.xcconfig */,
+				71A413A2E91AF79322D8EE79 /* Pods-eyeforblindpeople.debug.xcconfig */,
+				760D1BA9744264EC18B16C2C /* Pods-eyeforblindpeople.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -107,13 +110,13 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "eyeforblindpeople" */;
 			buildPhases = (
-				750309282EFD44DF5D60887C /* [CP] Check Pods Manifest.lock */,
+				246C9BE372E61879763BDBAD /* [CP] Check Pods Manifest.lock */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
-				04373DED064217C5C328FE80 /* [CP] Embed Pods Frameworks */,
-				79E47023E4583715D7AA0183 /* [CP] Copy Pods Resources */,
+				979965828AB03BC819BE8BC8 /* [CP] Embed Pods Frameworks */,
+				2F7977E9BF01758201A19408 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -170,6 +173,7 @@
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				E18D0D4ACEDAF745831836E6 /* PrivacyInfo.xcprivacy in Resources */,
+				8ABB82166719AEBBC660B9FE /* model-en in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -192,24 +196,7 @@
 			shellPath = /bin/sh;
 			shellScript = "export NODE_BINARY=/Users/hammadawan/.nvm/versions/node/v20.19.5/bin/node\n\nset -e\n\nWITH_ENVIRONMENT=\"$REACT_NATIVE_PATH/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"$REACT_NATIVE_PATH/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
 		};
-		04373DED064217C5C328FE80 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-eyeforblindpeople/Pods-eyeforblindpeople-frameworks-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-eyeforblindpeople/Pods-eyeforblindpeople-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-eyeforblindpeople/Pods-eyeforblindpeople-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		750309282EFD44DF5D60887C /* [CP] Check Pods Manifest.lock */ = {
+		246C9BE372E61879763BDBAD /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -231,7 +218,7 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		79E47023E4583715D7AA0183 /* [CP] Copy Pods Resources */ = {
+		2F7977E9BF01758201A19408 /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -246,6 +233,23 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-eyeforblindpeople/Pods-eyeforblindpeople-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		979965828AB03BC819BE8BC8 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-eyeforblindpeople/Pods-eyeforblindpeople-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-eyeforblindpeople/Pods-eyeforblindpeople-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-eyeforblindpeople/Pods-eyeforblindpeople-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -264,7 +268,7 @@
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = B9F78F94BE2763EC3D1AFA84 /* Pods-eyeforblindpeople.debug.xcconfig */;
+			baseConfigurationReference = 71A413A2E91AF79322D8EE79 /* Pods-eyeforblindpeople.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -297,7 +301,7 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 1AFBE9FD19F1E8A2700F4F2C /* Pods-eyeforblindpeople.release.xcconfig */;
+			baseConfigurationReference = 760D1BA9744264EC18B16C2C /* Pods-eyeforblindpeople.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -360,7 +364,7 @@
 				COPY_PHASE_STRIP = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = "";
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_DYNAMIC_NO_PIC = NO;
@@ -452,7 +456,7 @@
 				COPY_PHASE_STRIP = YES;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = "";
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_NO_COMMON_BLOCKS = YES;
