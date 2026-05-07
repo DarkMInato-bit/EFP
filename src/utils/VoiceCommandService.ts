@@ -10,6 +10,8 @@ class VoiceCommandService {
     private subscriptions: any[] = [];
     private isPaused = false;
     private modelLoaded = false;
+    private isWaitingForCommand = false;
+    private commandTimeout: any = null;
 
     private constructor() { 
         // Listen for TTS events to pause/resume recognition
@@ -62,8 +64,11 @@ class VoiceCommandService {
                     console.log('Vosk Result:', text);
                     if (text.includes(WAKE_WORD)) {
                         this.handleWakeWord();
-                    } else {
+                    } else if (this.isWaitingForCommand) {
                         DeviceEventEmitter.emit('onVoiceCommand', text);
+                        this.stopCommandWaiting(); // Stop waiting after first command received
+                    } else {
+                        console.log('Voice Command Service: Command ignored (no wake word heard recently):', text);
                     }
                 }
             }));
@@ -92,6 +97,7 @@ class VoiceCommandService {
         this.subscriptions.forEach(sub => sub.remove());
         this.subscriptions = [];
         this.modelLoaded = false;
+        this.stopCommandWaiting();
         try {
             Vosk.stop();
             Vosk.unload();
@@ -129,7 +135,23 @@ class VoiceCommandService {
     private async handleWakeWord() {
         // Recognition will be paused automatically by TTS_START event
         TTSService.speak("Yes? I am listening.");
+        
+        // Start waiting for the actual command
+        this.isWaitingForCommand = true;
+        if (this.commandTimeout) clearTimeout(this.commandTimeout);
+        this.commandTimeout = setTimeout(() => {
+            this.isWaitingForCommand = false;
+        }, 7000); // Wait 7 seconds for a command
+
         DeviceEventEmitter.emit('onWakeWordDetected', {});
+    }
+
+    private stopCommandWaiting() {
+        this.isWaitingForCommand = false;
+        if (this.commandTimeout) {
+            clearTimeout(this.commandTimeout);
+            this.commandTimeout = null;
+        }
     }
 
     public async startService() {
@@ -156,6 +178,10 @@ class VoiceCommandService {
                 type: 'mipmap',
             },
             color: '#ff00ff',
+            // Required on Android 14+ (targetSdk 34+): the foreground service must
+            // declare its type. Vosk listens to the mic, so 'microphone'.
+            // @ts-ignore - field exists in the native module but is not in the TS types
+            foregroundServiceType: ['microphone'] as any,
             // @ts-ignore - internal usage
             parameters: {
                 delay: 1000,

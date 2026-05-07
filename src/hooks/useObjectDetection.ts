@@ -15,12 +15,13 @@ export interface Detection {
   className: string;
   area: number;
   centerX: number;
+  centerY: number;
 }
 const MODEL_INPUT_SIZE = 320;
 const NUM_CLASSES = 80;
 const NUM_ANCHORS = 2100;
 
-const CONFIDENCE_THRESHOLD = 0.25;   
+const CONFIDENCE_THRESHOLD = 0.45;   
 const IOU_THRESHOLD = 0.45;
 const MAX_DETECTIONS = 10;          
 const FRAME_SKIP = 3;                
@@ -85,7 +86,10 @@ export function useObjectDetection(
   const { resize } = useResizePlugin();
   const detectionsShared = useSharedValue<Detection[]>([]);
   const isProcessing = useSharedValue(false);
-  const frameCount = useSharedValue(0);  // for frame skipping
+  const frameCount = useSharedValue(0);
+
+  // Pre-calculate rotation on JS thread to avoid using Platform in worklet
+  const rotation = useMemo(() => (Platform.OS === 'android' ? '90deg' : '0deg'), []);
 
   const processFrame = useCallback(
     (frame: any) => {
@@ -100,7 +104,7 @@ export function useObjectDetection(
       try {
         const resized = resize(frame, {
           scale: { width: MODEL_INPUT_SIZE, height: MODEL_INPUT_SIZE },
-          rotation: Platform.OS === 'android' ? '90deg' : '0deg',
+          rotation: rotation as any, // Use captured constant
           pixelFormat: 'rgb',
           dataType: 'float32',  
         });
@@ -139,19 +143,19 @@ export function useObjectDetection(
             }
           }
           if (bestScore < CONFIDENCE_THRESHOLD) continue;
-          const cx = output[anchor] as number;
-          const cy = output[NUM_ANCHORS + anchor] as number;
-          const w  = output[2 * NUM_ANCHORS + anchor] as number;
-          const h  = output[3 * NUM_ANCHORS + anchor] as number;
+          const cx = (output[anchor] as number) || 0;
+          const cy = (output[NUM_ANCHORS + anchor] as number) || 0;
+          const w  = (output[2 * NUM_ANCHORS + anchor] as number) || 0;
+          const h  = (output[3 * NUM_ANCHORS + anchor] as number) || 0;
 
           if (w <= 0 || h <= 0) continue;
 
           const hw = w / 2;
           const hh = h / 2;
-          const cx1 = cx - hw < 0 ? 0 : cx - hw;
-          const cy1 = cy - hh < 0 ? 0 : cy - hh;
-          const cx2 = cx + hw > 1 ? 1 : cx + hw;
-          const cy2 = cy + hh > 1 ? 1 : cy + hh;
+          const cx1 = Math.max(0, cx - hw);
+          const cy1 = Math.max(0, cy - hh);
+          const cx2 = Math.min(1, cx + hw);
+          const cy2 = Math.min(1, cy + hh);
 
           if (cx2 <= cx1 || cy2 <= cy1) continue;
 
@@ -159,9 +163,10 @@ export function useObjectDetection(
             x1: cx1, y1: cy1, x2: cx2, y2: cy2,
             score: bestScore,
             classId: bestClass,
-            className: COCO_LABELS[bestClass] || `class_${bestClass}`,
+            className: COCO_LABELS[bestClass] || 'unknown',
             area: w * h,
             centerX: cx,
+            centerY: cy,
           });
         }
         const finalDetections = applyNMS(rawDetections);

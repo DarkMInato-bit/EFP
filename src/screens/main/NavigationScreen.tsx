@@ -129,8 +129,16 @@ const NavigationScreen: React.FC<Props> = ({ navigation, route }) => {
       if (watchIdRef.current !== null) {
         Geolocation.clearWatch(watchIdRef.current);
       }
+      TTSService.stop();
     };
   }, [params]);
+
+  // Stop TTS when screen loses focus
+  useEffect(() => {
+    if (!isFocused) {
+      TTSService.stop();
+    }
+  }, [isFocused]);
 
   return (
     <View style={[styles.wrapper, { backgroundColor: colors.background }]}>

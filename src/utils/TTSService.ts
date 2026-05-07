@@ -44,15 +44,19 @@ class TTSService {
     }
 
     public speak(text: string, interrupt = true) {
-        if (interrupt && Platform.OS !== 'ios') {
-            Tts.stop();
+        if (interrupt) {
+            this.stop();
         }
         Tts.speak(text);
     }
 
     public stop() {
-        if (Platform.OS !== 'ios') {
-            Tts.stop();
+        try {
+            if (Platform.OS === 'ios') {
+                Tts.stop();
+            }
+        } catch (e) {
+            console.warn('TTS stop failed:', e);
         }
         this.speaking = false;
     }

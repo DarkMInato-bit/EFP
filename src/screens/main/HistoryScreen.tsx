@@ -22,8 +22,11 @@ const HistoryScreen: React.FC<Props> = ({ navigation }) => {
     useEffect(() => {
         if (isFocused) {
             loadTrips();
-            TTSService.speak("History Screen. You can review your past navigation logs here.");
+            TTSService.speak("History Screen. You can review your past trip logs here.");
         }
+        return () => {
+            TTSService.stop();
+        };
     }, [isFocused]);
 
     const loadTrips = async () => {

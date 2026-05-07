@@ -157,6 +157,7 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
       if (watchIdRef.current !== null) {
         Geolocation.clearWatch(watchIdRef.current);
       }
+      TTSService.stop();
     };
   }, []);
 
