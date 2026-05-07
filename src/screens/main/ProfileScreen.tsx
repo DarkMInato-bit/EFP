@@ -14,7 +14,6 @@ import { useTheme } from '../../context/ThemeContext';
 import { getSessionEmail, findUserByEmail, User, clearSession, getUserStats } from '../../database/userDatabase';
 import AccessibleButton from '../../components/AccessibleButton';
 import TTSService from '../../utils/TTSService';
-import { reset as rootReset } from '../../utils/NavigationService';
 
 type Props = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, 'ProfileTab'>,
@@ -40,10 +39,6 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
     } else if (isFocused) {
       TTSService.speak("Profile Screen. You can manage your account settings and view your statistics here.");
     }
-
-    return () => {
-      TTSService.stop();
-    };
   }, [isFocused, user, stats]);
 
   const loadUserData = async () => {
@@ -67,10 +62,13 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
       {
         text: 'Logout',
         style: 'destructive',
-          onPress: async () => {
-            await clearSession();
-            rootReset('SignIn');
-          }
+        onPress: async () => {
+          await clearSession();
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'SignIn' as any }],
+          });
+        }
       }
     ]);
   };
@@ -86,7 +84,6 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
   const renderMenuItem = (icon: string, label: string, subLabel: string, isDestructive = false, onPress?: () => void) => (
     <AccessibleButton
       label={`${label}. ${subLabel}`}
-      accessibilityLabel={`${label}. ${subLabel}`}
       style={[styles.menuItem, { borderBottomColor: colors.border }]}
       activeOpacity={0.7}
       onPress={onPress}
