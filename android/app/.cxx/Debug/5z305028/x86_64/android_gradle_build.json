@@ -1,0 +1,123 @@
+{
+  "buildFiles": [
+    "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/@react-native-community/geolocation/android/build/generated/source/codegen/jni/CMakeLists.txt",
+    "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-fast-tflite/android/build/generated/source/codegen/jni/CMakeLists.txt",
+    "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-safe-area-context/android/src/main/jni/CMakeLists.txt",
+    "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-screens/android/src/main/jni/CMakeLists.txt",
+    "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-svg/android/src/main/jni/CMakeLists.txt",
+    "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-vector-icons/android/build/generated/source/codegen/jni/CMakeLists.txt",
+    "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-vosk/android/build/generated/source/codegen/jni/CMakeLists.txt",
+    "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native-worklets-core/android/build/generated/source/codegen/jni/CMakeLists.txt",
+    "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/react-native/ReactAndroid/cmake-utils/default-app-setup/CMakeLists.txt",
+    "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/vision-camera-resize-plugin/android/build/generated/source/codegen/jni/CMakeLists.txt",
+    "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/node_modules/whisper.rn/android/build/generated/source/codegen/jni/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/Users/hammadawan/Library/Android/sdk/cmake/3.22.1/bin/ninja",
+      "-C",
+      "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/Users/hammadawan/Library/Android/sdk/cmake/3.22.1/bin/ninja",
+    "-C",
+    "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/.cxx/Debug/5z305028/x86_64",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {
+    "appmodules::@6890427a1f51a3e7e1df": {
+      "toolchain": "toolchain",
+      "abi": "x86_64",
+      "artifactName": "appmodules",
+      "output": "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/build/intermediates/cxx/Debug/5z305028/obj/x86_64/libappmodules.so",
+      "runtimeFiles": [
+        "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/build/intermediates/cxx/Debug/5z305028/obj/x86_64/libreact_codegen_safeareacontext.so",
+        "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/build/intermediates/cxx/Debug/5z305028/obj/x86_64/libreact_codegen_rnscreens.so",
+        "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/build/intermediates/cxx/Debug/5z305028/obj/x86_64/libreact_codegen_rnsvg.so",
+        "/Users/hammadawan/.gradle/caches/9.0.0/transforms/5fa135f9220cf0ae1e3ee40cd371125b/transformed/fbjni-0.7.0/prefab/modules/fbjni/libs/android.x86_64/libfbjni.so",
+        "/Users/hammadawan/.gradle/caches/9.0.0/transforms/1e84847373c8b60ddb3f088099977c2a/transformed/react-android-0.82.1-debug/prefab/modules/jsi/libs/android.x86_64/libjsi.so",
+        "/Users/hammadawan/.gradle/caches/9.0.0/transforms/1e84847373c8b60ddb3f088099977c2a/transformed/react-android-0.82.1-debug/prefab/modules/reactnative/libs/android.x86_64/libreactnative.so"
+      ]
+    },
+    "react_codegen_RNCGeolocationSpec::@1b959fcb56e23f7716ba": {
+      "toolchain": "toolchain",
+      "abi": "x86_64",
+      "artifactName": "react_codegen_RNCGeolocationSpec"
+    },
+    "react_codegen_RNTfliteSpec::@296f182f36326455dd18": {
+      "toolchain": "toolchain",
+      "abi": "x86_64",
+      "artifactName": "react_codegen_RNTfliteSpec"
+    },
+    "react_codegen_RNVectorIconsSpec::@479809fae146501fd34d": {
+      "toolchain": "toolchain",
+      "abi": "x86_64",
+      "artifactName": "react_codegen_RNVectorIconsSpec"
+    },
+    "react_codegen_RNVisionCameraResizePluginSpec::@b854915dd612a363dc6f": {
+      "toolchain": "toolchain",
+      "abi": "x86_64",
+      "artifactName": "react_codegen_RNVisionCameraResizePluginSpec"
+    },
+    "react_codegen_RNWhisperSpec::@0b12501bf4f235d0155a": {
+      "toolchain": "toolchain",
+      "abi": "x86_64",
+      "artifactName": "react_codegen_RNWhisperSpec"
+    },
+    "react_codegen_RNWorkletsSpec::@c787b30dd2b0f948dced": {
+      "toolchain": "toolchain",
+      "abi": "x86_64",
+      "artifactName": "react_codegen_RNWorkletsSpec"
+    },
+    "react_codegen_VoskSpec::@3df5e1c51fbd037a1198": {
+      "toolchain": "toolchain",
+      "abi": "x86_64",
+      "artifactName": "react_codegen_VoskSpec"
+    },
+    "react_codegen_rnscreens::@25bcbd507e98d3a854ad": {
+      "toolchain": "toolchain",
+      "abi": "x86_64",
+      "artifactName": "react_codegen_rnscreens",
+      "output": "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/build/intermediates/cxx/Debug/5z305028/obj/x86_64/libreact_codegen_rnscreens.so",
+      "runtimeFiles": [
+        "/Users/hammadawan/.gradle/caches/9.0.0/transforms/1e84847373c8b60ddb3f088099977c2a/transformed/react-android-0.82.1-debug/prefab/modules/reactnative/libs/android.x86_64/libreactnative.so",
+        "/Users/hammadawan/.gradle/caches/9.0.0/transforms/1e84847373c8b60ddb3f088099977c2a/transformed/react-android-0.82.1-debug/prefab/modules/jsi/libs/android.x86_64/libjsi.so",
+        "/Users/hammadawan/.gradle/caches/9.0.0/transforms/5fa135f9220cf0ae1e3ee40cd371125b/transformed/fbjni-0.7.0/prefab/modules/fbjni/libs/android.x86_64/libfbjni.so"
+      ]
+    },
+    "react_codegen_rnsvg::@4f40eb209d0c0b4a3b65": {
+      "toolchain": "toolchain",
+      "abi": "x86_64",
+      "artifactName": "react_codegen_rnsvg",
+      "output": "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/build/intermediates/cxx/Debug/5z305028/obj/x86_64/libreact_codegen_rnsvg.so",
+      "runtimeFiles": [
+        "/Users/hammadawan/.gradle/caches/9.0.0/transforms/1e84847373c8b60ddb3f088099977c2a/transformed/react-android-0.82.1-debug/prefab/modules/reactnative/libs/android.x86_64/libreactnative.so",
+        "/Users/hammadawan/.gradle/caches/9.0.0/transforms/1e84847373c8b60ddb3f088099977c2a/transformed/react-android-0.82.1-debug/prefab/modules/jsi/libs/android.x86_64/libjsi.so",
+        "/Users/hammadawan/.gradle/caches/9.0.0/transforms/5fa135f9220cf0ae1e3ee40cd371125b/transformed/fbjni-0.7.0/prefab/modules/fbjni/libs/android.x86_64/libfbjni.so"
+      ]
+    },
+    "react_codegen_safeareacontext::@7984cd80db47aa7b952a": {
+      "toolchain": "toolchain",
+      "abi": "x86_64",
+      "artifactName": "react_codegen_safeareacontext",
+      "output": "/Users/hammadawan/Desktop/Development/eyeforblind/eyeforblindpeople/android/app/build/intermediates/cxx/Debug/5z305028/obj/x86_64/libreact_codegen_safeareacontext.so",
+      "runtimeFiles": [
+        "/Users/hammadawan/.gradle/caches/9.0.0/transforms/5fa135f9220cf0ae1e3ee40cd371125b/transformed/fbjni-0.7.0/prefab/modules/fbjni/libs/android.x86_64/libfbjni.so",
+        "/Users/hammadawan/.gradle/caches/9.0.0/transforms/1e84847373c8b60ddb3f088099977c2a/transformed/react-android-0.82.1-debug/prefab/modules/jsi/libs/android.x86_64/libjsi.so",
+        "/Users/hammadawan/.gradle/caches/9.0.0/transforms/1e84847373c8b60ddb3f088099977c2a/transformed/react-android-0.82.1-debug/prefab/modules/reactnative/libs/android.x86_64/libreactnative.so"
+      ]
+    }
+  },
+  "toolchains": {
+    "toolchain": {
+      "cCompilerExecutable": "/Users/hammadawan/Library/Android/sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang.lld",
+      "cppCompilerExecutable": "/Users/hammadawan/Library/Android/sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang++.lld"
+    }
+  },
+  "cFileExtensions": [],
+  "cppFileExtensions": [
+    "cpp"
+  ]
+}
