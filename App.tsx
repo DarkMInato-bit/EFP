@@ -26,7 +26,7 @@ const App = () => {
     });
 
     return () => {
-      clearTimeout(timer);
+      if (timer) clearTimeout(timer);
       subscription.remove();
       VoiceCommandService.stopService();
     };

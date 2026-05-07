@@ -1,5 +1,3 @@
-// COCO dataset class labels (80 classes)
-// Used to map class indices from YOLOv10n output to human-readable names
 export const COCO_LABELS: string[] = [
   'person', 'bicycle', 'car', 'motorcycle', 'airplane', 'bus', 'train', 'truck',
   'boat', 'traffic light', 'fire hydrant', 'stop sign', 'parking meter', 'bench',
@@ -15,7 +13,6 @@ export const COCO_LABELS: string[] = [
   'hair drier', 'toothbrush',
 ];
 
-// Generate distinct colors for bounding boxes (one per class)
 const BOX_COLORS: string[] = [
   '#FF3B30', '#FF9500', '#FFCC00', '#34C759', '#00C7BE',
   '#30B0C7', '#007AFF', '#5856D6', '#AF52DE', '#FF2D55',

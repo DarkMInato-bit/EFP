@@ -40,6 +40,10 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
     } else if (isFocused) {
       TTSService.speak("Profile Screen. You can manage your account settings and view your statistics here.");
     }
+
+    return () => {
+      TTSService.stop();
+    };
   }, [isFocused, user, stats]);
 
   const loadUserData = async () => {

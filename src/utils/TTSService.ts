@@ -1,5 +1,5 @@
 import Tts from 'react-native-tts';
-import { DeviceEventEmitter } from 'react-native';
+import { DeviceEventEmitter, Platform } from 'react-native';
 
 class TTSService {
     private isInitialized = false;
@@ -14,7 +14,9 @@ class TTSService {
         try {
             await Tts.getInitStatus();
             Tts.setDefaultLanguage('en-US');
-            Tts.setDefaultRate(0.5);
+            if (Platform.OS !== 'ios') {
+                Tts.setDefaultRate(0.5);
+            }
             Tts.setDefaultPitch(1.0);
             this.isInitialized = true;
             console.log('TTS Initialized');
@@ -39,26 +41,23 @@ class TTSService {
             this.speaking = false;
             DeviceEventEmitter.emit('TTS_FINISH');
         });
-        Tts.addEventListener('tts-error', () => {
-            this.speaking = false;
-            DeviceEventEmitter.emit('TTS_FINISH');
-        });
     }
 
-    /**
-     * Speak a string
-     * @param text The text to speak
-     * @param interrupt If true, current speech will stop before speaking new text
-     */
     public speak(text: string, interrupt = true) {
         if (interrupt) {
-            Tts.stop();
+            this.stop();
         }
         Tts.speak(text);
     }
 
     public stop() {
-        Tts.stop();
+        try {
+            if (Platform.OS === 'ios') {
+                Tts.stop();
+            }
+        } catch (e) {
+            console.warn('TTS stop failed:', e);
+        }
         this.speaking = false;
     }
 

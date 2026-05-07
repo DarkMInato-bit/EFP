@@ -11,7 +11,6 @@ import { useTheme } from '../../context/ThemeContext';
 import AccessibleButton from '../../components/AccessibleButton';
 import TTSService from '../../utils/TTSService';
 
-// Set access token to null for self-hosted or open styles
 MapLibreGL.setAccessToken(null);
 
 type Props = BottomTabScreenProps<MainTabParamList, 'MapTab'>;
@@ -32,7 +31,6 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
   const [routeDistance, setRouteDistance] = useState<number | null>(null);
   const watchIdRef = useRef<number | null>(null);
 
-  // Define OSM Raster Style
   const osmStyle = {
     version: 8,
     sources: {
@@ -57,7 +55,6 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
     ]
   };
 
-  // Request location permissions
   const requestLocationPermission = async () => {
     if (Platform.OS === 'android') {
       try {
@@ -77,10 +74,9 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
         return false;
       }
     }
-    return true; // iOS permissions are handled via Info.plist
+    return true;
   };
 
-  // Start watching user location
   const startLocationTracking = () => {
     watchIdRef.current = Geolocation.watchPosition(
       (position) => {
@@ -99,12 +95,10 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
     );
   };
 
-  // Initialize location tracking
   useEffect(() => {
     const initLocation = async () => {
       const hasPermission = await requestLocationPermission();
       if (hasPermission) {
-        // Try to get initial position with high accuracy first
         Geolocation.getCurrentPosition(
           (position) => {
             const { latitude, longitude } = position.coords;
@@ -113,8 +107,6 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
           },
           (error) => {
             console.error('High accuracy location error:', error.code, error.message);
-
-            // Fallback: Try with lower accuracy for faster result
             Geolocation.getCurrentPosition(
               (position) => {
                 const { latitude, longitude } = position.coords;
@@ -140,20 +132,18 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
                 TTSService.speak(errorMessage);
               },
               {
-                enableHighAccuracy: false, // Use network/WiFi location for speed
+                enableHighAccuracy: false,
                 timeout: 10000,
-                maximumAge: 300000 // Accept cached location up to 5 minutes old
+                maximumAge: 300000
               }
             );
           },
           {
-            enableHighAccuracy: true, // Try GPS first
-            timeout: 30000, // Increased to 30 seconds
+            enableHighAccuracy: true,
+            timeout: 30000,
             maximumAge: 10000
           }
         );
-
-        // Start continuous tracking
         startLocationTracking();
       } else {
         TTSService.speak('Location permission is required to show your position on the map.');
@@ -163,15 +153,14 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
     initLocation();
     TTSService.speak("Map Screen. Long press on the map to set your starting point and destination. Press the buttons at the top to toggle between start and end selection.");
 
-    // Cleanup
     return () => {
       if (watchIdRef.current !== null) {
         Geolocation.clearWatch(watchIdRef.current);
       }
+      TTSService.stop();
     };
   }, []);
 
-  // Fetch route when start and end are set
   useEffect(() => {
     const getRoute = async () => {
       if (startLocation && endLocation) {
@@ -245,13 +234,14 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
       navigation.navigate('NavigationTab', {
         start: startLocation,
         end: endLocation,
+        distance: routeDistance || undefined,
+        destinationName: `Destination at ${endLocation.latitude.toFixed(4)}, ${endLocation.longitude.toFixed(4)}`,
       });
     } else {
       console.log('Please select both start and end locations');
     }
   };
 
-  // Create circle GeoJSON for coverage area (500m radius)
   const createCircle = (center: Location, radiusInMeters: number = 500) => {
     const points = 64;
     const coords = {
@@ -284,7 +274,6 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <View style={styles.wrapper}>
-      {/* 1. Body: Interactive Map (Fill back) */}
       <MapLibreGL.MapView
         style={styles.map}
         mapStyle={osmStyle}
@@ -303,7 +292,6 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
           animationDuration={1000}
         />
 
-        {/* User Location Coverage Circle */}
         {userLocation && (
           <MapLibreGL.ShapeSource id="coverageCircle" shape={createCircle(userLocation, 500)}>
             <MapLibreGL.FillLayer
@@ -323,8 +311,6 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
             />
           </MapLibreGL.ShapeSource>
         )}
-
-        {/* Route Line */}
         {routeGeoJSON && (
           <MapLibreGL.ShapeSource id="routeSource" shape={routeGeoJSON}>
             <MapLibreGL.LineLayer
@@ -339,8 +325,6 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
             />
           </MapLibreGL.ShapeSource>
         )}
-
-        {/* User Location Blue Dot */}
         {userLocation && (
           <MapLibreGL.PointAnnotation
             id="userLocation"
@@ -371,7 +355,6 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
         )}
       </MapLibreGL.MapView>
 
-      {/* UI Overlay Container (Flexbox based) */}
       <View
         style={[
           styles.overlayContainer,
@@ -415,11 +398,9 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
                 {endLocation ? 'End Set' : 'Select End (Long Press)'}
               </Text>
             </AccessibleButton>
-            {/* Spacer to maintain symmetry */}
             <View style={[styles.locationIcon, { opacity: 0 }]} pointerEvents="none" />
           </View>
 
-          {/* Distance Display */}
           {routeDistance && (
             <View style={[localStyles.distanceCard, { backgroundColor: colors.surface }]}>
               <MaterialIcons name="straighten" size={20} color={colors.primary} />
@@ -430,7 +411,6 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
           )}
         </View>
 
-        {/* This spacer pushes the footer to the bottom using flexbox logic */}
         <View style={{ flex: 1 }} pointerEvents="none" />
 
         <AccessibleButton

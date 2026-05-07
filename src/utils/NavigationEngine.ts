@@ -1,149 +1,39 @@
-// import { COCO_LABELS } from './cocoLabels';
-
-// const OBJECT_PRIORITIES: Record<string, number> = {
-//   person: 10,
-//   car: 9,
-//   truck: 9,
-//   bus: 8,
-//   motorcycle: 7,
-//   bicycle: 6,
-//   'traffic light': 5,
-//   'stop sign': 8,
-//   chair: 3,
-//   bench: 3,
-//   'potted plant': 2,
-//   'fire hydrant': 4,
-// };
-
-// interface DetectionHistoryItem {
-//   class: string;
-//   area: number;
-//   centerX: number;
-// }
-
-// export interface NavigationDetection {
-//   classId: number;
-//   className: string;
-//   score: number;
-//   area: number;     // pixel-space area relative to MODEL_INPUT_SIZE (320x320)
-//   centerX: number;  // pixel-space centerX relative to MODEL_INPUT_SIZE (320)
-// }
-
-// // ✅ Zones and area thresholds are now relative to MODEL_INPUT_SIZE (320)
-// // Previously used 640 — halved to match YOLOv8n at 320x320 input
-// const MODEL_INPUT_SIZE = 320;
-
-// export class NavigationEngine {
-//   private detectionHistory: DetectionHistoryItem[] = [];
-//   private lastInstructionTime: number = 0;
-//   private readonly minInstructionInterval: number = 1000;
-//   private lastInstruction: string = 'Analyzing...';
-
-//   private getDistance(area: number, objClass: string): 'very close' | 'close' | 'far' {
-//     // Thresholds halved from 640-space values since input is now 320x320
-//     // (320x320 = 1/4 the pixel area of 640x640, so thresholds scale accordingly)
-//     const thresholds: Record<string, { close: number; medium: number }> = {
-//       person: { close: 12500, medium: 5000 },
-//       car: { close: 20000, medium: 7500 },
-//       truck: { close: 20000, medium: 7500 },
-//       bus: { close: 20000, medium: 7500 },
-//       default: { close: 10000, medium: 3750 },
-//     };
-
-//     const t = thresholds[objClass] ?? thresholds['default'];
-//     if (area > t.close) return 'very close';
-//     if (area > t.medium) return 'close';
-//     return 'far';
-//   }
-
-//   private analyzeMovement(
-//     recent: DetectionHistoryItem[]
-//   ): 'approaching' | 'moving away' | 'stationary' | 'unknown' {
-//     if (recent.length < 3) return 'unknown';
-//     const sizes = recent.slice(-3).map(d => d.area);
-//     if (sizes[2] > sizes[0] * 1.2) return 'approaching';
-//     if (sizes[2] < sizes[0] * 0.8) return 'moving away';
-//     return 'stationary';
-//   }
-
-//   private getZones() {
-//     // centerX from YOLOv8n parser is in 0–320 pixel space
-//     const w = MODEL_INPUT_SIZE;
-//     return {
-//       far_left: [0, w * 0.2],
-//       left: [w * 0.2, w * 0.4],
-//       center: [w * 0.4, w * 0.6],
-//       right: [w * 0.6, w * 0.8],
-//       far_right: [w * 0.8, w],
-//     };
-//   }
-
-//   public generateInstruction(detections: NavigationDetection[]): string | null {
-//     const now = Date.now();
-//     if (now - this.lastInstructionTime < this.minInstructionInterval) return null;
-
-//     let instruction = '';
-
-//     if (!detections || detections.length === 0) {
-//       instruction = 'Path clear. Continue forward carefully.';
-//     } else {
-//       // Primary = highest priority * area score
-//       const primary = detections.reduce((prev, curr) => {
-//         const prevScore = (OBJECT_PRIORITIES[prev.className] ?? 1) * prev.area;
-//         const currScore = (OBJECT_PRIORITIES[curr.className] ?? 1) * curr.area;
-//         return currScore > prevScore ? curr : prev;
-//       });
-
-//       const zones = this.getZones();
-//       const cx = primary.centerX;
-
-//       let h_pos = '';
-//       let h_act = '';
-
-//       if (cx < zones.far_left[1]) { h_pos = 'far left'; h_act = 'Safe to continue straight'; }
-//       else if (cx < zones.left[1]) { h_pos = 'left'; h_act = 'Step slightly right'; }
-//       else if (cx < zones.center[1]) { h_pos = 'center left'; h_act = 'Step right'; }
-//       else if (cx < zones.right[1]) { h_pos = 'center right'; h_act = 'Step left'; }
-//       else if (cx < zones.far_right[1]) { h_pos = 'right'; h_act = 'Step slightly left'; }
-//       else { h_pos = 'far right'; h_act = 'Safe to continue straight'; }
-
-//       const distance = this.getDistance(primary.area, primary.className);
-
-//       this.detectionHistory.push({
-//         class: primary.className,
-//         area: primary.area,
-//         centerX: cx,
-//       });
-//       if (this.detectionHistory.length > 5) this.detectionHistory.shift();
-
-//       const movement = this.analyzeMovement(this.detectionHistory);
-//       const objName = primary.className.replace('_', ' ');
-
-//       if (distance === 'very close') {
-//         instruction = movement === 'approaching'
-//           ? `CAUTION! ${objName} very close and approaching on ${h_pos}. ${h_act} immediately.`
-//           : `CAUTION! ${objName} very close on ${h_pos}. ${h_act} carefully.`;
-//       } else if (distance === 'close') {
-//         instruction = movement === 'approaching'
-//           ? `Alert: ${objName} approaching on ${h_pos}. ${h_act}.`
-//           : `${objName} detected on ${h_pos}. ${h_act}.`;
-//       } else {
-//         instruction = `${objName} ahead on ${h_pos}. ${h_act} when needed.`;
-//       }
-
-//       if (detections.length > 1) {
-//         instruction += ` ${detections.length} objects detected total.`;
-//       }
-//     }
-
-//     this.lastInstruction = instruction;
-//     this.lastInstructionTime = now;
-//     return instruction;
-//   }
-// }
-
 import { COCO_LABELS } from './cocoLabels';
 
+// ─────────────────────────────────────────────────────────────────────────────
+// TRAPEZOID — normalized 0-1 coordinates
+//
+// Shape (matches Python script + user's hand-drawn correction):
+//
+//         xTopLeft ──── xTopRight          ← yMin  (vanishing point / horizon)
+//              \                /
+//               \              /
+//  xBottomLeft ──────────────── xBottomRight  ← yMax  (bottom of screen, flat)
+//
+//  • Bottom edge is a FLAT horizontal line anchored to the ground
+//  • Wide at bottom (near), narrow at top (far)
+//  • yMax stops just above the bottom nav-bar (~0.88 in portrait)
+// ─────────────────────────────────────────────────────────────────────────────
+export const TRAPEZOID = {
+  yMin: 0.43,   // horizon line — top of the danger zone
+  yMax: 0.45,   // bottom of camera view (above nav-bar) — FLAT baseline
+  xTopLeft: 0.43,   // narrow, far-left  shoulder
+  xTopRight: 0.62,   // narrow, far-right shoulder
+  xBottomLeft: 0.02,   // wide,   near-left  edge
+  xBottomRight: 0.98,   // wide,   near-right edge
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Timing & motion constants
+// ─────────────────────────────────────────────────────────────────────────────
+const MIN_INTERVAL = 1200;
+const APPROACH_FACTOR = 1.25;
+const AWAY_FACTOR = 0.75;
+const MAX_HISTORY = 5;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Priority table
+// ─────────────────────────────────────────────────────────────────────────────
 const OBJECT_PRIORITIES: Record<string, number> = {
   person: 10,
   car: 9,
@@ -157,8 +47,12 @@ const OBJECT_PRIORITIES: Record<string, number> = {
   bench: 3,
   'potted plant': 2,
   'fire hydrant': 4,
+  pole: 3,
 };
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Types
+// ─────────────────────────────────────────────────────────────────────────────
 interface DetectionHistoryItem {
   class: string;
   area: number;
@@ -169,19 +63,26 @@ export interface NavigationDetection {
   classId: number;
   className: string;
   score: number;
-  area: number;     // normalized 0-1 (w*h from model output)
-  centerX: number;  // normalized 0-1 (cx from model output)
+  area: number;   // fraction of frame, normalised 0-1
+  centerX: number;   // 0-1
+  centerY: number;   // 0-1
+  x1: number;   // 0-1  left edge
+  y1: number;   // 0-1  top edge
+  x2: number;   // 0-1  right edge
+  y2: number;   // 0-1  bottom edge
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// NavigationEngine
+// ─────────────────────────────────────────────────────────────────────────────
 export class NavigationEngine {
   private detectionHistory: DetectionHistoryItem[] = [];
-  private lastInstructionTime: number = 0;
-  private readonly minInstructionInterval: number = 1000;
-  private lastInstruction: string = 'Analyzing...';
-  private smoothedScores: Map<string, number> = new Map();
+  private lastInstructionTime = 0;
+  private lastInstruction = 'Analyzing...';
+  private smoothedScores = new Map<string, number>();
   private readonly smoothingFactor = 0.4;
 
-  // ─── Score Smoothing ───────────────────────────────────
+  // ── Score smoothing ────────────────────────────────────────────────────────
   private smoothScore(className: string, rawScore: number): number {
     const prev = this.smoothedScores.get(className) ?? rawScore;
     const smoothed = prev * (1 - this.smoothingFactor) + rawScore * this.smoothingFactor;
@@ -189,114 +90,168 @@ export class NavigationEngine {
     return smoothed;
   }
 
-  // ─── Distance from normalized area ────────────────────
+  // ── Perspective-aware trapezoidal collision check ─────────────────────────
+  //
+  //  Tests the BOTTOM-CENTRE of each bounding box (where the object touches
+  //  the ground), exactly as the Python reference script does.
+  //
+  //  t = 0  →  far  (top of trapezoid, narrow)
+  //  t = 1  →  near (bottom of trapezoid, wide & flat)
+  //
+  public checkCollision(d: NavigationDetection): boolean {
+    if (!d) return false;
+
+    const groundY = d.y2;                    // bottom edge of bbox
+    const groundX = (d.x1 + d.x2) / 2;     // horizontal centre
+
+    if (groundY < TRAPEZOID.yMin || groundY > TRAPEZOID.yMax) return false;
+
+    const t = (groundY - TRAPEZOID.yMin) / (TRAPEZOID.yMax - TRAPEZOID.yMin);
+    const minX = TRAPEZOID.xTopLeft + t * (TRAPEZOID.xBottomLeft - TRAPEZOID.xTopLeft);
+    const maxX = TRAPEZOID.xTopRight + t * (TRAPEZOID.xBottomRight - TRAPEZOID.xTopRight);
+
+    return groundX >= minX && groundX <= maxX;
+  }
+
+  // ── Canvas / SVG drawing helpers ──────────────────────────────────────────
+  //
+  //  getTrapezoidPoints  →  use with HTML Canvas or any pixel-coord renderer
+  //  getTrapezoidSVGPoints → use directly with <Polygon points={...} />
+  //
+  //  KEY FIX: both bottom corners share the SAME Y value (flatBottom) so the
+  //  baseline is a perfectly horizontal line — not a floating slanted shape.
+  //
+  //  Drawing order: top-left → top-right → bottom-right → bottom-left
+  //
+  public getTrapezoidPoints(
+    canvasWidth: number,
+    canvasHeight: number,
+  ): { x: number; y: number }[] {
+    const { yMin, yMax, xTopLeft, xTopRight, xBottomLeft, xBottomRight } = TRAPEZOID;
+
+    // Both bottom corners at EXACTLY the same Y → flat horizontal baseline
+    const topY = yMin * canvasHeight;
+    const bottomY = yMax * canvasHeight;   // ← single value, no slant
+
+    return [
+      { x: xTopLeft * canvasWidth, y: topY },  // far-left   (narrow)
+      { x: xTopRight * canvasWidth, y: topY },  // far-right  (narrow)
+      { x: xBottomRight * canvasWidth, y: bottomY },  // near-right (wide, flat)
+      { x: xBottomLeft * canvasWidth, y: bottomY },  // near-left  (wide, flat)
+    ];
+  }
+
+  public getTrapezoidSVGPoints(viewWidth: number, viewHeight: number): string {
+    return this.getTrapezoidPoints(viewWidth, viewHeight)
+      .map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
+      .join(' ');
+  }
+
+  // ── Distance estimation ───────────────────────────────────────────────────
   private getDistance(area: number, objClass: string): 'very close' | 'close' | 'far' {
-    // area = w*h in normalized 0-1 space
-    // e.g. a person taking up ~12% of frame = very close
     const thresholds: Record<string, { close: number; medium: number }> = {
       person: { close: 0.12, medium: 0.05 },
       car: { close: 0.20, medium: 0.08 },
-      truck: { close: 0.20, medium: 0.08 },
-      bus: { close: 0.20, medium: 0.08 },
-      motorcycle: { close: 0.10, medium: 0.04 },
-      bicycle: { close: 0.10, medium: 0.04 },
-      'stop sign': { close: 0.08, medium: 0.03 },
       default: { close: 0.10, medium: 0.04 },
     };
-
     const t = thresholds[objClass] ?? thresholds['default'];
     if (area > t.close) return 'very close';
     if (area > t.medium) return 'close';
     return 'far';
   }
 
-  // ─── Movement from history ─────────────────────────────
+  // ── Motion analysis ───────────────────────────────────────────────────────
   private analyzeMovement(
-    recent: DetectionHistoryItem[]
+    recent: DetectionHistoryItem[],
   ): 'approaching' | 'moving away' | 'stationary' | 'unknown' {
     if (recent.length < 3) return 'unknown';
     const sizes = recent.slice(-3).map(d => d.area);
-    if (sizes[2] > sizes[0] * 1.2) return 'approaching';
-    if (sizes[2] < sizes[0] * 0.8) return 'moving away';
+    if (sizes[2] > sizes[0] * APPROACH_FACTOR) return 'approaching';
+    if (sizes[2] < sizes[0] * AWAY_FACTOR) return 'moving away';
     return 'stationary';
   }
 
-  // ─── Zones in normalized 0-1 space ────────────────────
-  private getZone(centerX: number): { position: string; action: string } {
-    if (centerX < 0.2) return { position: 'far left', action: 'Safe to continue straight' };
-    if (centerX < 0.4) return { position: 'left', action: 'Step slightly right' };
-    if (centerX < 0.5) return { position: 'center left', action: 'Step right' };
-    if (centerX < 0.6) return { position: 'center', action: 'Slow down' };
-    if (centerX < 0.8) return { position: 'right', action: 'Step slightly left' };
-    return { position: 'far right', action: 'Safe to continue straight' };
+  // ── Zone labels ───────────────────────────────────────────────────────────
+  private getZone(centerX: number, centerY: number) {
+    let position: string;
+    let action: string;
+
+    if (centerX < 0.2) { position = 'far left'; action = 'Safe'; }
+    else if (centerX < 0.4) { position = 'left'; action = 'Step right'; }
+    else if (centerX < 0.6) { position = 'center'; action = 'Stop'; }
+    else if (centerX < 0.8) { position = 'right'; action = 'Step left'; }
+    else { position = 'far right'; action = 'Safe'; }
+
+    let vertical: string;
+    if (centerY < 0.4) vertical = 'high';
+    else if (centerY > 0.7) vertical = 'low';
+    else vertical = 'middle';
+
+    return { position, vertical, action };
   }
 
-  // ─── Main instruction generator ───────────────────────
+  // ── Main instruction generator ────────────────────────────────────────────
   public generateInstruction(detections: NavigationDetection[]): string | null {
-    const now = Date.now();
-    if (now - this.lastInstructionTime < this.minInstructionInterval) return null;
+    try {
+      const now = Date.now();
+      if (now - this.lastInstructionTime < MIN_INTERVAL) return null;
 
-    let instruction = '';
+      if (!detections || detections.length === 0) {
+        return this._emit('Path clear. Continue forward.', now);
+      }
 
-    if (!detections || detections.length === 0) {
-      instruction = 'Path clear. Continue forward carefully.';
-    } else {
-      // Select primary object: highest (priority * smoothed_score * area)
-      const primary = detections.reduce((prev, curr) => {
-        const prevPriority = OBJECT_PRIORITIES[prev.className] ?? 1;
-        const currPriority = OBJECT_PRIORITIES[curr.className] ?? 1;
-        const prevSmoothed = this.smoothScore(prev.className, prev.score);
-        const currSmoothed = this.smoothScore(curr.className, curr.score);
-        const prevRank = prevPriority * prevSmoothed * prev.area;
-        const currRank = currPriority * currSmoothed * curr.area;
-        return currRank > prevRank ? curr : prev;
-      });
+      const colliding = detections.filter(d => this.checkCollision(d));
+      const pool = colliding.length > 0 ? colliding : detections;
+      if (pool.length === 0) return this._emit('Path clear. Continue forward.', now);
 
-      const zone = this.getZone(primary.centerX);
-      const distance = this.getDistance(primary.area, primary.className);
+      const rank = (d: NavigationDetection) =>
+        (OBJECT_PRIORITIES[d.className] ?? 1)
+        * this.smoothScore(d.className, d.score)
+        * (d.area || 0.01)
+        * (this.checkCollision(d) ? 5 : 1);
 
-      // Update history
+      const primary = pool.reduce((prev, curr) => rank(curr) > rank(prev) ? curr : prev, pool[0]);
+
+      const zone = this.getZone(primary.centerX ?? 0.5, primary.centerY ?? 0.5);
+      const dist = this.getDistance(primary.area ?? 0, primary.className);
+      const isCol = this.checkCollision(primary);
+
       this.detectionHistory.push({
         class: primary.className,
         area: primary.area,
         centerX: primary.centerX,
       });
-      if (this.detectionHistory.length > 5) this.detectionHistory.shift();
+      if (this.detectionHistory.length > MAX_HISTORY) this.detectionHistory.shift();
 
-      const movement = this.analyzeMovement(this.detectionHistory);
-      const objName = primary.className.replace(/_/g, ' ');
+      const move = this.analyzeMovement(this.detectionHistory);
+      const name = (primary.className || 'object').replace(/_/g, ' ');
 
-      // Build instruction based on distance + movement
-      if (distance === 'very close') {
-        if (movement === 'approaching') {
-          instruction = `CAUTION! ${objName} very close and approaching on ${zone.position}. ${zone.action} immediately.`;
-        } else {
-          instruction = `CAUTION! ${objName} very close on ${zone.position}. ${zone.action} carefully.`;
-        }
-      } else if (distance === 'close') {
-        if (movement === 'approaching') {
-          instruction = `Alert: ${objName} approaching on ${zone.position}. ${zone.action}.`;
-        } else {
-          instruction = `${objName} detected on ${zone.position}. ${zone.action}.`;
-        }
+      let instruction: string;
+      if (isCol) {
+        if (dist === 'very close') instruction = `CRITICAL! ${name} ${zone.vertical} in your path. Stop.`;
+        else if (move === 'approaching') instruction = `CAUTION! ${name} approaching. ${zone.action}.`;
+        else instruction = `Warning: ${name} in path. ${zone.action}.`;
       } else {
-        instruction = `${objName} ahead on ${zone.position}. ${zone.action} when needed.`;
+        instruction = dist !== 'far'
+          ? `${name} on your ${zone.position}.`
+          : 'Path clear.';
       }
 
-      // Append total count if multiple objects
-      if (detections.length > 1) {
-        instruction += ` ${detections.length} objects detected total.`;
+      if (instruction === this.lastInstruction && now - this.lastInstructionTime < 3000) {
+        return null;
       }
+
+      return this._emit(instruction, now);
+    } catch {
+      return 'Analyzing...';
     }
+  }
 
+  // ── Helpers ───────────────────────────────────────────────────────────────
+  private _emit(instruction: string, now: number): string {
     this.lastInstruction = instruction;
     this.lastInstructionTime = now;
     return instruction;
-  }
-
-  // ─── Utility ──────────────────────────────────────────
-  public getLastInstruction(): string {
-    return this.lastInstruction;
   }
 
   public reset(): void {

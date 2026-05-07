@@ -1,8 +1,5 @@
 import SQLite from "react-native-sqlite-2";
 
-// ───────────────────────────────────────────────
-// Database configuration
-// ───────────────────────────────────────────────
 const DB_NAME = "eye_for_blind.db";
 const DB_VERSION = "1.0";
 const DB_DISPLAYNAME = "Eye For Blind Database";

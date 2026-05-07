@@ -19,11 +19,6 @@ class STTService {
         }
         return STTService.instance;
     }
-
-    /**
-     * Initialize Whisper Context
-     * @param modelPath Path to the whisper model (e.g., base.bin)
-     */
     public async initialize(modelPath: string | number): Promise<void> {
         if (this.isInitialized) return;
 
@@ -42,9 +37,6 @@ class STTService {
         }
     }
 
-    /**
-     * Request microphone permissions (Android only)
-     */
     private async requestPermissions(): Promise<boolean> {
         if (Platform.OS === 'android') {
             const granted = await PermissionsAndroid.request(
@@ -64,11 +56,6 @@ class STTService {
 
     private stopCallback: (() => Promise<void>) | null = null;
 
-    /**
-     * Start transcribing from microphone
-     * @param onUpdate Callback for live transcription updates
-     * @returns The final transcribed text
-     */
     public async transcribe(onUpdate?: (text: string) => void): Promise<string> {
         if (!this.isInitialized || !this.context) {
             throw new Error('STTService not initialized. Call initialize() first.');
@@ -97,10 +84,7 @@ class STTService {
             throw error;
         }
     }
-
-    /**
-     * Stop the current transcription
-     */
+    
     public async stopTranscription(): Promise<void> {
         if (this.stopCallback) {
             await this.stopCallback();
