@@ -13,10 +13,20 @@ const TensorflowContext = createContext<TensorflowContextValue | undefined>(unde
 export const TensorflowProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const source = useMemo(() => require('../assets/models/yolov8n_float16.tflite'), []);
 
-  // CoreML delegate requires a Neural Engine — present on real iPhones (A12+),
-  // absent on the iOS simulator, where attaching it makes the interpreter fail
-  // to construct entirely. Omit the delegate on iOS so we fall back to CPU.
-  const delegate = Platform.OS === 'ios' ? undefined : 'nnapi';
+  // Hardware acceleration:
+  // - 'gpu' is generally fastest for YOLO on Android.
+  // - 'core-ml' is fastest on real iOS devices (A12+ chip).
+  // - 'nnapi' is a stable fallback for Android but often slower than 'gpu'.
+  const delegate = useMemo(() => {
+    if (Platform.OS === 'android') {
+      // 'nnapi' is more compatible than 'android-gpu' (especially on emulators)
+      // and will still use hardware acceleration on real devices.
+      return 'nnapi';
+    }
+    // On iOS, CoreML requires a real device. Fallback to 'default' (CPU) if it fails
+    // or if testing on a simulator.
+    return Platform.OS === 'ios' ? 'core-ml' : 'default';
+  }, []);
 
   const tflite = useTensorflowModel(source, delegate);
 

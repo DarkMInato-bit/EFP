@@ -34,9 +34,9 @@ describe('System Testing: End-to-End Scenarios', () => {
   test('Scenario 1: User Onboarding and Initial Setup', async () => {
     (userDatabase.getSessionEmail as jest.Mock).mockResolvedValue(null);
     (userDatabase.getMetadata as jest.Mock).mockResolvedValue(null); // Haven't seen onboarding
-    
+
     render(<App />);
-    
+
     // 1. Splash to Intro
     await waitFor(() => expect(screen.getByText(/Welcome to/i)).toBeTruthy(), { timeout: 20000 });
     fireEvent.press(screen.getByLabelText(/Get Started/i));
@@ -61,10 +61,10 @@ describe('System Testing: End-to-End Scenarios', () => {
     fireEvent.changeText(screen.getByPlaceholderText(/Full name/i), 'New System User');
     fireEvent.changeText(screen.getByPlaceholderText(/^Email$/i), 'system@example.com');
     fireEvent.changeText(screen.getByPlaceholderText(/Your password/i), 'password123');
-    
+
     (userDatabase.createUser as jest.Mock).mockResolvedValue({ email: 'system@example.com', fullname: 'New System User' });
     const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation((title, message, buttons) => {
-        if (buttons && buttons[0].onPress) buttons[0].onPress();
+      if (buttons && buttons[0].onPress) buttons[0].onPress();
     });
 
     fireEvent.press(screen.getByLabelText(/^Sign Up$/i));
@@ -76,7 +76,7 @@ describe('System Testing: End-to-End Scenarios', () => {
     fireEvent.changeText(screen.getByPlaceholderText(/Enter Your Email/i), 'system@example.com');
     fireEvent.changeText(screen.getByPlaceholderText(/Your password/i), 'password123');
     (userDatabase.validateUser as jest.Mock).mockResolvedValue({ email: 'system@example.com', fullname: 'New System User' });
-    
+
     // Clicking Sign In will trigger the Welcome alert mock and navigate to Dashboard immediately
     fireEvent.press(screen.getByLabelText(/Sign In/i));
 
@@ -88,7 +88,7 @@ describe('System Testing: End-to-End Scenarios', () => {
   test('Scenario 3: Voice-Activated Navigation', async () => {
     (userDatabase.getSessionEmail as jest.Mock).mockResolvedValue('test@example.com');
     (userDatabase.getMetadata as jest.Mock).mockResolvedValue('true');
-    
+
     render(<App />);
     await waitFor(() => expect(screen.getByText(/Dashboard/i)).toBeTruthy());
 

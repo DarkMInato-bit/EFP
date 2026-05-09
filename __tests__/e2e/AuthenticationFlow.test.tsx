@@ -63,7 +63,7 @@ describe('Automation: Authentication Flow', () => {
     // 4. Input credentials
     const emailInput = screen.getByPlaceholderText(/Enter Your Email/i);
     const passwordInput = screen.getByPlaceholderText(/Your password/i);
-    
+
     fireEvent.changeText(emailInput, 'test@example.com');
     fireEvent.changeText(passwordInput, 'password123');
 
@@ -73,7 +73,7 @@ describe('Automation: Authentication Flow', () => {
 
     // 6. Verify navigation to Dashboard
     await waitFor(() => expect(screen.getByText(/Dashboard/i)).toBeTruthy());
-    
+
     alertSpy.mockRestore();
   });
 });

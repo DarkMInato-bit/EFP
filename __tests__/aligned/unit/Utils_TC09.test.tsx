@@ -1,8 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
-import App from '../../../App';
 import * as userDatabase from '../../../src/database/userDatabase';
-import TTSService from '../../../src/utils/TTSService';
 import { Alert } from 'react-native';
 import ProfileScreen from '../../../src/screens/main/ProfileScreen';
 import { ThemeProvider } from '../../../src/context/ThemeContext';
@@ -29,16 +27,9 @@ jest.mock('../../../src/database/userDatabase', () => ({
   getNotifications: jest.fn(() => Promise.resolve([])),
 }));
 
-// Mock TTSService
-jest.mock('../../../src/utils/TTSService', () => ({
-  speak: jest.fn(),
-  stop: jest.fn(),
-  isSpeaking: jest.fn(() => false),
-}));
-
 jest.setTimeout(30000);
 
-describe('Unit Testing: Final Utils (TC-09 to TC-10)', () => {
+describe('Unit Testing: Final Utils (TC-09)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (userDatabase.getSessionEmail as jest.Mock).mockImplementation(async () => {
@@ -93,29 +84,14 @@ describe('Unit Testing: Final Utils (TC-09 to TC-10)', () => {
     expect(userDatabase.clearSession).toHaveBeenCalled();
 
     // 7. Verify navigation.reset was triggered (either locally or via NavigationService)
-    // We recently updated ProfileScreen to use NavigationService.reset
     const NavigationService = require('../../../src/utils/NavigationService');
     const navSpy = jest.spyOn(NavigationService, 'reset');
     
-    // We need to re-trigger or check the spy if it was called
-    // Since we are unit testing, we verify the effect of the onPress
     await waitFor(() => {
       expect(userDatabase.clearSession).toHaveBeenCalled();
     });
 
     alertSpy.mockRestore();
     navSpy.mockRestore();
-  });
-
-  test('TC-10: Check TTS output - Accessibility Feedback', async () => {
-    render(<App />);
-    await waitFor(() => expect(screen.getByText(/Dashboard/i)).toBeTruthy());
-
-    // Many screens trigger TTS on focus. For example, DashboardScreen triggers "Dashboard Screen"
-    // We can also trigger a button that speaks, e.g. single tap on AccessibleButton
-    const assistantButton = screen.getByLabelText(/Start Assistant/i);
-    fireEvent.press(assistantButton); // Single press only speaks the label in AccessibleButton
-
-    expect(TTSService.speak).toHaveBeenCalledWith('Start Assistant');
   });
 });

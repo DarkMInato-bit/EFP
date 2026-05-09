@@ -10,6 +10,8 @@ import styles from '../../styles/screens/main/mapviewstyle';
 import { useTheme } from '../../context/ThemeContext';
 import AccessibleButton from '../../components/AccessibleButton';
 import TTSService from '../../utils/TTSService';
+import GeocodingService from '../../utils/GeocodingService';
+import { DeviceEventEmitter } from 'react-native';
 
 MapLibreGL.setAccessToken(null);
 
@@ -29,6 +31,9 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
   const [routeGeoJSON, setRouteGeoJSON] = useState<any>(null);
   const [userLocation, setUserLocation] = useState<Location | null>(null);
   const [routeDistance, setRouteDistance] = useState<number | null>(null);
+  const [destinationPlaceName, setDestinationPlaceName] = useState<string | null>(null);
+  const [isListening, setIsListening] = useState(false);
+  const [isGeocoding, setIsGeocoding] = useState(false);
   const watchIdRef = useRef<number | null>(null);
 
   const osmStyle = {
@@ -151,12 +156,20 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
     };
 
     initLocation();
-    TTSService.speak("Map Screen. Long press on the map to set your starting point and destination. Press the buttons at the top to toggle between start and end selection.");
+    TTSService.speak("Map Screen. Use the microphone button to set your destination by voice, or long press on the map.");
+
+    const voiceSubscription = DeviceEventEmitter.addListener('onVoiceCommand', async (text: string) => {
+      console.log('MapViewScreen received voice command:', text);
+      if (isListening) {
+        handleVoiceSearch(text);
+      }
+    });
 
     return () => {
       if (watchIdRef.current !== null) {
         Geolocation.clearWatch(watchIdRef.current);
       }
+      voiceSubscription.remove();
       TTSService.stop();
     };
   }, []);
@@ -213,12 +226,36 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
       TTSService.speak("Start location set.");
       setStartLocation(newLocation);
       setSelectionMode('end');
-      TTSService.speak("Now, long press for destination.");
+      TTSService.speak("Now, long press for destination, or use the voice search button.");
     } else {
       TTSService.speak("Destination set.");
       setEndLocation(newLocation);
       setSelectionMode('start');
     }
+  };
+
+  const handleVoiceSearch = async (query: string) => {
+    setIsListening(false);
+    setIsGeocoding(true);
+    TTSService.speak(`Searching for ${query}...`);
+
+    const result = await GeocodingService.search(query);
+    setIsGeocoding(false);
+    
+    if (result) {
+      setEndLocation({ latitude: result.latitude, longitude: result.longitude });
+      setDestinationPlaceName(result.displayName);
+      TTSService.speak(`Destination set to ${result.displayName.split(',')[0]}. Calculating route.`);
+    } else {
+      TTSService.speak("I couldn't find that location. Please try again.");
+    }
+  };
+
+  const startVoiceDestinationSelection = () => {
+    setIsListening(true);
+    TTSService.speak("Please say your destination.");
+    // The App.tsx/VoiceCommandService is already listening. 
+    // We just set isListening to true so our listener handles the next onVoiceCommand.
   };
 
   const clearLocations = () => {
@@ -230,15 +267,20 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const handleStartNavigation = () => {
-    if (startLocation && endLocation) {
+    const finalStart = startLocation || userLocation;
+    if (finalStart && endLocation) {
       navigation.navigate('NavigationTab', {
-        start: startLocation,
+        start: finalStart,
         end: endLocation,
         distance: routeDistance || undefined,
-        destinationName: `Destination at ${endLocation.latitude.toFixed(4)}, ${endLocation.longitude.toFixed(4)}`,
+        destinationName: destinationPlaceName || `Destination at ${endLocation.latitude.toFixed(4)}, ${endLocation.longitude.toFixed(4)}`,
       });
     } else {
-      console.log('Please select both start and end locations');
+      if (!finalStart) {
+        TTSService.speak("Please wait for your location to be found.");
+      } else if (!endLocation) {
+        TTSService.speak("Please select a destination first.");
+      }
     }
   };
 
@@ -390,7 +432,7 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
 
           <View style={styles.topBar}>
             <AccessibleButton
-              label={endLocation ? 'Destination is set. Tap to re-select.' : 'Tap to select destination, then long press on map.'}
+              label={endLocation ? 'Destination is set. Tap to re-select.' : 'Tap to select destination, then long press on map, or use the voice button below.'}
               style={[styles.destinationInput, { backgroundColor: colors.surface, borderColor: colors.border }, selectionMode === 'start' && { borderColor: colors.primary, borderWidth: 2 }]}
               onPress={() => setSelectionMode('end')}
             >
@@ -398,7 +440,18 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
                 {endLocation ? 'End Set' : 'Select End (Long Press)'}
               </Text>
             </AccessibleButton>
-            <View style={[styles.locationIcon, { opacity: 0 }]} pointerEvents="none" />
+            <AccessibleButton
+              label="Set destination by voice"
+              style={[styles.locationIcon, { backgroundColor: colors.surface }, isListening && { backgroundColor: colors.primary }]}
+              onPress={startVoiceDestinationSelection}
+              disabled={isGeocoding}
+            >
+              <MaterialIcons 
+                name={isListening ? "mic" : "mic-none"} 
+                size={24} 
+                color={isListening ? colors.textLight : colors.primary} 
+              />
+            </AccessibleButton>
           </View>
 
           {routeDistance && (

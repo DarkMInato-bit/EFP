@@ -21,10 +21,10 @@ const MODEL_INPUT_SIZE = 320;
 const NUM_CLASSES = 80;
 const NUM_ANCHORS = 2100;
 
-const CONFIDENCE_THRESHOLD = 0.45;   
+const CONFIDENCE_THRESHOLD = 0.40;   
 const IOU_THRESHOLD = 0.45;
 const MAX_DETECTIONS = 10;          
-const FRAME_SKIP = 3;                
+const FRAME_SKIP = 2;                
 function iou(
   ax1: number, ay1: number, ax2: number, ay2: number,
   bx1: number, by1: number, bx2: number, by2: number
@@ -111,10 +111,12 @@ export function useObjectDetection(
 
         if (resized == null || resized.length === 0) return;
         const normalized = resized as Float32Array;
-        const needsDivide = normalized[0] > 1.0; // heuristic: uint8 range
-        if (needsDivide) {
+
+        // Optimization: vision-camera-resize-plugin usually normalizes to [0, 1] 
+        // with float32. We only divide if we detect raw uint8 values (0-255).
+        if (normalized[0] > 1.0) {
           for (let i = 0; i < normalized.length; i++) {
-            normalized[i] = normalized[i] / 255.0;
+            normalized[i] *= 0.00392156863; // Faster than division
           }
         }
         let outputs: any[];
@@ -126,41 +128,44 @@ export function useObjectDetection(
 
         if (outputs == null || outputs.length === 0) return;
 
-        const output = outputs[0];
-
+        const output = outputs[0] as Float32Array;
         const rawDetections: Detection[] = [];
         const classOffset = 4 * NUM_ANCHORS;
 
+        // Optimized Anchor Loop: Iterate anchors first
         for (let anchor = 0; anchor < NUM_ANCHORS; anchor++) {
           let bestScore = 0;
           let bestClass = 0;
 
+          // Find best class for this anchor
           for (let c = 0; c < NUM_CLASSES; c++) {
-            const s = output[classOffset + c * NUM_ANCHORS + anchor] as number;
-            if (s > bestScore) {
-              bestScore = s;
+            const score = output[classOffset + (c * NUM_ANCHORS) + anchor];
+            if (score > bestScore) {
+              bestScore = score;
               bestClass = c;
             }
           }
+
           if (bestScore < CONFIDENCE_THRESHOLD) continue;
-          const cx = (output[anchor] as number) || 0;
-          const cy = (output[NUM_ANCHORS + anchor] as number) || 0;
-          const w  = (output[2 * NUM_ANCHORS + anchor] as number) || 0;
-          const h  = (output[3 * NUM_ANCHORS + anchor] as number) || 0;
+
+          const cx = output[anchor];
+          const cy = output[NUM_ANCHORS + anchor];
+          const w  = output[2 * NUM_ANCHORS + anchor];
+          const h  = output[3 * NUM_ANCHORS + anchor];
 
           if (w <= 0 || h <= 0) continue;
 
           const hw = w / 2;
           const hh = h / 2;
-          const cx1 = Math.max(0, cx - hw);
-          const cy1 = Math.max(0, cy - hh);
-          const cx2 = Math.min(1, cx + hw);
-          const cy2 = Math.min(1, cy + hh);
+          const x1 = Math.max(0, cx - hw);
+          const y1 = Math.max(0, cy - hh);
+          const x2 = Math.min(1, cx + hw);
+          const y2 = Math.min(1, cy + hh);
 
-          if (cx2 <= cx1 || cy2 <= cy1) continue;
+          if (x2 <= x1 || y2 <= y1) continue;
 
           rawDetections.push({
-            x1: cx1, y1: cy1, x2: cx2, y2: cy2,
+            x1, y1, x2, y2,
             score: bestScore,
             classId: bestClass,
             className: COCO_LABELS[bestClass] || 'unknown',
