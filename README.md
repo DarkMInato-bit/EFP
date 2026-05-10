@@ -54,9 +54,6 @@ flowchart TD
     classDef primary fill:#2563eb,stroke:#1e40af,color:#fff
 ```
 
----    style TFLite fill:#4d94ff,stroke:#333,stroke-width:2px
-```
-
 ---
 
 ## 🚀 Key Features
