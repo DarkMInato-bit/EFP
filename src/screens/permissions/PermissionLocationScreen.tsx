@@ -1,12 +1,14 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, Animated, PermissionsAndroid, Platform, StatusBar } from 'react-native';
-import MapIllustration from '../../assets/illustrations/map-map-marker-svgrepo-com.svg';
+import { View, Text, TouchableOpacity, Animated, PermissionsAndroid, Platform, StatusBar, Easing, StyleSheet } from 'react-native';
+import LocationIllustration from '../../assets/illustrations/location.svg';
+import OctagonBackground from '../../assets/illustrations/octagon.svg';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/AppNavigator';
 import { useTheme } from '../../context/ThemeContext';
 import styles from '../../styles/screens/permissions/permissionLocation';
 import AccessibleButton from '../../components/AccessibleButton';
 import TTSService from '../../utils/TTSService';
+import { scale } from '../../utils/responsive';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PermissionLocation'>;
 
@@ -15,6 +17,10 @@ const PermissionLocationScreen: React.FC<Props> = ({ navigation }) => {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
   const scaleAnim = useRef(new Animated.Value(1)).current;
+  const iconScaleAnim = useRef(new Animated.Value(0)).current;
+  const rotateAnim1 = useRef(new Animated.Value(0)).current;
+  const rotateAnim2 = useRef(new Animated.Value(0)).current;
+  const polygonRotateAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     Animated.parallel([
@@ -29,7 +35,42 @@ const PermissionLocationScreen: React.FC<Props> = ({ navigation }) => {
         tension: 40,
         useNativeDriver: true,
       }),
+      Animated.spring(iconScaleAnim, {
+        toValue: 1,
+        friction: 5,
+        tension: 40,
+        delay: 200,
+        useNativeDriver: true,
+      }),
     ]).start();
+
+    Animated.loop(
+      Animated.timing(rotateAnim1, {
+        toValue: 1,
+        duration: 25000,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      })
+    ).start();
+
+    Animated.loop(
+      Animated.timing(rotateAnim2, {
+        toValue: 1,
+        duration: 35000,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      })
+    ).start();
+
+    Animated.loop(
+      Animated.timing(polygonRotateAnim, {
+        toValue: 1,
+        duration: 15000,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      })
+    ).start();
+
     TTSService.speak("Enable Location. Allow See Beyond Sight to access your location to provide accurate real-time navigation and spatial awareness.");
   }, []);
 
@@ -72,21 +113,59 @@ const PermissionLocationScreen: React.FC<Props> = ({ navigation }) => {
     navigation.navigate('PermissionCamera');
   };
 
+  const rotate1 = rotateAnim1.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '360deg'],
+  });
+
+  const rotate2 = rotateAnim2.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['360deg', '0deg'],
+  });
+
+  const polygonRotate = polygonRotateAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '360deg'],
+  });
+
   return (
     <View style={[styles.wrapper, { backgroundColor: colors.background }]}>
       <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={colors.background} />
+      <View style={styles.decorationContainer}>
+        <Animated.View style={[styles.decorativeCircle1, { transform: [{ rotate: rotate1 }] }]} />
+        <Animated.View style={[styles.decorativeCircle2, { transform: [{ rotate: rotate2 }] }]} />
+      </View>
+
       <Animated.View style={[
         styles.illustrationContainer,
         {
           opacity: fadeAnim,
-          transform: [{ translateY: slideAnim }]
+          transform: [
+            { translateY: slideAnim },
+            { scale: iconScaleAnim }
+          ]
         }
       ]}>
-        <MapIllustration
-          width={250}
-          height={250}
-          style={styles.illustration}
-        />
+        <View style={styles.iconWrapper}>
+          <Animated.View style={[
+            StyleSheet.absoluteFill,
+            {
+              justifyContent: 'center',
+              alignItems: 'center',
+              transform: [{ rotate: polygonRotate }]
+            }
+          ]}>
+            <OctagonBackground
+              width={scale(260)}
+              height={scale(260)}
+            />
+          </Animated.View>
+          <LocationIllustration
+            width={scale(180)}
+            height={scale(180)}
+            style={styles.illustration}
+          />
+        </View>
       </Animated.View>
 
       <Animated.View style={[

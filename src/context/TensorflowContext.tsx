@@ -14,18 +14,18 @@ export const TensorflowProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const source = useMemo(() => require('../assets/models/yolov8n_float16.tflite'), []);
 
   // Hardware acceleration:
-  // - 'gpu' is generally fastest for YOLO on Android.
-  // - 'core-ml' is fastest on real iOS devices (A12+ chip).
-  // - 'nnapi' is a stable fallback for Android but often slower than 'gpu'.
+  // - Android: 'nnapi' is unavailable when react-native-fast-tflite picks the
+  //   Play Services TFLite runtime (visible as `TFLite-in-PlayServices` in
+  //   logcat) — Google removed NNAPI from that build. Asking for it silently
+  //   falls back to CPU and YOLOv8n at 320x320 takes 250-400 ms per inference,
+  //   which is the laggy camera feed. 'android-gpu' uses the OpenGL/Vulkan
+  //   delegate, which the Play Services runtime does support.
+  // - iOS: 'core-ml' is fastest on real devices (A12+). On the simulator it
+  //   attaches a null delegate and the model fails to load, so we fall back
+  //   to default (CPU).
   const delegate = useMemo(() => {
-    if (Platform.OS === 'android') {
-      // 'nnapi' is more compatible than 'android-gpu' (especially on emulators)
-      // and will still use hardware acceleration on real devices.
-      return 'nnapi';
-    }
-    // On iOS, CoreML requires a real device. Fallback to 'default' (CPU) if it fails
-    // or if testing on a simulator.
-    return Platform.OS === 'ios' ? 'core-ml' : 'default';
+    if (Platform.OS === 'android') return 'android-gpu';
+    return 'core-ml';
   }, []);
 
   const tflite = useTensorflowModel(source, delegate);

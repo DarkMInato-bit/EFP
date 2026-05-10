@@ -66,7 +66,10 @@ class VoiceCommandService {
                         this.handleWakeWord();
                     } else if (this.isWaitingForCommand) {
                         DeviceEventEmitter.emit('onVoiceCommand', text);
-                        this.stopCommandWaiting(); // Stop waiting after first command received
+                        // Sliding window: each successful command resets the
+                        // 7s timer instead of closing it, so the user can
+                        // chain commands without saying "assistant" each time.
+                        this.refreshCommandWindow();
                     } else {
                         console.log('Voice Command Service: Command ignored (no wake word heard recently):', text);
                     }
@@ -135,15 +138,19 @@ class VoiceCommandService {
     private async handleWakeWord() {
         // Recognition will be paused automatically by TTS_START event
         TTSService.speak("Yes? I am listening.");
-        
-        // Start waiting for the actual command
+        this.refreshCommandWindow();
+        DeviceEventEmitter.emit('onWakeWordDetected', {});
+    }
+
+    // Open or extend the 7-second window during which subsequent utterances
+    // are treated as commands (no wake word required).
+    private refreshCommandWindow() {
         this.isWaitingForCommand = true;
         if (this.commandTimeout) clearTimeout(this.commandTimeout);
         this.commandTimeout = setTimeout(() => {
             this.isWaitingForCommand = false;
-        }, 7000); // Wait 7 seconds for a command
-
-        DeviceEventEmitter.emit('onWakeWordDetected', {});
+            this.commandTimeout = null;
+        }, 7000);
     }
 
     private stopCommandWaiting() {
@@ -198,6 +205,12 @@ class VoiceCommandService {
     public async stopService() {
         await BackgroundService.stop();
         this.cleanup();
+    }
+
+    // Lets a screen open the 7s command window without requiring the user to
+    // say the wake word first (e.g. when they tap the mic button on the map).
+    public openCommandWindow() {
+        this.refreshCommandWindow();
     }
 }
 

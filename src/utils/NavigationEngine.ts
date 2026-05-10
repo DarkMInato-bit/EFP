@@ -15,8 +15,8 @@ import { COCO_LABELS } from './cocoLabels';
 //  • yMax stops just above the bottom nav-bar (~0.88 in portrait)
 // ─────────────────────────────────────────────────────────────────────────────
 export const TRAPEZOID = {
-  yMin: 0.43,   // horizon line — top of the danger zone
-  yMax: 0.45,   // bottom of camera view (above nav-bar) — FLAT baseline
+  yMin: 0.40,   // horizon line — top of the danger zone (far)
+  yMax: 0.88,   // bottom of camera view (above nav-bar) — FLAT baseline (near)
   xTopLeft: 0.43,   // narrow, far-left  shoulder
   xTopRight: 0.62,   // narrow, far-right shoulder
   xBottomLeft: 0.02,   // wide,   near-left  edge
@@ -172,22 +172,29 @@ export class NavigationEngine {
   }
 
   // ── Zone labels ───────────────────────────────────────────────────────────
+  // `position` is for descriptive announcements when an object is *off* the path
+  // (e.g. "person on your right" — informational, no action needed).
+  // `pathDirection` is for *colliding* objects only, and tells the user which
+  // way to step. The dead-center zone (0.4-0.6) means stop instead.
   private getZone(centerX: number, centerY: number) {
     let position: string;
-    let action: string;
+    if (centerX < 0.2) position = 'far left';
+    else if (centerX < 0.4) position = 'left';
+    else if (centerX < 0.6) position = 'center';
+    else if (centerX < 0.8) position = 'right';
+    else position = 'far right';
 
-    if (centerX < 0.2) { position = 'far left'; action = 'Safe'; }
-    else if (centerX < 0.4) { position = 'left'; action = 'Step right'; }
-    else if (centerX < 0.6) { position = 'center'; action = 'Stop'; }
-    else if (centerX < 0.8) { position = 'right'; action = 'Step left'; }
-    else { position = 'far right'; action = 'Safe'; }
+    let pathDirection: 'left' | 'right' | 'stop';
+    if (centerX < 0.4) pathDirection = 'right';        // obj on left → step right
+    else if (centerX > 0.6) pathDirection = 'left';    // obj on right → step left
+    else pathDirection = 'stop';                        // dead center → stop
 
     let vertical: string;
     if (centerY < 0.4) vertical = 'high';
     else if (centerY > 0.7) vertical = 'low';
     else vertical = 'middle';
 
-    return { position, vertical, action };
+    return { position, vertical, pathDirection };
   }
 
   // ── Main instruction generator ────────────────────────────────────────────
@@ -226,15 +233,27 @@ export class NavigationEngine {
       const move = this.analyzeMovement(this.detectionHistory);
       const name = (primary.className || 'object').replace(/_/g, ' ');
 
+      // Action-first phrasing — the directive comes before the object name so
+      // a blind user hears what to do immediately, even if they tune out the
+      // rest. Keep each instruction under ~6 words so it fits in the 1.2s
+      // rate-limit window.
       let instruction: string;
       if (isCol) {
-        if (dist === 'very close') instruction = `CRITICAL! ${name} ${zone.vertical} in your path. Stop.`;
-        else if (move === 'approaching') instruction = `CAUTION! ${name} approaching. ${zone.action}.`;
-        else instruction = `Warning: ${name} in path. ${zone.action}.`;
+        if (zone.pathDirection === 'stop' || dist === 'very close') {
+          instruction = `Stop. ${name} ahead.`;
+        } else if (zone.pathDirection === 'right') {
+          instruction = `Move right. ${name} on left.`;
+        } else {
+          instruction = `Move left. ${name} on right.`;
+        }
+        if (move === 'approaching' && dist !== 'very close') {
+          instruction = `Caution, ${instruction.toLowerCase()}`;
+        }
+      } else if (dist === 'very close') {
+        // Not in the path but very close — probably about to enter it.
+        instruction = `${name} on your ${zone.position}, close.`;
       } else {
-        instruction = dist !== 'far'
-          ? `${name} on your ${zone.position}.`
-          : 'Path clear.';
+        instruction = 'Path clear.';
       }
 
       if (instruction === this.lastInstruction && now - this.lastInstructionTime < 3000) {

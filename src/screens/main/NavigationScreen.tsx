@@ -44,20 +44,19 @@ const NavigationScreen: React.FC<Props> = ({ navigation, route }) => {
   // Object detection state
   const [detections, setDetections] = useState<Detection[]>([]);
 
-  // Wrapper around setDetections to also process navigation instructions
+  // Wrapper around setDetections to also process navigation instructions.
+  // Guidance fires whenever the user is on the camera screen, regardless of
+  // whether a destination route is active — the user opens this screen
+  // primarily for obstacle awareness, and route guidance is an addition to
+  // (not a precondition for) object guidance.
   const handleDetections = useCallback((d: Detection[]) => {
     setDetections(d);
-
-    // Only process navigation logic if navigation is active (params exist)
-    if (params) {
-      const newInstruction = engineRef.current.generateInstruction(d);
-      if (newInstruction) {
-        setInstruction(newInstruction);
-        TTSService.speak(newInstruction);
-      }
-
+    const newInstruction = engineRef.current.generateInstruction(d);
+    if (newInstruction) {
+      setInstruction(newInstruction);
+      TTSService.speak(newInstruction);
     }
-  }, [params]);
+  }, []);
 
   const { modelState, processFrame, detectionsShared } = useObjectDetection(handleDetections);
 

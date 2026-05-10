@@ -1,5 +1,5 @@
 import Tts from 'react-native-tts';
-import { DeviceEventEmitter, Platform } from 'react-native';
+import { DeviceEventEmitter } from 'react-native';
 
 class TTSService {
     private isInitialized = false;
@@ -14,9 +14,11 @@ class TTSService {
         try {
             await Tts.getInitStatus();
             Tts.setDefaultLanguage('en-US');
-            if (Platform.OS !== 'ios') {
-                Tts.setDefaultRate(0.5);
-            }
+            // The previous iOS skip was a workaround for a BOOL* signature bug
+            // in react-native-tts 4.1.1. That's now fixed via the patch in
+            // patches/react-native-tts+4.1.1.patch, so setDefaultRate is safe
+            // on both platforms.
+            Tts.setDefaultRate(0.5);
             Tts.setDefaultPitch(1.0);
             this.isInitialized = true;
             console.log('TTS Initialized');
@@ -51,10 +53,12 @@ class TTSService {
     }
 
     public stop() {
+        // Now that the BOOL* signature bug in react-native-tts 4.1.1 is fixed
+        // via patch-package, Tts.stop() is safe on both iOS and Android. This
+        // is what makes screen transitions interrupt the previous utterance
+        // instead of queueing the new one behind it.
         try {
-            if (Platform.OS === 'ios') {
-                Tts.stop();
-            }
+            Tts.stop();
         } catch (e) {
             console.warn('TTS stop failed:', e);
         }

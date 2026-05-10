@@ -11,6 +11,7 @@ import { useTheme } from '../../context/ThemeContext';
 import AccessibleButton from '../../components/AccessibleButton';
 import TTSService from '../../utils/TTSService';
 import GeocodingService from '../../utils/GeocodingService';
+import VoiceCommandService from '../../utils/VoiceCommandService';
 import { DeviceEventEmitter } from 'react-native';
 
 MapLibreGL.setAccessToken(null);
@@ -35,6 +36,10 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
   const [isListening, setIsListening] = useState(false);
   const [isGeocoding, setIsGeocoding] = useState(false);
   const watchIdRef = useRef<number | null>(null);
+  // Mirror isListening into a ref so the DeviceEventEmitter listener (created
+  // once in useEffect) sees the current value instead of the stale closure
+  // captured at mount time.
+  const isListeningRef = useRef(false);
 
   const osmStyle = {
     version: 8,
@@ -160,7 +165,7 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
 
     const voiceSubscription = DeviceEventEmitter.addListener('onVoiceCommand', async (text: string) => {
       console.log('MapViewScreen received voice command:', text);
-      if (isListening) {
+      if (isListeningRef.current) {
         handleVoiceSearch(text);
       }
     });
@@ -236,6 +241,7 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
 
   const handleVoiceSearch = async (query: string) => {
     setIsListening(false);
+    isListeningRef.current = false;
     setIsGeocoding(true);
     TTSService.speak(`Searching for ${query}...`);
 
@@ -253,9 +259,11 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
 
   const startVoiceDestinationSelection = () => {
     setIsListening(true);
+    isListeningRef.current = true;
+    // Open the VoiceCommandService 7s window so the user's destination phrase
+    // isn't dropped as "no wake word heard recently".
+    VoiceCommandService.openCommandWindow();
     TTSService.speak("Please say your destination.");
-    // The App.tsx/VoiceCommandService is already listening. 
-    // We just set isListening to true so our listener handles the next onVoiceCommand.
   };
 
   const clearLocations = () => {

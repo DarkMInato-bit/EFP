@@ -7,6 +7,7 @@ import VoiceCommandService from "./src/utils/VoiceCommandService";
 import { DeviceEventEmitter } from "react-native";
 import TTSService from "./src/utils/TTSService";
 import { navigationRef, navigate } from "./src/utils/NavigationService";
+import { getMetadata } from "./src/database/userDatabase";
 
 const App = () => {
   React.useEffect(() => {
@@ -15,9 +16,12 @@ const App = () => {
     // @ts-ignore - process is global in tests
     const timer = (typeof process !== 'undefined' && process.env.NODE_ENV === 'test')
       ? null
-      : setTimeout(() => {
+      : setTimeout(async () => {
+        const hasSeenPermissions = await getMetadata(null, "hasSeenPermissions");
+        if (hasSeenPermissions === "true") {
           VoiceCommandService.startService();
-        }, 2000);
+        }
+      }, 2000);
 
     // Listen for wake word/command events if we add them later
     const subscription = DeviceEventEmitter.addListener('onVoiceCommand', (command: string) => {
@@ -37,7 +41,7 @@ const App = () => {
   const handleVoiceCommand = (command: string) => {
     const lowerCommand = command.toLowerCase().trim();
     if (!lowerCommand) return;
-    
+
     const now = Date.now();
 
     // Stricter duplicate command prevention (4 seconds)
@@ -46,7 +50,7 @@ const App = () => {
       return;
     }
     lastCommandRef.current = { text: lowerCommand, time: now };
-    
+
     if (lowerCommand.includes('help')) {
       TTSService.speak("I can help you with navigation, identifying objects, or checking your history. Say 'go to map' or 'open history' to begin.");
       return;
@@ -59,7 +63,11 @@ const App = () => {
     } else if (lowerCommand.includes('map')) {
       TTSService.speak("Opening map.");
       navigate('Main', { screen: 'MapTab' });
-    } else if (lowerCommand.includes('navigation') || lowerCommand.includes('navigate')) {
+    } else if (
+      lowerCommand.includes('navigation') ||
+      lowerCommand.includes('navigate') ||
+      lowerCommand.includes('camera')
+    ) {
       TTSService.speak("Opening navigation.");
       navigate('Main', { screen: 'NavigationTab' });
     } else if (lowerCommand.includes('history')) {
