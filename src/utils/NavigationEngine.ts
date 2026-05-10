@@ -113,6 +113,22 @@ export class NavigationEngine {
     return groundX >= minX && groundX <= maxX;
   }
 
+  // Three-tier depth zones inside the trapezoid:
+  //   far  — narrow top third near the horizon. Awareness only, no spoken alert.
+  //   mid  — middle third. "Caution" warning.
+  //   near — wide bottom third. Critical: "Stop" or "Move left/right".
+  //
+  // The split is on the same `t` parameter used by checkCollision (0 = horizon,
+  // 1 = baseline), so it follows the perspective of the trapezoid rather than
+  // a flat horizontal cut on the screen.
+  public getZoneDepth(d: NavigationDetection): 'far' | 'mid' | 'near' {
+    const groundY = d.y2;
+    const t = Math.min(1, Math.max(0, (groundY - TRAPEZOID.yMin) / (TRAPEZOID.yMax - TRAPEZOID.yMin)));
+    if (t < 1 / 3) return 'far';
+    if (t < 2 / 3) return 'mid';
+    return 'near';
+  }
+
   // ── Canvas / SVG drawing helpers ──────────────────────────────────────────
   //
   //  getTrapezoidPoints  →  use with HTML Canvas or any pixel-coord renderer
@@ -198,30 +214,40 @@ export class NavigationEngine {
   }
 
   // ── Main instruction generator ────────────────────────────────────────────
+  // Speaks ONLY when an object is inside the trapezoid (colliding). Anything
+  // detected outside the trapezoid is shown as a bounding box on screen but
+  // produces no audio — this matches the user's mental model of "the path is
+  // the trapezoid; if nothing is in the path, stay quiet".
+  //
+  // Depth tier gating:
+  //   far  — silence (object is detected but far away; no useful action yet)
+  //   mid  — "Caution, <name> approaching."
+  //   near — critical: "Stop. <name> ahead." or "Move left/right. <name> on …"
   public generateInstruction(detections: NavigationDetection[]): string | null {
     try {
       const now = Date.now();
       if (now - this.lastInstructionTime < MIN_INTERVAL) return null;
 
-      if (!detections || detections.length === 0) {
-        return this._emit('Path clear. Continue forward.', now);
-      }
+      if (!detections || detections.length === 0) return null;
 
       const colliding = detections.filter(d => this.checkCollision(d));
-      const pool = colliding.length > 0 ? colliding : detections;
-      if (pool.length === 0) return this._emit('Path clear. Continue forward.', now);
+      if (colliding.length === 0) return null;
 
+      // Pick the highest-priority colliding object. Ranking favours nearer
+      // ('near' tier) objects so a critical near hazard never gets out-ranked
+      // by a chair sitting in the far/mid zone.
+      const tierWeight: Record<'far' | 'mid' | 'near', number> = { far: 1, mid: 3, near: 8 };
       const rank = (d: NavigationDetection) =>
         (OBJECT_PRIORITIES[d.className] ?? 1)
         * this.smoothScore(d.className, d.score)
         * (d.area || 0.01)
-        * (this.checkCollision(d) ? 5 : 1);
+        * tierWeight[this.getZoneDepth(d)];
 
-      const primary = pool.reduce((prev, curr) => rank(curr) > rank(prev) ? curr : prev, pool[0]);
+      const primary = colliding.reduce((prev, curr) => rank(curr) > rank(prev) ? curr : prev, colliding[0]);
 
-      const zone = this.getZone(primary.centerX ?? 0.5, primary.centerY ?? 0.5);
-      const dist = this.getDistance(primary.area ?? 0, primary.className);
-      const isCol = this.checkCollision(primary);
+      const tier = this.getZoneDepth(primary);
+      // Far zone: detection only, no spoken alert.
+      if (tier === 'far') return null;
 
       this.detectionHistory.push({
         class: primary.className,
@@ -230,30 +256,25 @@ export class NavigationEngine {
       });
       if (this.detectionHistory.length > MAX_HISTORY) this.detectionHistory.shift();
 
+      const zone = this.getZone(primary.centerX ?? 0.5, primary.centerY ?? 0.5);
       const move = this.analyzeMovement(this.detectionHistory);
       const name = (primary.className || 'object').replace(/_/g, ' ');
 
-      // Action-first phrasing — the directive comes before the object name so
-      // a blind user hears what to do immediately, even if they tune out the
-      // rest. Keep each instruction under ~6 words so it fits in the 1.2s
-      // rate-limit window.
       let instruction: string;
-      if (isCol) {
-        if (zone.pathDirection === 'stop' || dist === 'very close') {
+      if (tier === 'mid') {
+        // Mid zone: warning, no forced action yet.
+        instruction = move === 'approaching'
+          ? `Caution. ${name} approaching.`
+          : `Heads up. ${name} ahead.`;
+      } else {
+        // Near zone: critical, action-first.
+        if (zone.pathDirection === 'stop') {
           instruction = `Stop. ${name} ahead.`;
         } else if (zone.pathDirection === 'right') {
           instruction = `Move right. ${name} on left.`;
         } else {
           instruction = `Move left. ${name} on right.`;
         }
-        if (move === 'approaching' && dist !== 'very close') {
-          instruction = `Caution, ${instruction.toLowerCase()}`;
-        }
-      } else if (dist === 'very close') {
-        // Not in the path but very close — probably about to enter it.
-        instruction = `${name} on your ${zone.position}, close.`;
-      } else {
-        instruction = 'Path clear.';
       }
 
       if (instruction === this.lastInstruction && now - this.lastInstructionTime < 3000) {

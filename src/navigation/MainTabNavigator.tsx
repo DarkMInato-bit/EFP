@@ -19,6 +19,10 @@ export type MainTabParamList = {
         end: { latitude: number; longitude: number };
         distance?: number;
         destinationName?: string;
+        // OSRM route geometry as GeoJSON LineString. Optional — when present,
+        // NavigationScreen uses it to give path-aware bearing guidance instead
+        // of just distance updates.
+        routeGeoJSON?: any;
     } | undefined;
     HistoryTab: undefined;
     ProfileTab: undefined;

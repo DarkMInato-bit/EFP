@@ -26,7 +26,7 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
       loadHistory();
       TTSService.speak("Home Dashboard. Here you can start the vision assistant, access the guided map, or view your recent travel history.");
     }
-    
+
     return () => {
       TTSService.stop();
     };

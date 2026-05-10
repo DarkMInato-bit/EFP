@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, PermissionsAndroid, Platform } from 'react-native';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import { useIsFocused } from '@react-navigation/native';
 import { MainTabParamList } from '../../navigation/MainTabNavigator';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import MapLibreGL from '@maplibre/maplibre-react-native';
@@ -26,6 +27,11 @@ interface Location {
 const MapViewScreen: React.FC<Props> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  // Tab navigators keep every tab mounted, so MapLibreGL would keep rendering
+  // its GL context (and burning GPU) even when the user is on the Navigation
+  // tab — which is exactly when the Camera + TFLite need that GPU. Gating the
+  // map render on focus eliminates that contention.
+  const isFocused = useIsFocused();
   const [startLocation, setStartLocation] = useState<Location | null>(null);
   const [endLocation, setEndLocation] = useState<Location | null>(null);
   const [selectionMode, setSelectionMode] = useState<'start' | 'end'>('start');
@@ -282,6 +288,7 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
         end: endLocation,
         distance: routeDistance || undefined,
         destinationName: destinationPlaceName || `Destination at ${endLocation.latitude.toFixed(4)}, ${endLocation.longitude.toFixed(4)}`,
+        routeGeoJSON: routeGeoJSON || undefined,
       });
     } else {
       if (!finalStart) {
@@ -324,14 +331,15 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <View style={styles.wrapper}>
-      <MapLibreGL.MapView
-        style={styles.map}
-        mapStyle={osmStyle}
-        onLongPress={handleMapPress}
-        logoEnabled={false}
-        attributionEnabled={true}
-        attributionPosition={{ bottom: 8, right: 8 }}
-      >
+      {isFocused ? (
+        <MapLibreGL.MapView
+          style={styles.map}
+          mapStyle={osmStyle}
+          onLongPress={handleMapPress}
+          logoEnabled={false}
+          attributionEnabled={true}
+          attributionPosition={{ bottom: 8, right: 8 }}
+        >
         <MapLibreGL.Camera
           zoomLevel={userLocation ? 14 : 10}
           centerCoordinate={
@@ -403,7 +411,12 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
             <View style={[styles.marker, { backgroundColor: colors.secondary }]} />
           </MapLibreGL.PointAnnotation>
         )}
-      </MapLibreGL.MapView>
+        </MapLibreGL.MapView>
+      ) : (
+        // Placeholder so the layout doesn't collapse while the map isn't
+        // mounted; the overlay UI on top still renders normally.
+        <View style={[styles.map, { backgroundColor: colors.background }]} />
+      )}
 
       <View
         style={[
