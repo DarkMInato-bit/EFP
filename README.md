@@ -110,8 +110,8 @@ The app is optimized for mid-range devices from 2019+ (e.g., Snapdragon 665):
 4. **iOS Setup**: `cd ios && pod install`
 5. **Run**: `npm run android` or `npm run ios`
 
----
+---  
 
 ## 📝 License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+This project is an educational Project and is licensed Under the EyeforBlindPeople Team.
