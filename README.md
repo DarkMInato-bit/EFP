@@ -5,45 +5,56 @@ Eye for Blind is a Professional React Native application designed to empower bli
 
 ---
 
-## 🗺️ App Architecture & Lifecycle
+## 🗺️ System Architecture & Workflow
 
-The following flowchart illustrates the high-level data flow and decision-making logic within the application:
+The application operates on a multi-threaded architecture that separates the high-frequency AI vision loop from the lower-frequency navigation and UI logic.
 
 ```mermaid
-graph TD
-    subgraph "Entry & Context"
-    Start[User App Launch] --> Dash[Home Dashboard]
+flowchart TD
+    %% Application Lifecycle
+    Start([App Launch]) --> Dash[Home Dashboard]
     Dash --> Map[Guided Map Screen]
-    Dash --> Nav[Navigation Screen]
-    Map -->|Select Destination| Route[OSRM Route Calculation]
-    Route --> Nav
+    Map -->|OSRM Route| Nav[Navigation Assistant]
+    Dash --> Nav
+
+    %% AI Pipeline
+    subgraph AI ["AI Vision Pipeline (GPU)"]
+        direction TB
+        Camera[Vision Camera Feed] --> Worklet[Frame Processor Worklet]
+        Worklet --> Inference[YOLOv8n GPU Inference]
+        Inference --> NMS[NMS & Filter]
+    end
+    Nav ===> Camera
+
+    %% Decision Engine
+    subgraph Engine ["Spatial Reasoning Engine"]
+        direction TB
+        NMS --> Trap[Trapezoidal Projection]
+        Trap --> Tier{Collision Tier?}
+        
+        Tier -->|Near| Stop[Critical Action]:::critical
+        Tier -->|Mid| Warn[Cautionary Alert]:::caution
+        Tier -->|Far| Track[Silent Tracking]
     end
 
-    subgraph "AI Vision Pipeline (30-60 FPS)"
-    Nav --> Camera[Vision Camera Feed]
-    Camera --> Resize[Worklet: Resize & Normalize]
-    Resize --> TFLite[GPU Delegate: YOLOv8n]
-    TFLite --> NMS[Non-Maximum Suppression]
+    %% Feedback Loop
+    subgraph Feedback ["Feedback & Guidance"]
+        direction TB
+        Stop --> TTS
+        Warn --> TTS
+        Path[Path Guidance] --> TTS([Text-to-Speech])
     end
+    
+    %% Path logic
+    Nav -- "GPS + Motion" --> Path
 
-    subgraph "Spatial Reasoning Engine"
-    NMS --> Trap[Trapezoid Perspective Check]
-    Trap --> Tiers{Collision Tier?}
-    Tiers -->|Near| Critical[Critical Action: 'Stop' / 'Move']
-    Tiers -->|Mid| Caution[Cautionary: 'Heads up']
-    Tiers -->|Far| Silent[Silent Tracking]
-    end
+    %% Styles
+    classDef critical fill:#ff4d4d,stroke:#b91c1c,color:#fff
+    classDef caution fill:#ffa64d,stroke:#d97706,color:#fff
+    classDef primary fill:#2563eb,stroke:#1e40af,color:#fff
+```
 
-    subgraph "Feedback & Guidance"
-    Critical --> TTS[Text-to-Speech Output]
-    Caution --> TTS
-    Route -->|GPS + Heading| Path[Path-aware Guidance]
-    Path -->|Every 8s| TTS
-    end
-
-    style Critical fill:#ff4d4d,stroke:#333,stroke-width:2px
-    style Caution fill:#ffa64d,stroke:#333,stroke-width:2px
-    style TFLite fill:#4d94ff,stroke:#333,stroke-width:2px
+---    style TFLite fill:#4d94ff,stroke:#333,stroke-width:2px
 ```
 
 ---
