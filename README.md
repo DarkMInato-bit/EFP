@@ -1,4 +1,4 @@
-# Eye for Blind 👁️🚶
+# Eye for Blind 👨🏻‍🦯
 ### AI-Powered Assistive Navigation for the Visually Impaired
 
 Eye for Blind is a Professional React Native application designed to empower blind and visually impaired individuals with real-time spatial awareness and navigation capabilities. Using on-device machine learning (YOLOv8) and perspective-aware spatial algorithms, the app transforms a smartphone camera into a reliable virtual assistant.
