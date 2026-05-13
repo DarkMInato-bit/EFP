@@ -8,9 +8,22 @@ import { DeviceEventEmitter } from "react-native";
 import TTSService from "./src/utils/TTSService";
 import { navigationRef, navigate } from "./src/utils/NavigationService";
 import { getMetadata } from "./src/database/userDatabase";
+import LocationService from "./src/utils/LocationService";
+
+export const TAB_KEYWORDS: Record<string, { tab: string; phrase: string }> = {
+  home: { tab: 'HomeTab', phrase: 'Going home.' },
+  map: { tab: 'MapTab', phrase: 'Opening map.' },
+  navigation: { tab: 'NavigationTab', phrase: 'Opening navigation.' },
+  camera: { tab: 'NavigationTab', phrase: 'Opening navigation.' },
+  history: { tab: 'HistoryTab', phrase: 'Opening history.' },
+  profile: { tab: 'ProfileTab', phrase: 'Opening your profile.' },
+};
 
 const App = () => {
   React.useEffect(() => {
+    // Start global location tracking immediately
+    LocationService.init();
+
     // Start Always Listening Service with a slight delay to ensure app is fully foregrounded
     // Skip in test environment to avoid lingering timers after teardown
     // @ts-ignore - process is global in tests
@@ -21,7 +34,7 @@ const App = () => {
         if (hasSeenPermissions === "true") {
           VoiceCommandService.startService();
         }
-      }, 2000);
+      }, 500);
 
     // Listen for wake word/command events if we add them later
     const subscription = DeviceEventEmitter.addListener('onVoiceCommand', (command: string) => {
@@ -52,33 +65,61 @@ const App = () => {
     lastCommandRef.current = { text: lowerCommand, time: now };
 
     if (lowerCommand.includes('help')) {
-      TTSService.speak("I can help you with navigation, identifying objects, or checking your history. Say 'go to map' or 'open history' to begin.");
+      TTSService.speak("I can help you navigate. Say 'navigate to' followed by a place, or 'open history' to see past trips.");
       return;
     }
 
-    // Navigation Commands
-    if (lowerCommand.includes('home')) {
-      TTSService.speak("Going home.");
-      navigate('Main', { screen: 'HomeTab' });
-    } else if (lowerCommand.includes('map')) {
-      TTSService.speak("Opening map.");
-      navigate('Main', { screen: 'MapTab' });
-    } else if (
-      lowerCommand.includes('navigation') ||
-      lowerCommand.includes('navigate') ||
-      lowerCommand.includes('camera')
-    ) {
-      TTSService.speak("Opening navigation.");
-      navigate('Main', { screen: 'NavigationTab' });
-    } else if (lowerCommand.includes('history')) {
-      TTSService.speak("Opening history.");
-      navigate('Main', { screen: 'HistoryTab' });
-    } else if (lowerCommand.includes('profile')) {
-      TTSService.speak("Opening your profile.");
-      navigate('Main', { screen: 'ProfileTab' });
-    } else {
-      console.log('Voice command not recognized for action:', command);
+    // 1. "navigate / go / take me to <place>" — try to extract a destination
+    //    phrase. Shortened to allow "navigate <place>" directly.
+    //    Added "never get" as a fallback since Vosk often mishears "navigate" as "never get".
+    const navMatch = lowerCommand.match(
+      /(?:navigate|take me|go|head|drive|never get|find|search)\s+(?:to|toward|for)?\s*(.+)$/
+    );
+    if (navMatch) {
+      const place = navMatch[1].trim().replace(/^the\s+/, '');
+
+      // Tab-name short-circuit: "navigate to home" → HomeTab
+      const tabKey = Object.keys(TAB_KEYWORDS).find(k => place === k || place.startsWith(k + ' '));
+      if (tabKey) {
+        const entry = TAB_KEYWORDS[tabKey];
+        TTSService.speak(entry.phrase);
+        navigate('Main', { screen: entry.tab });
+        return;
+      }
+
+      // Otherwise: switch to MapTab and tell MapView to geocode + start
+      // a route to this place. We pass the destination as a route param
+      // so MapView can pick it up even if it's just mounting.
+      TTSService.speak(`Finding a route to ${place}.`);
+      navigate('Main', {
+        screen: 'MapTab',
+        params: { voiceDestination: place }
+      });
+      DeviceEventEmitter.emit('mapVoiceDestination', place);
+      return;
     }
+
+    // 2. Bare tab keywords ("open map", "go history", etc.)
+    for (const [kw, entry] of Object.entries(TAB_KEYWORDS)) {
+      if (lowerCommand.includes(kw)) {
+        console.log('App: Switching to tab', entry.tab);
+        navigate('Main', { screen: entry.tab });
+        return;
+      }
+    }
+
+    // Fallback: If it's a short phrase and we are in a voice-active state, 
+    // treat the entire phrase as a destination.
+    if (lowerCommand.split(' ').length <= 4) {
+      console.log('App: Assuming pure destination:', lowerCommand);
+      navigate('Main', {
+        screen: 'MapTab',
+        params: { voiceDestination: lowerCommand }
+      });
+      return;
+    }
+
+    console.log('Voice command not recognized for action:', command);
   };
 
   return (

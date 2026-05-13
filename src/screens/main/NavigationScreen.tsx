@@ -81,12 +81,15 @@ const NavigationScreen: React.FC<Props> = ({ navigation, route }) => {
 
   const { modelState, processFrame, detectionsShared } = useObjectDetection(handleDetections);
 
-  // ✅ Frame processor on worklet thread
+  // ✅ Frame processor on worklet thread.
+  // Target 25 fps (40 ms cadence). The actual rate is bound by GPU inference
+  // time — runAtTargetFps caps the upper bound; the `isProcessing` guard in
+  // useObjectDetection drops frames that arrive while the previous one is
+  // still being inferred, so we won't pile up backlogged work.
   const frameProcessor = useFrameProcessor(
     (frame) => {
       'worklet';
-      // Limit detection FPS to avoid overwhelming the device
-      runAtTargetFps(5, () => {
+      runAtTargetFps(25, () => {
         'worklet';
         processFrame(frame);
       });

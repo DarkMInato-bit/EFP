@@ -5,7 +5,6 @@ import { useIsFocused } from '@react-navigation/native';
 import { MainTabParamList } from '../../navigation/MainTabNavigator';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import MapLibreGL from '@maplibre/maplibre-react-native';
-import Geolocation from '@react-native-community/geolocation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from '../../styles/screens/main/mapviewstyle';
 import { useTheme } from '../../context/ThemeContext';
@@ -13,6 +12,8 @@ import AccessibleButton from '../../components/AccessibleButton';
 import TTSService from '../../utils/TTSService';
 import GeocodingService from '../../utils/GeocodingService';
 import VoiceCommandService from '../../utils/VoiceCommandService';
+import OfflineMapService from '../../utils/OfflineMapService';
+import LocationService from '../../utils/LocationService';
 import { DeviceEventEmitter } from 'react-native';
 
 MapLibreGL.setAccessToken(null);
@@ -24,24 +25,35 @@ interface Location {
   longitude: number;
 }
 
-const MapViewScreen: React.FC<Props> = ({ navigation }) => {
+const MapViewScreen: React.FC<Props> = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+
+  // Handle destination passed via route params (e.g. from App.tsx voice handler)
+  useEffect(() => {
+    const dest = route.params?.voiceDestination;
+    if (dest) {
+      handleVoiceSearch(dest);
+      // Clear the param so it doesn't re-trigger if the screen re-focuses
+      navigation.setParams({ voiceDestination: undefined });
+    }
+  }, [route.params?.voiceDestination]);
   // Tab navigators keep every tab mounted, so MapLibreGL would keep rendering
   // its GL context (and burning GPU) even when the user is on the Navigation
   // tab — which is exactly when the Camera + TFLite need that GPU. Gating the
   // map render on focus eliminates that contention.
   const isFocused = useIsFocused();
-  const [startLocation, setStartLocation] = useState<Location | null>(null);
   const [endLocation, setEndLocation] = useState<Location | null>(null);
-  const [selectionMode, setSelectionMode] = useState<'start' | 'end'>('start');
   const [routeGeoJSON, setRouteGeoJSON] = useState<any>(null);
   const [userLocation, setUserLocation] = useState<Location | null>(null);
   const [routeDistance, setRouteDistance] = useState<number | null>(null);
   const [destinationPlaceName, setDestinationPlaceName] = useState<string | null>(null);
   const [isListening, setIsListening] = useState(false);
   const [isGeocoding, setIsGeocoding] = useState(false);
-  const watchIdRef = useRef<number | null>(null);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState(0);
+  const lastPromptTimeRef = useRef(0);
+  const hasDownloadedInitialMap = useRef(false);
   // Mirror isListening into a ref so the DeviceEventEmitter listener (created
   // once in useEffect) sees the current value instead of the stale closure
   // captured at mount time.
@@ -71,131 +83,70 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
     ]
   };
 
-  const requestLocationPermission = async () => {
-    if (Platform.OS === 'android') {
-      try {
-        const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-          {
-            title: 'Location Permission',
-            message: 'This app needs access to your location to show your position on the map.',
-            buttonNeutral: 'Ask Me Later',
-            buttonNegative: 'Cancel',
-            buttonPositive: 'OK',
-          },
-        );
-        return granted === PermissionsAndroid.RESULTS.GRANTED;
-      } catch (err) {
-        console.warn(err);
-        return false;
-      }
-    }
-    return true;
-  };
 
-  const startLocationTracking = () => {
-    watchIdRef.current = Geolocation.watchPosition(
-      (position) => {
-        const { latitude, longitude } = position.coords;
-        setUserLocation({ latitude, longitude });
-      },
-      (error) => {
-        console.error('Location tracking error:', error.code, error.message);
-      },
-      {
-        enableHighAccuracy: true,
-        distanceFilter: 10, // Update every 10 meters
-        interval: 5000, // Update every 5 seconds
-        fastestInterval: 2000,
-      }
-    );
-  };
 
   useEffect(() => {
-    const initLocation = async () => {
-      const hasPermission = await requestLocationPermission();
-      if (hasPermission) {
-        Geolocation.getCurrentPosition(
-          (position) => {
-            const { latitude, longitude } = position.coords;
-            setUserLocation({ latitude, longitude });
-            TTSService.speak('Your location has been found.');
-          },
-          (error) => {
-            console.error('High accuracy location error:', error.code, error.message);
-            Geolocation.getCurrentPosition(
-              (position) => {
-                const { latitude, longitude } = position.coords;
-                setUserLocation({ latitude, longitude });
-                TTSService.speak('Your approximate location has been found.');
-              },
-              (fallbackError) => {
-                console.error('Fallback location error:', fallbackError.code, fallbackError.message);
-                let errorMessage = 'Unable to get your location. ';
-                switch (fallbackError.code) {
-                  case 1:
-                    errorMessage += 'Location permission denied.';
-                    break;
-                  case 2:
-                    errorMessage += 'Location unavailable. Please enable GPS.';
-                    break;
-                  case 3:
-                    errorMessage += 'Location request timed out. Please go outside or near a window.';
-                    break;
-                  default:
-                    errorMessage += fallbackError.message;
-                }
-                TTSService.speak(errorMessage);
-              },
-              {
-                enableHighAccuracy: false,
-                timeout: 10000,
-                maximumAge: 300000
-              }
-            );
-          },
-          {
-            enableHighAccuracy: true,
-            timeout: 30000,
-            maximumAge: 10000
-          }
-        );
-        startLocationTracking();
-      } else {
-        TTSService.speak('Location permission is required to show your position on the map.');
-      }
-    };
+    // Sync with global LocationService
+    const initialLocation = LocationService.getLocation();
+    if (initialLocation) {
+      setUserLocation(initialLocation);
+    }
 
-    initLocation();
-    TTSService.speak("Map Screen. Use the microphone button to set your destination by voice, or long press on the map.");
+    const locationSubscription = DeviceEventEmitter.addListener('onLocationUpdate', (loc) => {
+      setUserLocation(loc);
+      
+      // Automatically download map for this area if not done already
+      if (!hasDownloadedInitialMap.current) {
+        hasDownloadedInitialMap.current = true;
+        // Add a delay to ensure native map context is ready
+        setTimeout(() => {
+          handleDownloadOffline(loc);
+        }, 3000);
+        TTSService.speak('Your location has been found.');
+      }
+    });
+
+    TTSService.speak("Map Screen. Say 'assistant navigate to' followed by a place name, or long press on the map. Your current location will be used as the starting point.");
 
     const voiceSubscription = DeviceEventEmitter.addListener('onVoiceCommand', async (text: string) => {
       console.log('MapViewScreen received voice command:', text);
-      if (isListeningRef.current) {
+      // Ignore commands that come in too quickly after a prompt (self-listening protection)
+      if (isListeningRef.current && (Date.now() - lastPromptTimeRef.current > 1500)) {
         handleVoiceSearch(text);
       }
     });
 
-    return () => {
-      if (watchIdRef.current !== null) {
-        Geolocation.clearWatch(watchIdRef.current);
+    // Driven by App.tsx's voice handler when the user says
+    //   "assistant navigate to <place>"
+    // This bypasses the manual mic button entirely.
+    const mapDestSubscription = DeviceEventEmitter.addListener(
+      'mapVoiceDestination',
+      (place: string) => {
+        if (typeof place === 'string' && place.trim().length > 0) {
+          handleVoiceSearch(place.trim());
+        }
       }
+    );
+
+    return () => {
+      locationSubscription.remove();
       voiceSubscription.remove();
+      mapDestSubscription.remove();
       TTSService.stop();
     };
   }, []);
 
   useEffect(() => {
     const getRoute = async () => {
-      if (startLocation && endLocation) {
-        await fetchRoute(startLocation, endLocation);
+      if (userLocation && endLocation) {
+        await fetchRoute(userLocation, endLocation);
       } else {
         setRouteGeoJSON(null);
         setRouteDistance(null);
       }
     };
     getRoute();
-  }, [startLocation, endLocation]);
+  }, [userLocation, endLocation]);
 
   const fetchRoute = async (start: Location, end: Location) => {
     try {
@@ -232,70 +183,114 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
     const { geometry } = event;
     const [longitude, latitude] = geometry.coordinates;
     const newLocation = { latitude, longitude };
-
-    if (selectionMode === 'start') {
-      TTSService.speak("Start location set.");
-      setStartLocation(newLocation);
-      setSelectionMode('end');
-      TTSService.speak("Now, long press for destination, or use the voice search button.");
-    } else {
-      TTSService.speak("Destination set.");
-      setEndLocation(newLocation);
-      setSelectionMode('start');
-    }
+    TTSService.speak("Destination set.");
+    setEndLocation(newLocation);
   };
 
   const handleVoiceSearch = async (query: string) => {
     setIsListening(false);
     isListeningRef.current = false;
     setIsGeocoding(true);
-    TTSService.speak(`Searching for ${query}...`);
-
-    const result = await GeocodingService.search(query);
-    setIsGeocoding(false);
     
+    // Repeat what was heard to help the user identify noise issues
+    TTSService.speak(`I heard: ${query}. Searching...`);
+
+    // Pass user location for geographic bias so Nominatim returns nearby results
+    const result = await GeocodingService.search(
+      query,
+      userLocation ? { latitude: userLocation.latitude, longitude: userLocation.longitude } : undefined,
+    );
+    setIsGeocoding(false);
+
     if (result) {
       setEndLocation({ latitude: result.latitude, longitude: result.longitude });
       setDestinationPlaceName(result.displayName);
       TTSService.speak(`Destination set to ${result.displayName.split(',')[0]}. Calculating route.`);
     } else {
-      TTSService.speak("I couldn't find that location. Please try again.");
+      TTSService.speak("I couldn't find that location. Please try again with a more specific name.");
     }
   };
 
   const startVoiceDestinationSelection = () => {
     setIsListening(true);
     isListeningRef.current = true;
-    // Open the VoiceCommandService 7s window so the user's destination phrase
-    // isn't dropped as "no wake word heard recently".
-    VoiceCommandService.openCommandWindow();
-    TTSService.speak("Please say your destination.");
+    lastPromptTimeRef.current = Date.now();
+    
+    // First, speak the prompt
+    TTSService.speak("Please say your destination. I will listen in 3, 2, 1, now.");
+    
+    // Listen for when the prompt finishes
+    const finishSub = DeviceEventEmitter.addListener('TTS_FINISH', () => {
+      // Small delay to ensure the microphone doesn't catch the word 'now'
+      setTimeout(() => {
+        VoiceCommandService.openCommandWindow();
+        finishSub.remove();
+      }, 500);
+    });
   };
 
   const clearLocations = () => {
-    setStartLocation(null);
     setEndLocation(null);
     setRouteGeoJSON(null);
     setRouteDistance(null);
-    setSelectionMode('start');
+    setDestinationPlaceName(null);
   };
 
   const handleStartNavigation = () => {
-    const finalStart = startLocation || userLocation;
-    if (finalStart && endLocation) {
-      navigation.navigate('NavigationTab', {
-        start: finalStart,
-        end: endLocation,
-        distance: routeDistance || undefined,
-        destinationName: destinationPlaceName || `Destination at ${endLocation.latitude.toFixed(4)}, ${endLocation.longitude.toFixed(4)}`,
-        routeGeoJSON: routeGeoJSON || undefined,
-      });
-    } else {
-      if (!finalStart) {
-        TTSService.speak("Please wait for your location to be found.");
-      } else if (!endLocation) {
-        TTSService.speak("Please select a destination first.");
-      }
+    if (!userLocation) {
+      TTSService.speak("Please wait for your location to be found.");
+      return;
+    }
+    if (!endLocation) {
+      TTSService.speak("Please select a destination first.");
+      return;
+    }
+    navigation.navigate('NavigationTab', {
+      start: userLocation,
+      end: endLocation,
+      distance: routeDistance || undefined,
+      destinationName: destinationPlaceName || `Destination at ${endLocation.latitude.toFixed(4)}, ${endLocation.longitude.toFixed(4)}`,
+      routeGeoJSON: routeGeoJSON || undefined,
+    });
+  };
+
+  const handleDownloadOffline = async (loc?: Location) => {
+    if (isDownloading) return; // Prevent concurrent downloads
+    const targetLoc = loc || userLocation;
+    if (!targetLoc) return;
+
+    setIsDownloading(true);
+    setDownloadProgress(0);
+    // Be a bit more subtle for automatic downloads
+    TTSService.speak("Updating offline maps for your current area.");
+
+    const delta = 0.05; // Approx 5km radius
+    const bounds: [[number, number], [number, number]] = [
+      [targetLoc.longitude - delta, targetLoc.latitude - delta], // Southwest
+      [targetLoc.longitude + delta, targetLoc.latitude + delta], // Northeast
+    ];
+
+    try {
+      await OfflineMapService.downloadRegion(
+        `Map_${targetLoc.latitude.toFixed(2)}_${targetLoc.longitude.toFixed(2)}`,
+        bounds,
+        (progress) => {
+          setDownloadProgress(Math.round(progress.percentage));
+          if (progress.percentage >= 100) {
+            setIsDownloading(false);
+            TTSService.speak("Offline maps updated.");
+          }
+        },
+        (error) => {
+          console.error("Offline download error:", error);
+          setIsDownloading(false);
+          const errorMsg = error?.message || error || "unknown error";
+          TTSService.speak(`Map download failed. Error: ${errorMsg}. Please check your connection.`);
+        }
+      );
+    } catch (e) {
+      setIsDownloading(false);
+      TTSService.speak("An error occurred while starting the download.");
     }
   };
 
@@ -340,77 +335,70 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
           attributionEnabled={true}
           attributionPosition={{ bottom: 8, right: 8 }}
         >
-        <MapLibreGL.Camera
-          zoomLevel={userLocation ? 14 : 10}
-          centerCoordinate={
-            userLocation
-              ? [userLocation.longitude, userLocation.latitude]
-              : [74.3587, 31.5204]
-          }
-          animationDuration={1000}
-        />
+          <MapLibreGL.Camera
+            zoomLevel={userLocation ? 14 : 10}
+            centerCoordinate={
+              userLocation
+                ? [userLocation.longitude, userLocation.latitude]
+                : [74.3587, 31.5204]
+            }
+            animationDuration={1000}
+          />
 
-        {userLocation && (
-          <MapLibreGL.ShapeSource id="coverageCircle" shape={createCircle(userLocation, 500)}>
-            <MapLibreGL.FillLayer
-              id="coverageFill"
-              style={{
-                fillColor: '#3b9ddd',
-                fillOpacity: 0.15,
-              }}
-            />
-            <MapLibreGL.LineLayer
-              id="coverageBorder"
-              style={{
-                lineColor: '#3b9ddd',
-                lineWidth: 2,
-                lineOpacity: 0.5,
-              }}
-            />
-          </MapLibreGL.ShapeSource>
-        )}
-        {routeGeoJSON && (
-          <MapLibreGL.ShapeSource id="routeSource" shape={routeGeoJSON}>
-            <MapLibreGL.LineLayer
-              id="routeFill"
-              style={{
-                lineColor: '#3b9ddd',
-                lineWidth: 6,
-                lineOpacity: 0.8,
-                lineCap: 'round',
-                lineJoin: 'round',
-              }}
-            />
-          </MapLibreGL.ShapeSource>
-        )}
-        {userLocation && (
-          <MapLibreGL.PointAnnotation
-            id="userLocation"
-            coordinate={[userLocation.longitude, userLocation.latitude]}
-          >
-            <View style={localStyles.userLocationDot}>
-              <View style={localStyles.userLocationDotInner} />
-            </View>
-          </MapLibreGL.PointAnnotation>
-        )}
+          {userLocation && (
+            <MapLibreGL.ShapeSource id="coverageCircle" shape={createCircle(userLocation, 500)}>
+              <MapLibreGL.FillLayer
+                id="coverageFill"
+                style={{
+                  fillColor: '#3b9ddd',
+                  fillOpacity: 0.15,
+                }}
+              />
+              <MapLibreGL.LineLayer
+                id="coverageBorder"
+                style={{
+                  lineColor: '#3b9ddd',
+                  lineWidth: 2,
+                  lineOpacity: 0.5,
+                }}
+              />
+            </MapLibreGL.ShapeSource>
+          )}
+          {routeGeoJSON && (
+            <MapLibreGL.ShapeSource id="routeSource" shape={routeGeoJSON}>
+              <MapLibreGL.LineLayer
+                id="routeFill"
+                style={{
+                  lineColor: '#3b9ddd',
+                  lineWidth: 6,
+                  lineOpacity: 0.8,
+                  lineCap: 'round',
+                  lineJoin: 'round',
+                }}
+              />
+            </MapLibreGL.ShapeSource>
+          )}
+          {userLocation && (
+            <MapLibreGL.PointAnnotation
+              id="userLocation"
+              coordinate={[userLocation.longitude, userLocation.latitude]}
+            >
+              <View style={localStyles.userLocationDot}>
+                <View style={localStyles.userLocationDotInner} />
+              </View>
+            </MapLibreGL.PointAnnotation>
+          )}
 
-        {startLocation && (
-          <MapLibreGL.PointAnnotation
-            id="startMarker"
-            coordinate={[startLocation.longitude, startLocation.latitude]}
-          >
-            <View style={[styles.marker, { backgroundColor: colors.primary }]} />
-          </MapLibreGL.PointAnnotation>
-        )}
 
-        {endLocation && (
-          <MapLibreGL.PointAnnotation
-            id="endMarker"
-            coordinate={[endLocation.longitude, endLocation.latitude]}
-          >
-            <View style={[styles.marker, { backgroundColor: colors.secondary }]} />
-          </MapLibreGL.PointAnnotation>
-        )}
+
+          {endLocation && (
+            <MapLibreGL.PointAnnotation
+              id="endMarker"
+              coordinate={[endLocation.longitude, endLocation.latitude]}
+            >
+              <View style={[styles.marker, { backgroundColor: colors.secondary }]} />
+            </MapLibreGL.PointAnnotation>
+          )}
         </MapLibreGL.MapView>
       ) : (
         // Placeholder so the layout doesn't collapse while the map isn't
@@ -429,49 +417,35 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
         pointerEvents="box-none"
       >
         <View pointerEvents="box-none">
+          {/* Start point is always user's GPS location — no manual selection needed */}
           <View style={styles.topBar}>
             <AccessibleButton
-              label={startLocation ? 'Start point is set. Tap to re-select.' : 'Tap to select start point, then long press on map.'}
-              style={[styles.destinationInput, { backgroundColor: colors.surface, borderColor: colors.border }, selectionMode === 'end' && { borderColor: colors.primary, borderWidth: 2 }]}
-              onPress={() => setSelectionMode('start')}
+              label={endLocation
+                ? `Destination set${destinationPlaceName ? ': ' + destinationPlaceName.split(',')[0] : ''}. Tap to change.`
+                : 'Tap to search destination by voice, or long press on the map.'}
+              style={[styles.destinationInput, { backgroundColor: colors.surface, borderColor: colors.border }]}
+              onPress={startVoiceDestinationSelection}
+              disabled={isGeocoding}
             >
               <Text style={[styles.destinationText, { color: colors.textDark }]} numberOfLines={1}>
-                {startLocation ? 'Start Set' : 'Select Start (Long Press)'}
+                {endLocation
+                  ? (destinationPlaceName ? destinationPlaceName.split(',')[0] : 'Destination Set')
+                  : 'Search Destination (Voice)'}
               </Text>
             </AccessibleButton>
+            {/* Mic button removed — destinations are now set via the voice
+                command "assistant find <place>", not a tap-to-record button.
+                The clear button below stays so the user can wipe a wrong
+                destination without going through the voice flow again. */}
             <AccessibleButton
-              label="Clear locations"
+              label="Clear destination"
               style={[styles.locationIcon, { backgroundColor: colors.surface }]}
               onPress={() => {
-                TTSService.speak("Locations cleared.");
+                TTSService.speak("Destination cleared.");
                 clearLocations();
               }}
             >
               <MaterialIcons name="refresh" size={24} color={colors.primary} />
-            </AccessibleButton>
-          </View>
-
-          <View style={styles.topBar}>
-            <AccessibleButton
-              label={endLocation ? 'Destination is set. Tap to re-select.' : 'Tap to select destination, then long press on map, or use the voice button below.'}
-              style={[styles.destinationInput, { backgroundColor: colors.surface, borderColor: colors.border }, selectionMode === 'start' && { borderColor: colors.primary, borderWidth: 2 }]}
-              onPress={() => setSelectionMode('end')}
-            >
-              <Text style={[styles.destinationText, { color: colors.textDark }]} numberOfLines={1}>
-                {endLocation ? 'End Set' : 'Select End (Long Press)'}
-              </Text>
-            </AccessibleButton>
-            <AccessibleButton
-              label="Set destination by voice"
-              style={[styles.locationIcon, { backgroundColor: colors.surface }, isListening && { backgroundColor: colors.primary }]}
-              onPress={startVoiceDestinationSelection}
-              disabled={isGeocoding}
-            >
-              <MaterialIcons 
-                name={isListening ? "mic" : "mic-none"} 
-                size={24} 
-                color={isListening ? colors.textLight : colors.primary} 
-              />
             </AccessibleButton>
           </View>
 
@@ -480,6 +454,15 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
               <MaterialIcons name="straighten" size={20} color={colors.primary} />
               <Text style={[localStyles.distanceText, { color: colors.textDark }]}>
                 Distance: {routeDistance} km
+              </Text>
+            </View>
+          )}
+
+          {isDownloading && (
+            <View style={[localStyles.distanceCard, { backgroundColor: colors.surface, marginTop: 10 }]}>
+              <MaterialIcons name="cloud-download" size={20} color={colors.primary} />
+              <Text style={[localStyles.distanceText, { color: colors.textDark }]}>
+                Downloading: {downloadProgress}%
               </Text>
             </View>
           )}
@@ -492,10 +475,10 @@ const MapViewScreen: React.FC<Props> = ({ navigation }) => {
           style={[
             styles.bottomButton,
             { backgroundColor: colors.primary },
-            (!startLocation || !endLocation) && { opacity: 0.5 }
+            (!userLocation || !endLocation) && { opacity: 0.5 }
           ]}
           onPress={handleStartNavigation}
-          disabled={!startLocation || !endLocation}
+          disabled={!userLocation || !endLocation}
         >
           <Text style={[styles.bottomButtonText, { color: colors.textLight }]}>Start Navigation</Text>
         </AccessibleButton>

@@ -13,7 +13,7 @@ import CustomTabBar from './CustomTabBar';
 
 export type MainTabParamList = {
     HomeTab: undefined;
-    MapTab: undefined;
+    MapTab: { voiceDestination?: string } | undefined;
     NavigationTab: {
         start: { latitude: number; longitude: number };
         end: { latitude: number; longitude: number };
