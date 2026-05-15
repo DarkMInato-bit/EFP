@@ -54,6 +54,39 @@ class VoiceCommandService {
     // Trigger words for the find-place two-step flow.
     private FIND_TRIGGERS = ["find", "search"];
 
+    // Closed grammar used for the find-place capture (after "What would you
+    // like to find?"). Full vocab made Vosk pick high-frequency English
+    // words over actual place names — e.g. "Allied Hospital" → "Light
+    // Hospital" because "light" is far more common in the LM than "allied".
+    // This grammar biases recognition toward Pakistani place vocabulary.
+    // Add words specific to your test environment as needed.
+    private PLACE_GRAMMAR = [
+        // Place-type nouns
+        "hospital", "clinic", "school", "college", "university", "market",
+        "bazaar", "mall", "plaza", "tower", "park", "garden", "mosque",
+        "masjid", "church", "station", "stop", "stand", "club", "hotel",
+        "restaurant", "cafe", "bank", "atm", "office", "shop", "pharmacy",
+        "petrol", "pump", "fuel", "airport",
+        // Pakistani city / area words
+        "lahore", "karachi", "islamabad", "faisalabad", "rawalpindi",
+        "multan", "peshawar", "quetta", "gujranwala", "sialkot", "hyderabad",
+        "lyallpur",
+        // Common Faisalabad places (add more from your local map)
+        "allied", "fauji", "civil", "district", "dhq", "agha", "khan",
+        "fatima", "fatimah", "aziz", "madina", "national", "international",
+        // Colony / sector / area modifiers
+        "colony", "town", "city", "block", "sector", "phase", "scheme",
+        "model", "defence", "dha", "satellite", "samanabad", "gulberg",
+        "garden", "johar", "askari", "bahria", "askari", "lyallpur",
+        "ghulam", "muhammad", "abad", "jinnah", "iqbal",
+        // Direction / road words
+        "main", "g", "t", "road", "street", "ring", "super", "highway",
+        "north", "south", "east", "west", "central", "old", "new",
+        "near", "the", "of", "and", "by",
+        // Generic fallback
+        "[unk]",
+    ];
+
     public static getInstance(): VoiceCommandService {
         if (!VoiceCommandService.instance) {
             VoiceCommandService.instance = new VoiceCommandService();
@@ -185,16 +218,16 @@ class VoiceCommandService {
         this.isStarting = true;
         try {
             // Pick grammar based on current state:
-            //  - find-place mode  → FULL VOCAB (no grammar arg) so we can
-            //                       transcribe arbitrary place names like
-            //                       "allied hospital" / "kfc"
-            //  - command window   → COMMAND_GRAMMAR (closed list of tab
-            //                       names + verbs; high accuracy)
-            //  - idle             → WAKE_GRAMMAR (wake phrases only; cheap)
+            //  - find-place mode  → PLACE_GRAMMAR (Pakistani place vocab).
+            //                       Full vocab made Vosk pick high-frequency
+            //                       English words ("light" instead of "allied"),
+            //                       so we bias the LM toward place names.
+            //  - command window   → COMMAND_GRAMMAR (tab names + verbs).
+            //  - idle             → WAKE_GRAMMAR (wake phrases only; cheap).
             let modeLabel: string;
             if (this.isWaitingForFindPlace) {
-                await Vosk.start();                              // full vocab
-                modeLabel = 'find-place (full vocab)';
+                await Vosk.start({ grammar: this.PLACE_GRAMMAR });
+                modeLabel = 'find-place';
             } else if (this.isWaitingForCommand) {
                 await Vosk.start({ grammar: this.COMMAND_GRAMMAR });
                 modeLabel = 'command';

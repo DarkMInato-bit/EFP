@@ -136,17 +136,26 @@ const MapViewScreen: React.FC<Props> = ({ navigation, route }) => {
     };
   }, []);
 
+  // Refetch the route ONLY when the destination changes — not on every GPS
+  // tick. Previously this depended on [userLocation, endLocation] which
+  // re-fired ~every 3 s while LocationService was emitting updates, causing
+  // a continuous OSRM request loop AND a "Route calculated. Distance is X
+  // km" TTS announcement every few seconds (fighting with the camera-screen
+  // navigation TTS). We capture the current userLocation at the moment the
+  // destination is set and use that as the start point.
   useEffect(() => {
-    const getRoute = async () => {
-      if (userLocation && endLocation) {
-        await fetchRoute(userLocation, endLocation);
-      } else {
-        setRouteGeoJSON(null);
-        setRouteDistance(null);
-      }
-    };
-    getRoute();
-  }, [userLocation, endLocation]);
+    if (!endLocation) {
+      setRouteGeoJSON(null);
+      setRouteDistance(null);
+      return;
+    }
+    const start = userLocation || LocationService.getLocation();
+    if (start) {
+      fetchRoute(start, endLocation);
+    }
+    // Intentionally NOT depending on userLocation — see comment above.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [endLocation]);
 
   const fetchRoute = async (start: Location, end: Location) => {
     try {

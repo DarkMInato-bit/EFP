@@ -23,7 +23,9 @@ class GeocodingService {
     'from', 'to', 'for', 'on', 'in',
   ];
 
-  // Phonetic corrections based on logs of Pakistani accents
+  // Phonetic corrections based on logs of Pakistani accents.
+  // KEY = what Vosk hears, VALUE = what the user meant.
+  // Add entries here as you spot new mishearings in the logs.
   private readonly SOUND_ALIKES: Record<string, string> = {
     'clooney': 'colony',
     'loony': 'colony',
@@ -36,6 +38,20 @@ class GeocodingService {
     'goulet on': 'gulistan',
     'the sun': 'gulistan',
     'never get': 'navigate',
+    // "allied" mishearings — Vosk picks high-frequency English words over
+    // the rarer "allied", so we map them back. Whole-word match (with word
+    // boundaries) is applied below in cleanQuery.
+    'light': 'allied',
+    'lite': 'allied',
+    'lied': 'allied',
+    'allayed': 'allied',
+    'aloud': 'allied',
+    // Common Pakistani words that get mangled
+    'fauzi': 'fauji',
+    'fougi': 'fauji',
+    'ahga': 'agha',
+    'aga': 'agha',
+    'fatma': 'fatima',
   };
 
   private constructor() { }

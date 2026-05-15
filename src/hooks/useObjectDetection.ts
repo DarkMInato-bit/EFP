@@ -24,9 +24,9 @@ const NUM_ANCHORS = 2100;
 const CONFIDENCE_THRESHOLD = 0.40;
 const IOU_THRESHOLD = 0.45;
 const MAX_DETECTIONS = 10;
-// Frame skip is now 1 (every frame that passes runAtTargetFps reaches inference).
-// The isProcessing guard below already drops frames that arrive while the GPU
-// is still busy, so additional skipping just costs us throughput.
+// FRAME_SKIP=1 = every passing frame reaches inference. Paired with the
+// 720p camera format and runAtTargetFps(12) in NavigationScreen, this gives
+// the ~80 ms inference cadence we wanted without the camera preview lag.
 const FRAME_SKIP = 1;
 function iou(
   ax1: number, ay1: number, ax2: number, ay2: number,
@@ -91,19 +91,6 @@ export function useObjectDetection(
   const isProcessing = useSharedValue(false);
   const frameCount = useSharedValue(0);
 
-  // Inference-time profiling. Accumulates total ms over INFERENCE_LOG_EVERY
-  // frames and logs the average, so we can see real GPU latency in logcat
-  // without flooding it (25 fps target would be 25 logs/sec otherwise).
-  const inferAccumMs = useSharedValue(0);
-  const inferCount = useSharedValue(0);
-  const INFERENCE_LOG_EVERY = 30;
-  const logInferenceJS = useMemo(
-    () => Worklets.createRunOnJS((avgMs: number, samples: number) => {
-      console.log(`[YOLO] avg inference: ${avgMs.toFixed(1)} ms over ${samples} frames`);
-    }),
-    []
-  );
-
   // Pre-calculate rotation on JS thread to avoid using Platform in worklet
   const rotation = useMemo(() => (Platform.OS === 'android' ? '90deg' : '0deg'), []);
 
@@ -136,24 +123,10 @@ export function useObjectDetection(
           }
         }
         let outputs: any[];
-        const inferStart = Date.now();
         try {
           outputs = actualModel.runSync([normalized]);
         } catch {
           return;
-        }
-        const inferMs = Date.now() - inferStart;
-
-        // Rolling average inference time, logged every INFERENCE_LOG_EVERY
-        // frames. Use this to verify the GPU delegate is actually attached
-        // and to see whether we're inference-bound (>40ms) or already at
-        // target latency.
-        inferAccumMs.value += inferMs;
-        inferCount.value += 1;
-        if (inferCount.value >= INFERENCE_LOG_EVERY) {
-          logInferenceJS(inferAccumMs.value / inferCount.value, inferCount.value);
-          inferAccumMs.value = 0;
-          inferCount.value = 0;
         }
 
         if (outputs == null || outputs.length === 0) return;

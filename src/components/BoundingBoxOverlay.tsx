@@ -155,4 +155,30 @@ const styles = StyleSheet.create({
   },
 });
 
-export default React.memo(BoundingBoxOverlay);
+// Custom equality: skip re-render if the detections list is "the same" by
+// content. Default React.memo does a shallow ref check, but the parent
+// passes a fresh array reference on every state update — so without this,
+// memo never short-circuits. We compare length + per-detection bbox snap
+// (rounded to 2 decimal places) + classId. That's ~50 comparisons in the
+// worst case (10 detections × 5 fields), but it's all sync arithmetic
+// vs the alternative which is a full SVG scene rebuild.
+function detectionsEqual(prev: Detection[] | null | undefined, next: Detection[] | null | undefined): boolean {
+  if (prev === next) return true;
+  if (!prev || !next) return false;
+  if (prev.length !== next.length) return false;
+  for (let i = 0; i < prev.length; i++) {
+    const a = prev[i];
+    const b = next[i];
+    if (a.classId !== b.classId) return false;
+    // Round to 2 decimals — boxes that wiggle by < 1% don't visually matter
+    if (Math.round(a.x1 * 100) !== Math.round(b.x1 * 100)) return false;
+    if (Math.round(a.y1 * 100) !== Math.round(b.y1 * 100)) return false;
+    if (Math.round(a.x2 * 100) !== Math.round(b.x2 * 100)) return false;
+    if (Math.round(a.y2 * 100) !== Math.round(b.y2 * 100)) return false;
+  }
+  return true;
+}
+
+export default React.memo(BoundingBoxOverlay, (prev, next) =>
+  detectionsEqual(prev.detections, next.detections)
+);
