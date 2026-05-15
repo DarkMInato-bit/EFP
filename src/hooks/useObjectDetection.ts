@@ -24,10 +24,11 @@ const NUM_ANCHORS = 2100;
 const CONFIDENCE_THRESHOLD = 0.40;
 const IOU_THRESHOLD = 0.45;
 const MAX_DETECTIONS = 10;
-// FRAME_SKIP=1 = every passing frame reaches inference. Paired with the
-// 720p camera format and runAtTargetFps(12) in NavigationScreen, this gives
-// the ~80 ms inference cadence we wanted without the camera preview lag.
-const FRAME_SKIP = 1;
+// Proven-working value. With runAtTargetFps(5) in NavigationScreen, this
+// gives ~2.5 inferences/sec — enough for responsive navigation, gentle
+// enough on the GPU to avoid thermal throttling over long sessions.
+// Don't raise this without a thermal test on the target device.
+const FRAME_SKIP = 2;
 function iou(
   ax1: number, ay1: number, ax2: number, ay2: number,
   bx1: number, by1: number, bx2: number, by2: number
@@ -91,8 +92,13 @@ export function useObjectDetection(
   const isProcessing = useSharedValue(false);
   const frameCount = useSharedValue(0);
 
-  // Pre-calculate rotation on JS thread to avoid using Platform in worklet
-  const rotation = useMemo(() => (Platform.OS === 'android' ? '90deg' : '0deg'), []);
+  // Pre-calculate rotation on JS thread to avoid using Platform in worklet.
+  // Both iOS and Android need 90° rotation when the device is held portrait
+  // because vision-camera (with a fixed format set) delivers landscape
+  // frames. iOS at 0° was feeding the YOLO model a sideways image, which is
+  // why obstacles were being misclassified (laptop keyboard → "book") and
+  // the bounding boxes were placed wrong on screen.
+  const rotation = useMemo(() => '90deg', []);
 
   const processFrame = useCallback(
     (frame: any) => {

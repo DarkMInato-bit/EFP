@@ -12,8 +12,8 @@ class VoiceCommandService {
     private modelLoaded = false;
     private isWaitingForCommand = false;
     // True after the user says "find" (or "search") and we've prompted them
-    // for the place name. While true, Vosk runs in FULL VOCAB mode so it can
-    // transcribe arbitrary place names like "allied hospital" / "kfc".
+    // for the place name. While true, Vosk runs in PLACE_GRAMMAR mode so it
+    // can transcribe place names biased toward Pakistani vocabulary.
     private isWaitingForFindPlace = false;
     private isStarting = false;
     private commandTimeout: any = null;
@@ -48,6 +48,10 @@ class VoiceCommandService {
         "go", "to", "the", "open", "show", "take", "me", "find", "search",
         "home", "dashboard", "map", "navigation", "camera", "history", "profile",
         "stop", "cancel", "exit", "help",
+        // start/begin/now → "start navigation" / "begin navigation" /
+        // "start now" voice command to kick off the route the user already
+        // marked on the map (replaces the on-screen Start Navigation button).
+        "start", "begin", "now", "let's", "lets",
         "[unk]",
     ];
 
@@ -60,30 +64,43 @@ class VoiceCommandService {
     // Hospital" because "light" is far more common in the LM than "allied".
     // This grammar biases recognition toward Pakistani place vocabulary.
     // Add words specific to your test environment as needed.
+    // IMPORTANT: every word here must exist in the underlying Vosk model's
+    // pronunciation lexicon, or Vosk will emit [unk] for it. Phonetic spelling
+    // variants ("haspital", "iskool") do NOT work — Vosk can't invent
+    // pronunciations from spelling. For misheard variants, add a mapping in
+    // SOUND_ALIKES in GeocodingService (post-processing) instead.
     private PLACE_GRAMMAR = [
-        // Place-type nouns
+        // ── Place-type nouns ───────────────────────────────────────────
         "hospital", "clinic", "school", "college", "university", "market",
         "bazaar", "mall", "plaza", "tower", "park", "garden", "mosque",
         "masjid", "church", "station", "stop", "stand", "club", "hotel",
         "restaurant", "cafe", "bank", "atm", "office", "shop", "pharmacy",
-        "petrol", "pump", "fuel", "airport",
-        // Pakistani city / area words
+        "petrol", "pump", "fuel", "airport", "society", "complex",
+
+        // ── Pakistani city names (also in English lexicon as proper nouns) ─
         "lahore", "karachi", "islamabad", "faisalabad", "rawalpindi",
         "multan", "peshawar", "quetta", "gujranwala", "sialkot", "hyderabad",
-        "lyallpur",
-        // Common Faisalabad places (add more from your local map)
-        "allied", "fauji", "civil", "district", "dhq", "agha", "khan",
+        "lyallpur", "pindi",
+
+        // ── Hospital chains / common building names ────────────────────
+        "allied", "fauji", "civil", "district", "agha", "khan",
         "fatima", "fatimah", "aziz", "madina", "national", "international",
-        // Colony / sector / area modifiers
+        "kohinoor", "noor", "saleem",
+
+        // ── Colony / sector / area modifiers ───────────────────────────
         "colony", "town", "city", "block", "sector", "phase", "scheme",
-        "model", "defence", "dha", "satellite", "samanabad", "gulberg",
-        "garden", "johar", "askari", "bahria", "askari", "lyallpur",
-        "ghulam", "muhammad", "abad", "jinnah", "iqbal",
-        // Direction / road words
-        "main", "g", "t", "road", "street", "ring", "super", "highway",
+        "model", "defence", "satellite", "samanabad", "gulberg",
+        "johar", "askari", "bahria", "people", "peoples",
+        "ghulam", "muhammad", "abad", "jinnah", "iqbal", "madina",
+        "kohistan", "lyallpur",
+
+        // ── Roads & direction ──────────────────────────────────────────
+        "main", "road", "street", "ring", "super", "highway", "motorway",
+        "canal", "satiana", "satyana", "jaranwala",
         "north", "south", "east", "west", "central", "old", "new",
-        "near", "the", "of", "and", "by",
-        // Generic fallback
+        "near", "the", "of", "and", "by", "to",
+
+        // ── Generic fallback for unknown audio segments ────────────────
         "[unk]",
     ];
 
@@ -137,10 +154,10 @@ class VoiceCommandService {
                     }
 
                     // We're inside the post-wake command window.
-                    // STEP 2 of find flow: capture the place name spoken in
-                    // response to "What would you like to find?". Vosk is in
-                    // full-vocab mode here so use the raw text (don't strip
-                    // [unk] in case the user said "the kfc" → "the [unk]").
+                    // STEP 2 of find flow: place name spoken in response to
+                    // "What would you like to find?". Vosk is in PLACE_GRAMMAR
+                    // mode here. Strip [unk] noise (e.g. "the [unk] hospital"
+                    // → "the hospital") and dispatch.
                     if (this.isWaitingForFindPlace) {
                         const place = text.replace(/\[unk\]/g, '').trim();
                         if (place.length === 0) return; // pure noise — keep listening
@@ -217,13 +234,12 @@ class VoiceCommandService {
         console.log('Voice Command Service: Resuming recognition...');
         this.isStarting = true;
         try {
-            // Pick grammar based on current state:
-            //  - find-place mode  → PLACE_GRAMMAR (Pakistani place vocab).
-            //                       Full vocab made Vosk pick high-frequency
-            //                       English words ("light" instead of "allied"),
-            //                       so we bias the LM toward place names.
-            //  - command window   → COMMAND_GRAMMAR (tab names + verbs).
-            //  - idle             → WAKE_GRAMMAR (wake phrases only; cheap).
+            // Pick Vosk grammar based on current state:
+            //  - find-place mode → PLACE_GRAMMAR (Pakistani place vocab,
+            //                       biased toward "allied", "hospital",
+            //                       city names, etc.)
+            //  - command window  → COMMAND_GRAMMAR (tab names + verbs)
+            //  - idle            → WAKE_GRAMMAR (wake phrases only; cheap)
             let modeLabel: string;
             if (this.isWaitingForFindPlace) {
                 await Vosk.start({ grammar: this.PLACE_GRAMMAR });
@@ -241,7 +257,7 @@ class VoiceCommandService {
             // Start/refresh the 7s command-window timer NOW (Vosk is finally
             // listening for commands). Doing this in handleWakeWord means the
             // TTS prompt burns ~3-4s of the window before the user can speak.
-            if (this.isWaitingForCommand) {
+            if (this.isWaitingForCommand || this.isWaitingForFindPlace) {
                 this.refreshCommandWindow();
             }
         } catch (e: any) {
@@ -298,30 +314,28 @@ class VoiceCommandService {
         }
     }
 
-    // STEP 1 of "find" flow: prompt the user for the place name, then swap
-    // Vosk to full-vocab mode so we can capture an arbitrary place name.
+    // STEP 1 of "find" flow: prompt for place name, then Vosk swaps to
+    // PLACE_GRAMMAR after TTS so the next utterance is captured biased
+    // toward Pakistani place vocabulary.
     private async handleFindPrompt() {
         console.log('Voice Command Service: find/search heard — asking for place name.');
         this.isWaitingForFindPlace = true;
-        // Keep isWaitingForCommand=true so the place-name capture still
-        // happens inside the command-window flow.
+        // Clear any pending 7s timer; resumeRecognition will start a fresh
+        // window when Vosk transitions to PLACE_GRAMMAR after the TTS prompt.
         if (this.commandTimeout) {
             clearTimeout(this.commandTimeout);
             this.commandTimeout = null;
         }
         TTSService.speak("What would you like to find?");
-        // resumeRecognition (after TTS_FINISH + 1.5s delay) will start Vosk
-        // in full-vocab mode because isWaitingForFindPlace is true, AND will
-        // restart the 7s window so the user has time to speak the place.
     }
 
-    // STEP 2 of "find" flow: place name captured. Send it through the same
-    // onVoiceCommand path so App.tsx routes it to MapTab + emits
-    // mapVoiceDestination, which MapView already listens for.
+    // STEP 2 of "find" flow: place name captured by Vosk in PLACE_GRAMMAR
+    // mode. Emit through onVoiceCommand as "find <place>" so App.tsx's
+    // regex routes it to MapTab + emits mapVoiceDestination.
     private async dispatchFindPlace(place: string) {
         console.log('Voice Command Service: find place captured →', place);
-        // Reset state BEFORE emitting so endCommandWindow doesn't accidentally
-        // re-enter find mode.
+        // Reset flags BEFORE emitting so endCommandWindow's mode-swap
+        // doesn't accidentally re-enter find-place mode.
         this.isWaitingForFindPlace = false;
         DeviceEventEmitter.emit('onVoiceCommand', `find ${place}`);
         await this.endCommandWindow();

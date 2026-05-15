@@ -251,7 +251,7 @@ const MapViewScreen: React.FC<Props> = ({ navigation, route }) => {
       return;
     }
     if (!endLocation) {
-      TTSService.speak("Please select a destination first.");
+      TTSService.speak("Please select a destination first by saying 'find' and the place name.");
       return;
     }
     navigation.navigate('NavigationTab', {
@@ -262,6 +262,22 @@ const MapViewScreen: React.FC<Props> = ({ navigation, route }) => {
       routeGeoJSON: routeGeoJSON || undefined,
     });
   };
+
+  // Voice-triggered "start navigation". Subscribed in a separate effect so
+  // the listener closure picks up the latest userLocation / endLocation /
+  // routeGeoJSON each time those change — re-subscribing on dependency
+  // change is cheap and avoids the stale-closure trap (the static map
+  // destination listener has a similar issue, but for stable values).
+  useEffect(() => {
+    const sub = DeviceEventEmitter.addListener(
+      'startNavigationRequested',
+      () => {
+        handleStartNavigation();
+      }
+    );
+    return () => sub.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userLocation, endLocation, routeDistance, destinationPlaceName, routeGeoJSON]);
 
   const handleDownloadOffline = async (loc?: Location) => {
     if (isDownloading) return; // Prevent concurrent downloads

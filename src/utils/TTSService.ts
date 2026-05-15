@@ -1,5 +1,5 @@
 import Tts from 'react-native-tts';
-import { DeviceEventEmitter } from 'react-native';
+import { DeviceEventEmitter, Platform } from 'react-native';
 
 class TTSService {
     private isInitialized = false;
@@ -14,12 +14,37 @@ class TTSService {
         try {
             await Tts.getInitStatus();
             Tts.setDefaultLanguage('en-US');
-            // The previous iOS skip was a workaround for a BOOL* signature bug
-            // in react-native-tts 4.1.1. That's now fixed via the patch in
-            // patches/react-native-tts+4.1.1.patch, so setDefaultRate is safe
-            // on both platforms.
             Tts.setDefaultRate(0.5);
             Tts.setDefaultPitch(1.0);
+
+            // On iOS, the default English voice is the "Compact" version
+            // (~10 MB, sounds robotic). The "Enhanced" / "Premium" versions
+            // (~150-500 MB if downloaded by the user in Settings → Accessibility
+            // → Spoken Content → Voices) sound MUCH cleaner. Pick the best
+            // available one — falls back gracefully to whatever exists.
+            if (Platform.OS === 'ios') {
+                try {
+                    const voices: any[] = await Tts.voices();
+                    // Prefer Enhanced / Premium English voices in this order.
+                    const ranked = voices
+                        .filter(v => v.language?.startsWith('en'))
+                        .sort((a, b) => {
+                            const score = (v: any) => {
+                                if (v.quality === 'Premium' || v.quality === 500) return 3;
+                                if (v.quality === 'Enhanced' || v.quality === 400) return 2;
+                                return 1;
+                            };
+                            return score(b) - score(a);
+                        });
+                    if (ranked[0]) {
+                        await Tts.setDefaultVoice(ranked[0].id);
+                        console.log('TTS: using voice', ranked[0].name, '(' + ranked[0].quality + ')');
+                    }
+                } catch (e) {
+                    console.warn('TTS voice selection failed:', e);
+                }
+            }
+
             this.isInitialized = true;
             console.log('TTS Initialized');
         } catch (err: any) {

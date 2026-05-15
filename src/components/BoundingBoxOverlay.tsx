@@ -3,16 +3,19 @@ import { View, Text, StyleSheet, Dimensions } from 'react-native';
 import Svg, { Polygon, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { Detection } from '../hooks/useObjectDetection';
 import { COCO_LABELS, getBoxColor } from '../utils/cocoLabels';
+import { TRAPEZOID as ENGINE_TRAPEZOID } from '../utils/NavigationEngine';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
-// Trapezoid coordinates (Normalized 0-1) based on the user's Python script
-// Narrower at top (horizon), wider at bottom (near feet)
+// Trapezoid coords MUST match what NavigationEngine.checkCollision() uses,
+// otherwise the user sees a red zone on screen but the engine thinks the
+// path is somewhere else → "obstacle detected" shows but no direction is
+// spoken. Re-deriving here from the single source of truth in NavigationEngine.
 const TRAPEZOID = {
-  p1: { x: 0.38, y: 0.35 }, // Top Left (Far ahead)
-  p2: { x: 0.62, y: 0.35 }, // Top Right
-  p3: { x: 1.00, y: 1.00 }, // Bottom Right (Absolute Bottom Edge)
-  p4: { x: 0.00, y: 1.00 }, // Bottom Left
+  p1: { x: ENGINE_TRAPEZOID.xTopLeft,     y: ENGINE_TRAPEZOID.yMin }, // far-left
+  p2: { x: ENGINE_TRAPEZOID.xTopRight,    y: ENGINE_TRAPEZOID.yMin }, // far-right
+  p3: { x: ENGINE_TRAPEZOID.xBottomRight, y: ENGINE_TRAPEZOID.yMax }, // near-right
+  p4: { x: ENGINE_TRAPEZOID.xBottomLeft,  y: ENGINE_TRAPEZOID.yMax }, // near-left
 };
 
 interface BoundingBoxOverlayProps {

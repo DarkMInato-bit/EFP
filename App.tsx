@@ -69,6 +69,19 @@ const App = () => {
       return;
     }
 
+    // 0. "start navigation" / "begin navigation" / "let's go now" → tell
+    //    MapView to fire its existing Start Navigation flow. Matched BEFORE
+    //    the generic tab-keyword loop so "navigation" alone still goes to
+    //    the camera tab while "start navigation" launches the route.
+    if (
+      /\b(start|begin)\b.*\bnavigation\b/.test(lowerCommand) ||
+      /\bstart\b.*\b(now|route|going|trip)\b/.test(lowerCommand) ||
+      /\b(let'?s|lets)\s+go\b/.test(lowerCommand)
+    ) {
+      DeviceEventEmitter.emit('startNavigationRequested');
+      return;
+    }
+
     // 1. "navigate / go / take me to <place>" — try to extract a destination
     //    phrase. Shortened to allow "navigate <place>" directly.
     //    Added "never get" as a fallback since Vosk often mishears "navigate" as "never get".

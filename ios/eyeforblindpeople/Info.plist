@@ -57,6 +57,19 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
+	<!-- audio: lets Vosk continue listening for wake words and lets TTS
+	     keep speaking even when the screen locks or another app comes
+	     to the foreground. Without this, iOS silently kills the audio
+	     pipeline a few seconds after the app loses focus, which is
+	     exactly what was producing the "Home Dashboard" cutoff and the
+	     non-responsive wake word.
+	     location: needed so the GPS watchPosition keeps emitting updates
+	     while the user has the navigation screen open. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+		<string>location</string>
+	</array>
 	<key>UIAppFonts</key>
 	<array>
 		<string>AntDesign.ttf</string>

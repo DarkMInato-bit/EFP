@@ -52827,10 +52827,46 @@ new file mode 100644
 index 0000000..a14535b
 Binary files /dev/null and b/node_modules/react-native-tts/android/build/tmp/compileReleaseJavaWithJavac/previous-compilation-data.bin differ
 diff --git a/node_modules/react-native-tts/ios/TextToSpeech/TextToSpeech.m b/node_modules/react-native-tts/ios/TextToSpeech/TextToSpeech.m
-index 1e769cc..da086bc 100644
+index 1e769cc..8a157e2 100644
 --- a/node_modules/react-native-tts/ios/TextToSpeech/TextToSpeech.m
 +++ b/node_modules/react-native-tts/ios/TextToSpeech/TextToSpeech.m
-@@ -94,30 +94,18 @@ + (BOOL)requiresMainQueueSetup
+@@ -78,46 +78,44 @@ + (BOOL)requiresMainQueueSetup
+         utterance.pitchMultiplier = _defaultPitch;
+     }
+ 
+-    if([_ignoreSilentSwitch isEqualToString:@"ignore"]) {
+-        [[AVAudioSession sharedInstance]
+-         setCategory:AVAudioSessionCategoryPlayback
+-         mode:AVAudioSessionModeVoicePrompt
+-         // This will pause a spoken audio like podcast or audiobook and duck the volume for music
+-         options:AVAudioSessionCategoryOptionInterruptSpokenAudioAndMixWithOthers
+-         error:nil
+-        ];
+-    } else if([_ignoreSilentSwitch isEqualToString:@"obey"]) {
+-        [[AVAudioSession sharedInstance] setCategory:AVAudioSessionCategoryAmbient error:nil];
++    // PATCHED: use PlayAndRecord (so Vosk's mic isn't clobbered) with
++    // SpokenAudio mode (NOT Default/VoicePrompt — those enable iOS voice
++    // processing for VoIP, which makes TTS sound thin/processed). Bluetooth
++    // option removed — it was routing audio through non-audio BT devices
++    // and picking low-quality codecs.
++    AVAudioSession *session = [AVAudioSession sharedInstance];
++    if([_ignoreSilentSwitch isEqualToString:@"obey"]) {
++        [session setCategory:AVAudioSessionCategoryAmbient error:nil];
++    } else {
++        AVAudioSessionCategoryOptions opts = AVAudioSessionCategoryOptionDefaultToSpeaker;
++        if ([_ignoreSilentSwitch isEqualToString:@"ignore"]) {
++            opts |= AVAudioSessionCategoryOptionInterruptSpokenAudioAndMixWithOthers;
++        }
++        [session setCategory:AVAudioSessionCategoryPlayAndRecord
++                        mode:AVAudioSessionModeSpokenAudio
++                     options:opts
++                       error:nil];
+     }
++    // Force route to the loudspeaker (DefaultToSpeaker alone is a hint).
++    [session overrideOutputAudioPort:AVAudioSessionPortOverrideSpeaker error:nil];
++    [session setActive:YES error:nil];
+ 
+     [self.synthesizer speakUtterance:utterance];
      resolve([NSNumber numberWithUnsignedLong:utterance.hash]);
  }
  
@@ -52865,7 +52901,7 @@ index 1e769cc..da086bc 100644
  
      BOOL paused = [self.synthesizer pauseSpeakingAtBoundary:boundary];
  
-@@ -132,7 +120,7 @@ + (BOOL)requiresMainQueueSetup
+@@ -132,7 +130,7 @@ + (BOOL)requiresMainQueueSetup
  }
  
  
@@ -52874,7 +52910,7 @@ index 1e769cc..da086bc 100644
                    resolve:(RCTPromiseResolveBlock)resolve
                    reject:(__unused RCTPromiseRejectBlock)reject)
  {
-@@ -178,7 +166,7 @@ + (BOOL)requiresMainQueueSetup
+@@ -178,7 +176,7 @@ + (BOOL)requiresMainQueueSetup
  }
  
  RCT_EXPORT_METHOD(setDefaultRate:(float)rate
