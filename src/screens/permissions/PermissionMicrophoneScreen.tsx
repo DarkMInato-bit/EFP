@@ -12,6 +12,7 @@ import AccessibleButton from '../../components/AccessibleButton';
 import TTSService from '../../utils/TTSService';
 import { scale } from '../../utils/responsive';
 import VoiceCommandService from '../../utils/VoiceCommandService';
+import LocationService from '../../utils/LocationService';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PermissionMicrophone'>;
 
@@ -99,11 +100,27 @@ const PermissionMicrophoneScreen: React.FC<Props> = ({ navigation }) => {
     } catch (err) {
       console.warn(err);
     }
+    // Start location tracking now too. App.tsx defers LocationService.init
+    // until hasSeenPermissions is true, so without this call the user would
+    // have to relaunch the app for GPS to actually start.
+    try {
+      LocationService.init();
+    } catch (err) {
+      console.warn('LocationService.init failed:', err);
+    }
     await setMetadata(null, "hasSeenPermissions", "true");
     navigation.navigate('UserSelection', {});
   };
 
   const handleDeny = async () => {
+    // Even if the user denies microphone, still start the location service
+    // since location was approved on the previous screen. LocationService
+    // gracefully handles denied permission internally.
+    try {
+      LocationService.init();
+    } catch (err) {
+      console.warn('LocationService.init failed:', err);
+    }
     await setMetadata(null, "hasSeenPermissions", "true");
     navigation.navigate('UserSelection', {});
   };

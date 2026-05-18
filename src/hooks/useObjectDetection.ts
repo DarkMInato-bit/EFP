@@ -21,6 +21,12 @@ const MODEL_INPUT_SIZE = 320;
 const NUM_CLASSES = 80;
 const NUM_ANCHORS = 2100;
 
+// 0.40 (was briefly 0.35 to catch more motorcycles, but the extra raw
+// detections amplified Android UI lag because each detection adds an
+// SVG box and an NMS comparison pass). Back to the proven value.
+// To improve motorcycle detection without the perf hit, the better
+// long-term fix is a custom model trained on relevant data — not a
+// lower confidence threshold across all classes.
 const CONFIDENCE_THRESHOLD = 0.40;
 const IOU_THRESHOLD = 0.45;
 const MAX_DETECTIONS = 10;

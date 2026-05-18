@@ -4,6 +4,8 @@ import { DeviceEventEmitter, Platform } from 'react-native';
 class TTSService {
     private isInitialized = false;
     private speaking = false;
+    private lastSpokenText = '';
+    private lastSpokenAt = 0;
 
     constructor() {
         this.init();
@@ -70,11 +72,55 @@ class TTSService {
         });
     }
 
-    public speak(text: string, interrupt = true) {
-        if (interrupt) {
+    /**
+     * Speak `text`. The `priority` flag controls interruption behaviour:
+     *  - 'critical' (default for safety alerts): stops current speech and
+     *    starts immediately. Use for "Stop", "Move left", arrival.
+     *  - 'normal' (default): only interrupts if the new text actually
+     *    differs from what's playing. Repeating the same line gets
+     *    suppressed (prevents the choppy stop/start clicks).
+     *  - 'queue': never interrupts; lets current TTS finish, queues this
+     *    one after. Use for intro / non-urgent screen announcements.
+     */
+    public speak(text: string, priority: 'critical' | 'normal' | 'queue' = 'normal') {
+        const now = Date.now();
+        const normalized = text.trim();
+        if (!normalized) return;
+
+        // Same-text dedup window — different per priority.
+        //   critical: 6.0 sec — a sustained danger ("Stop. Car ahead.") is
+        //                       announced once and then re-announced only
+        //                       every 6 sec while the same object stays in
+        //                       the path. Shorter felt like "stuck on car"
+        //                       — same line repeating every 2-3 sec. DIFFERENT
+        //                       critical alerts still interrupt instantly
+        //                       (e.g. action escalates from Move → Stop, or
+        //                       a new object enters the path).
+        //   normal:   3.0 sec — typical screen-intro suppression
+        //   queue:    no dedup — explicit chaining
+        const dedupWindowMs = priority === 'queue' ? 0 : (priority === 'critical' ? 6000 : 3000);
+        if (
+            dedupWindowMs > 0 &&
+            normalized === this.lastSpokenText &&
+            now - this.lastSpokenAt < dedupWindowMs
+        ) {
+            return;
+        }
+
+        // Interruption rules:
+        //  critical → always interrupts whatever is currently playing
+        //             (different text — same text was deduped above).
+        //  normal   → interrupts only if currently speaking AND new text
+        //             differs (the same-text dedup above already handled
+        //             the matching case, so reaching here means it differs).
+        //  queue    → never interrupts; Tts.speak queues after current.
+        if (priority === 'critical' || (priority === 'normal' && this.speaking)) {
             this.stop();
         }
-        Tts.speak(text);
+
+        Tts.speak(normalized);
+        this.lastSpokenText = normalized;
+        this.lastSpokenAt = now;
     }
 
     public stop() {

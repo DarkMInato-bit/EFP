@@ -17,21 +17,39 @@ class VoiceCommandService {
     private isWaitingForFindPlace = false;
     private isStarting = false;
     private commandTimeout: any = null;
+    // iOS-only echo-suppression window. Vosk's audio tap stays running
+    // through TTS (we don't pause on iOS — would cause choppy audio session
+    // swaps). Instead we mark a timestamp until which any Vosk result is
+    // dropped: from the moment TTS starts until 1500 ms AFTER it ends. The
+    // ms tail catches batched audio that Vosk emits a moment after TTS
+    // finishes, which still contains the speaker's tail/echo.
+    private iosTtsActiveUntil = 0;
 
     private constructor() {
-        // Listen for TTS events to pause/resume recognition
-        DeviceEventEmitter.addListener('TTS_START', () => {
-            if (this.modelLoaded) this.pauseRecognition();
-        });
-        DeviceEventEmitter.addListener('TTS_FINISH', () => {
-            if (this.modelLoaded) {
-                // 1.5s delay (was 500ms). Critical for the find-place flow:
-                // when Vosk is in full-vocab mode it would happily transcribe
-                // the speaker tail of "What would you like to find?" as a
-                // place name. The longer gap lets the audio buffer clear.
-                setTimeout(() => this.resumeRecognition(), 1500);
-            }
-        });
+        if (Platform.OS === 'ios') {
+            // iOS: keep Vosk running but mark a "TTS echo window" we use to
+            // discard results in onResult. No audio-engine restart needed.
+            DeviceEventEmitter.addListener('TTS_START', () => {
+                // Set far-future timestamp; TTS_FINISH will clamp it down.
+                this.iosTtsActiveUntil = Number.POSITIVE_INFINITY;
+            });
+            DeviceEventEmitter.addListener('TTS_FINISH', () => {
+                // 1500 ms grace period for speaker tail + Vosk batched
+                // emissions to clear before we trust the mic input again.
+                this.iosTtsActiveUntil = Date.now() + 1500;
+            });
+        } else {
+            // Android: hardware echo isn't a problem and Vosk's audio engine
+            // restart is cheap, so pause/resume is the right call.
+            DeviceEventEmitter.addListener('TTS_START', () => {
+                if (this.modelLoaded) this.pauseRecognition();
+            });
+            DeviceEventEmitter.addListener('TTS_FINISH', () => {
+                if (this.modelLoaded) {
+                    setTimeout(() => this.resumeRecognition(), 1500);
+                }
+            });
+        }
     }
 
     // Wake-word phrases. ANY of these fires handleWakeWord(). Closed grammar
@@ -127,6 +145,13 @@ class VoiceCommandService {
             this.subscriptions.push(Vosk.onResult((res: string) => {
                 if (this.isPaused || TTSService.isSpeaking()) {
                     console.log('Voice Command Service: STT is paused or app is speaking. Ignoring.');
+                    return;
+                }
+                // iOS-only echo window: even after TTS_FINISH fires, the
+                // speaker tail + Vosk's batched audio mean results emitted
+                // in the next ~1.5 sec can still contain TTS audio. Drop them.
+                if (Platform.OS === 'ios' && Date.now() < this.iosTtsActiveUntil) {
+                    console.log('Voice Command Service: ignoring Vosk result inside iOS TTS echo window.');
                     return;
                 }
 

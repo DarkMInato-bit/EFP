@@ -94,19 +94,20 @@ const MapViewScreen: React.FC<Props> = ({ navigation, route }) => {
 
     const locationSubscription = DeviceEventEmitter.addListener('onLocationUpdate', (loc) => {
       setUserLocation(loc);
-      
-      // Automatically download map for this area if not done already
+
+      // Auto-download removed. The previous behaviour silently kicked off
+      // an OfflineMapService download of ~20-50 MB of tiles every time the
+      // user opened the map screen, which (a) was unexpected (no consent),
+      // (b) consumed mobile data, and (c) created the loud "Updating
+      // offline maps…" TTS prompt. If the user wants offline maps they
+      // can trigger it explicitly via the (yet-to-add) settings toggle.
       if (!hasDownloadedInitialMap.current) {
         hasDownloadedInitialMap.current = true;
-        // Add a delay to ensure native map context is ready
-        setTimeout(() => {
-          handleDownloadOffline(loc);
-        }, 3000);
         TTSService.speak('Your location has been found.');
       }
     });
 
-    TTSService.speak("Map Screen. Say 'assistant navigate to' followed by a place name, or long press on the map. Your current location will be used as the starting point.");
+    TTSService.speak("Map Screen. Say 'Assistant' followed by 'Find' followed by a place name, or long press on the map. Your current location will be used as the starting point.");
 
     const voiceSubscription = DeviceEventEmitter.addListener('onVoiceCommand', async (text: string) => {
       console.log('MapViewScreen received voice command:', text);
@@ -200,7 +201,7 @@ const MapViewScreen: React.FC<Props> = ({ navigation, route }) => {
     setIsListening(false);
     isListeningRef.current = false;
     setIsGeocoding(true);
-    
+
     // Repeat what was heard to help the user identify noise issues
     TTSService.speak(`I heard: ${query}. Searching...`);
 
@@ -224,10 +225,10 @@ const MapViewScreen: React.FC<Props> = ({ navigation, route }) => {
     setIsListening(true);
     isListeningRef.current = true;
     lastPromptTimeRef.current = Date.now();
-    
+
     // First, speak the prompt
     TTSService.speak("Please say your destination. I will listen in 3, 2, 1, now.");
-    
+
     // Listen for when the prompt finishes
     const finishSub = DeviceEventEmitter.addListener('TTS_FINISH', () => {
       // Small delay to ensure the microphone doesn't catch the word 'now'
@@ -351,7 +352,12 @@ const MapViewScreen: React.FC<Props> = ({ navigation, route }) => {
 
   return (
     <View style={styles.wrapper}>
-      {isFocused ? (
+      {isFocused && userLocation ? (
+        // Only mount the MapView once we have a real GPS fix. Previously
+        // the map mounted immediately with a fallback Lahore centre
+        // (74.36, 31.52) and aggressively fetched tiles for that region
+        // before the user's actual location arrived — which is what the
+        // video showed flashing Lahore tiles on first open.
         <MapLibreGL.MapView
           style={styles.map}
           mapStyle={osmStyle}
@@ -361,12 +367,8 @@ const MapViewScreen: React.FC<Props> = ({ navigation, route }) => {
           attributionPosition={{ bottom: 8, right: 8 }}
         >
           <MapLibreGL.Camera
-            zoomLevel={userLocation ? 14 : 10}
-            centerCoordinate={
-              userLocation
-                ? [userLocation.longitude, userLocation.latitude]
-                : [74.3587, 31.5204]
-            }
+            zoomLevel={14}
+            centerCoordinate={[userLocation.longitude, userLocation.latitude]}
             animationDuration={1000}
           />
 

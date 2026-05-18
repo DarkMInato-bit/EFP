@@ -26,7 +26,12 @@ export const TRAPEZOID = {
 // ─────────────────────────────────────────────────────────────────────────────
 // Timing & motion constants
 // ─────────────────────────────────────────────────────────────────────────────
-const MIN_INTERVAL = 1200;
+// Minimum gap between *announcements of the same kind*. Lower for critical
+// (near tier) alerts so safety messages aren't held back by the previous
+// "Heads up" still being throttled. Higher for mid/general updates so the
+// user isn't spammed with repeats.
+const MIN_INTERVAL_NEAR = 400;     // critical: "Stop" / "Move left" — almost instant
+const MIN_INTERVAL_GENERAL = 1200; // everything else
 const APPROACH_FACTOR = 1.25;
 const AWAY_FACTOR = 0.75;
 const MAX_HISTORY = 5;
@@ -226,7 +231,6 @@ export class NavigationEngine {
   public generateInstruction(detections: NavigationDetection[]): string | null {
     try {
       const now = Date.now();
-      if (now - this.lastInstructionTime < MIN_INTERVAL) return null;
 
       if (!detections || detections.length === 0) return null;
 
@@ -248,6 +252,13 @@ export class NavigationEngine {
       const tier = this.getZoneDepth(primary);
       // Far zone: detection only, no spoken alert.
       if (tier === 'far') return null;
+
+      // Per-tier rate limit. Critical (near) alerts can fire ~3× as fast
+      // as general alerts so safety messages aren't held back behind a
+      // previous "Heads up" still under cooldown.
+      const minInterval = tier === 'near' ? MIN_INTERVAL_NEAR : MIN_INTERVAL_GENERAL;
+      if (now - this.lastInstructionTime < minInterval) return null;
+      this._lastTier = tier; // expose to the screen for haptic decisions
 
       this.detectionHistory.push({
         class: primary.className,
@@ -277,14 +288,48 @@ export class NavigationEngine {
         }
       }
 
-      if (instruction === this.lastInstruction && now - this.lastInstructionTime < 3000) {
+      // Suppress exact repeats — but only for non-critical alerts. A
+      // repeated "Stop. person ahead." every 400 ms is desired behaviour;
+      // a repeated "Heads up." every 400 ms is spammy.
+      const repeatWindow = tier === 'near' ? 600 : 3000;
+      if (instruction === this.lastInstruction && now - this.lastInstructionTime < repeatWindow) {
         return null;
       }
 
       return this._emit(instruction, now);
     } catch {
-      return 'Analyzing...';
+      return null;
     }
+  }
+
+  /** The latest tier this engine fired for. Used by the screen to decide
+   *  whether to vibrate (near tier = critical → vibrate). */
+  public getLastTier(): 'far' | 'mid' | 'near' | null {
+    return this._lastTier;
+  }
+  private _lastTier: 'far' | 'mid' | 'near' | null = null;
+
+  /** Compute the *currently* highest-priority tier of any colliding object
+   *  WITHOUT going through the rate-limited instruction pipeline. Used for
+   *  continuous haptic feedback while standing still next to an obstacle —
+   *  generateInstruction() returns null while it's deduping the same alert,
+   *  but we still want to pulse the user's wrist so they know the danger
+   *  is still there. Callers should fireHaptic(tier) themselves; this only
+   *  reports the tier, the haptic cooldown lives in the screen. */
+  public getCurrentPathTier(detections: NavigationDetection[]): 'far' | 'mid' | 'near' | null {
+    if (!detections || detections.length === 0) return null;
+    let highest: 'far' | 'mid' | 'near' | null = null;
+    const rank = { far: 1, mid: 2, near: 3 } as const;
+    for (let i = 0; i < detections.length; i++) {
+      const d = detections[i];
+      if (!this.checkCollision(d)) continue;
+      const tier = this.getZoneDepth(d);
+      if (!highest || rank[tier] > rank[highest]) {
+        highest = tier;
+        if (highest === 'near') break; // can't get higher, short-circuit
+      }
+    }
+    return highest;
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────────

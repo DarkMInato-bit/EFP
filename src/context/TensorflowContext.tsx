@@ -24,6 +24,12 @@ export const TensorflowProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   //   attaches a null delegate and the model fails to load, so we fall back
   //   to default (CPU).
   const delegate = useMemo(() => {
+    // Android: 'nnapi' is unavailable in Play Services TFLite runtime
+    // (Google removed it). Asking for it silently falls back to CPU,
+    // which gives 250-400 ms per inference on mid-range Android AND on
+    // the emulator — the laggy camera feed you saw. 'android-gpu' uses
+    // OpenGL/Vulkan via the Play Services runtime; works on both real
+    // devices (Adreno/Mali) and emulator (host GPU passthrough).
     if (Platform.OS === 'android') return 'android-gpu';
     return 'core-ml';
   }, []);

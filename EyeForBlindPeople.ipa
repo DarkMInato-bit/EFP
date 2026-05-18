@@ -1,0 +1,84 @@
+# Eye for Blind App - Step-by-Step Walkthrough
+
+This document provides a step-by-step walkthrough of the **Eye for Blind** application, highlighting its core features designed for assistive navigation.
+
+---
+
+## Step 1: Granting Permissions
+
+When you first open the app, it requests essential permissions to function correctly. These are handled in a sequential flow with clear, accessible screens.
+
+### 1.1 Camera Permission
+The app requires access to your camera to detect obstacles in real-time.
+- **What to do**: Tap the "Grant Permission" button.
+- **Visual**: A screen with a large camera icon and an explanation of why the permission is needed.
+
+![Placeholder: Camera Permission Screen](path/to/permission_camera.png)
+
+### 1.2 Location Permission
+Location access is needed for the guided map and tracking your trips.
+- **What to do**: Tap "Grant Permission" and allow access.
+- **Visual**: A screen with a location pin icon.
+
+![Placeholder: Location Permission Screen](path/to/permission_location.png)
+
+### 1.3 Microphone Permission
+Microphone access is used for voice commands to set destinations.
+- **What to do**: Tap "Grant Permission".
+- **Visual**: A screen with a microphone icon.
+
+![Placeholder: Microphone Permission Screen](path/to/permission_microphone.png)
+
+---
+
+## Step 2: Home Dashboard
+
+After permissions are granted, you arrive at the main Dashboard. This is the central hub of the app.
+
+- **TTS Greeting**: "Home Dashboard. Here you can start the vision assistant, access the guided map, or view your recent travel history."
+- **Key Features**:
+  - **Start Assistant**: Launches the camera-based obstacle detection.
+  - **Guided Map**: Opens the map to set a destination.
+  - **Recent History**: Lists your past trips.
+
+![Placeholder: Home Dashboard Screen](path/to/home_screen.png)
+
+---
+
+## Step 3: Vision Assistant (Obstacle Detection & Navigation)
+
+Tapping **Start Assistant** or navigating to a set destination opens this screen. This is the core safety feature of the app.
+
+- **What it does**: It uses your phone's back camera to scan the environment and alerts you to obstacles.
+- **Key UI Elements**:
+  - **Camera Feed**: Fills the background.
+  - **Bounding Boxes**: Visual overlays around detected objects (e.g., chairs, people).
+  - **Instruction Footer**: Displays the current instruction (e.g., "Keep your camera straight" or "Obstacle detected ahead").
+  - **Distance Overlay** (If navigating to a destination): Shows the remaining distance.
+  - **Speaker Icon**: Tap to repeat the current instruction.
+- **Feedback**: The app uses Text-to-Speech (TTS) for audio guidance and distinct vibration patterns (haptics) for near and medium obstacles.
+
+![Placeholder: Navigation Screen with Camera Feed](path/to/navigation_screen.png)
+
+---
+
+## Step 4: Guided Map
+
+Tapping **Guided Map** on the dashboard opens the map interface. This screen allows you to plan routes.
+
+- **What it does**: Shows your location on a map and allows you to set a destination.
+- **Key Features**:
+  - **Voice Search**: Tap the "Search Destination (Voice)" bar to speak your destination.
+  - **Long Press**: You can also long-press on the map to set a point.
+  - **Route Drawing**: A blue line appears showing the calculated path from OpenStreetMap.
+  - **Distance Card**: Shows the total distance to the destination.
+  - **Start Navigation Button**: Tap to begin the assisted journey.
+
+![Placeholder: Map View Screen with Route](path/to/map_view_screen.png)
+
+---
+
+## How to use this Walkthrough
+
+1. **Replace Placeholders**: Replace the `path/to/...` image paths with the actual paths to your screenshots once you add them to the project or provide them to me.
+2. **Review Descriptions**: Ensure the descriptions match the exact behavior and look of your screens.

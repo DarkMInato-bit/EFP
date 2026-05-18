@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eye for Blind - Complete Walkthrough</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <img src="images/logo.svg" alt="Logo" class="sidebar-logo">
+                <h1>Eye for Blind</h1>
+            </div>
+            <ul>
+                <li><a href="#intro" class="active">Welcome</a></li>
+                <li><a href="#auth">Authentication</a></li>
+                <li><a href="#permissions">Permissions</a></li>
+                <li><a href="#navigation">Vision Assistant</a></li>
+                <li><a href="#map">Map & Routing</a></li>
+                <li><a href="#profile">Profile & History</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="content">
+            <!-- Introduction -->
+            <section id="intro" class="section">
+                <div class="text-content">
+                    <span class="step-number">Overview</span>
+                    <h2>Empowering Independence</h2>
+                    <p>The **Eye for Blind** application is designed to assist visually impaired individuals in
+                        navigating their environment safely. This detailed walkthrough guides you through every screen
+                        and feature of the app.</p>
+                </div>
+                <div class="visual-content">
+                    <div class="device-frame">
+                        <div class="screen">
+                            <img src="images/Splash.png" alt="Splash Screen" class="screenshot-img">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+
+            <!-- Permissions -->
+            <section id="permissions" class="section">
+                <div class="text-content">
+                    <span class="step-number">Step 01</span>
+                    <h2>Getting Started</h2>
+                    <h3>Seamless Setup</h3>
+                    <p>The app requests essential permissions in a sequential flow. Clear audio cues accompany each
+                        screen to ensure accessibility.</p>
+                </div>
+                <div class="visual-content grid-view">
+                    <div class="device-frame small">
+                        <div class="screen">
+                            <img src="images/CameraPerm.png" alt="Camera Perm" class="screenshot-img">
+                        </div>
+                        <p class="frame-caption">Camera</p>
+                    </div>
+                    <div class="device-frame small">
+                        <div class="screen">
+                            <img src="images/LocationPerm.png" alt="Location Perm" class="screenshot-img">
+                        </div>
+                        <p class="frame-caption">Location</p>
+                    </div>
+                    <div class="device-frame small">
+                        <div class="screen">
+                            <img src="images/VoicePerm.png" alt="Voice Perm" class="screenshot-img">
+                        </div>
+                        <p class="frame-caption">Microphone</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Authentication -->
+            <section id="auth" class="section">
+                <div class="text-content">
+                    <span class="step-number">Step 02</span>
+                    <h2>Making Account</h2>
+                    <p>Access the app through a simple authentication flow. Includes login, signup, and password reset
+                        options.</p>
+                </div>
+                <div class="visual-content grid-view">
+                    <div class="device-frame small">
+                        <div class="screen">
+                            <img src="images/Login.png" alt="Login" class="screenshot-img">
+                        </div>
+                        <p class="frame-caption">Login</p>
+                    </div>
+                    <div class="device-frame small">
+                        <div class="screen">
+                            <img src="images/SignUp.png" alt="Sign Up" class="screenshot-img">
+                        </div>
+                        <p class="frame-caption">Sign Up</p>
+                    </div>
+                    <div class="device-frame small">
+                        <div class="screen">
+                            <img src="images/ResetPass.png" alt="Welcome" class="screenshot-img">
+                        </div>
+                        <p class="frame-caption">Reset Password</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Navigation -->
+            <section id="navigation" class="section">
+                <div class="text-content">
+                    <span class="step-number">Step 03</span>
+                    <h2>Vision Assistant</h2>
+                    <p>The core safety feature. Using the back camera, the app scans for obstacles and provides
+                        real-time guidance with bounding boxes and audio alerts.</p>
+                </div>
+                <div class="visual-content">
+                    <div class="device-frame">
+                        <div class="screen">
+                            <img src="images/Navigation.jpg" alt="Navigation" class="screenshot-img">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Map -->
+            <section id="map" class="section">
+                <div class="text-content">
+                    <span class="step-number">Step 04</span>
+                    <h2>Guided Exploration</h2>
+                    <p>Plan your journey. Set destinations via voice command or interaction. The app calculates the
+                        route using OSRM and guides you.</p>
+                </div>
+                <div class="visual-content grid-view">
+                    <div class="device-frame small">
+                        <div class="screen">
+                            <img src="images/MapScreen.png" alt="Map" class="screenshot-img">
+                        </div>
+                        <p class="frame-caption">Map Search</p>
+                    </div>
+                    <div class="device-frame small">
+                        <div class="screen">
+                            <img src="images/OSRM+Map.png" alt="OSRM Map" class="screenshot-img">
+                        </div>
+                        <p class="frame-caption">Route View</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profile & History -->
+            <section id="profile" class="section">
+                <div class="text-content">
+                    <span class="step-number">Step 05</span>
+                    <h2>Your Data</h2>
+                    <p>View your trip history and manage your profile settings.</p>
+                </div>
+                <div class="visual-content grid-view">
+                    <div class="device-frame small">
+                        <div class="screen">
+                            <img src="images/History.png" alt="History" class="screenshot-img">
+                        </div>
+                        <p class="frame-caption">Trip History</p>
+                    </div>
+                    <div class="device-frame small">
+                        <div class="screen">
+                            <img src="images/ProfileScreen.png" alt="Profile" class="screenshot-img">
+                        </div>
+                        <p class="frame-caption">Profile</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const sections = document.querySelectorAll('.section');
+        const navLinks = document.querySelectorAll('.sidebar ul li a');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= (sectionTop - 200)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').slice(1) === current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

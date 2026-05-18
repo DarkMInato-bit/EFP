@@ -2,7 +2,7 @@
 
 // export default NavigationScreen;
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, Vibration } from 'react-native';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { MainTabParamList } from '../../navigation/MainTabNavigator';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
@@ -95,33 +95,74 @@ const NavigationScreen: React.FC<Props> = ({ navigation, route }) => {
   const lastDetectionUiUpdateRef = React.useRef(0);
   const DETECTION_UI_INTERVAL_MS = 200;
 
+  // Haptic patterns. Single pulse for mid-tier "heads up", double pulse for
+  // near-tier "stop". Built-in Vibration API — no extra dependency.
+  // Throttled per-tier so we don't buzz constantly while an obstacle stays
+  // in path (the spoken alert handles re-emphasis).
+  const lastHapticAtRef = React.useRef(0);
+  const HAPTIC_COOLDOWN_MS = 1500;
+  const fireHaptic = (tier: 'far' | 'mid' | 'near' | null) => {
+    if (!tier || tier === 'far') return;
+    const now = Date.now();
+    if (now - lastHapticAtRef.current < HAPTIC_COOLDOWN_MS) return;
+    lastHapticAtRef.current = now;
+    // Pattern is an array of alternating wait/vibrate durations (ms).
+    // [waitBeforeStart, vibrate, pause, vibrate, ...]
+    if (tier === 'near') {
+      // Sharp double-pulse — "Stop / move now".
+      Vibration.vibrate([0, 80, 100, 80]);
+    } else {
+      // Single softer pulse — "Heads up".
+      Vibration.vibrate([0, 60]);
+    }
+  };
+
+  // TEMPORARY DIAGNOSTIC: log once every 2s what we're detecting and
+  // whether any are colliding with the trapezoid. Remove once collision
+  // routing is confirmed working.
+  const lastDebugLogAtRef = React.useRef(0);
+
   const handleDetections = useCallback((d: Detection[]) => {
     const now = Date.now();
     if (now - lastDetectionUiUpdateRef.current >= DETECTION_UI_INTERVAL_MS) {
       lastDetectionUiUpdateRef.current = now;
       setDetections(d);
     }
-    // Engine call is NOT throttled here — the engine's own MIN_INTERVAL
-    // (1.2 s) handles announcement rate-limiting, and skipping engine
-    // calls would mean we miss the moment an obstacle enters the path.
     const newInstruction = engineRef.current.generateInstruction(d);
     if (newInstruction) {
       setInstruction(newInstruction);
-      TTSService.speak(newInstruction);
+      const tier = engineRef.current.getLastTier();
+      TTSService.speak(newInstruction, tier === 'near' ? 'critical' : 'normal');
+      fireHaptic(tier);
+    }
+
+    // Debug snapshot every 2 sec
+    if (now - lastDebugLogAtRef.current >= 2000) {
+      lastDebugLogAtRef.current = now;
+      const top = d.slice(0, 3).map(det => ({
+        c: det.className,
+        s: det.score.toFixed(2),
+        bb: `[${det.x1.toFixed(2)},${det.y1.toFixed(2)},${det.x2.toFixed(2)},${det.y2.toFixed(2)}]`,
+        coll: engineRef.current.checkCollision(det),
+      }));
+      console.log('[DETECT]', JSON.stringify(top));
     }
   }, []);
 
   const { modelState, processFrame, detectionsShared } = useObjectDetection(handleDetections);
 
   // ✅ Frame processor on worklet thread.
-  // 12 fps target — gives ~80 ms cadence, which is what you wanted. Made
-  // possible by capping the camera preview format above (720p instead of
-  // 1080p), which freed up GPU bandwidth for TFLite. If you see preview
-  // lag come back, drop this to 8 or 6.
+  // 5 fps target × FRAME_SKIP=2 = ~2.5 inferences/sec. This is the
+  // proven-working rate that doesn't thermal-throttle the SoC, doesn't
+  // starve the UI thread, and doesn't pile up bridge calls. Previous
+  // values (12 fps) seemed reasonable on paper but caused Android lag
+  // because TFLite + camera preview + SVG overlay + TTS calls together
+  // exceed what the Snapdragon 732G can sustain without throttling.
+  // DON'T raise this without a sustained-thermal test on the target device.
   const frameProcessor = useFrameProcessor(
     (frame) => {
       'worklet';
-      runAtTargetFps(12, () => {
+      runAtTargetFps(5, () => {
         'worklet';
         processFrame(frame);
       });

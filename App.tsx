@@ -21,17 +21,20 @@ export const TAB_KEYWORDS: Record<string, { tab: string; phrase: string }> = {
 
 const App = () => {
   React.useEffect(() => {
-    // Start global location tracking immediately
-    LocationService.init();
-
-    // Start Always Listening Service with a slight delay to ensure app is fully foregrounded
-    // Skip in test environment to avoid lingering timers after teardown
+    // Defer both location AND voice service init until AFTER the user has
+    // been through the permission screens. Previously LocationService.init
+    // ran on app launch and the system permission dialog fired on the
+    // splash screen, before the user reached PermissionLocationScreen
+    // which is supposed to explain why we need it. Gating both services
+    // on the same hasSeenPermissions flag keeps the permission flow
+    // consistent — explanation screens first, then system dialogs.
     // @ts-ignore - process is global in tests
     const timer = (typeof process !== 'undefined' && process.env.NODE_ENV === 'test')
       ? null
       : setTimeout(async () => {
         const hasSeenPermissions = await getMetadata(null, "hasSeenPermissions");
         if (hasSeenPermissions === "true") {
+          LocationService.init();
           VoiceCommandService.startService();
         }
       }, 500);

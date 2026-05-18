@@ -369824,11 +369824,11 @@ index 0000000..960cd2e
 +--right-context=3
 diff --git a/node_modules/react-native-vosk/android/build/generated/assets/model-en/uuid b/node_modules/react-native-vosk/android/build/generated/assets/model-en/uuid
 new file mode 100644
-index 0000000..23df1c2
+index 0000000..068d1b0
 --- /dev/null
 +++ b/node_modules/react-native-vosk/android/build/generated/assets/model-en/uuid
 @@ -0,0 +1 @@
-+f0bc6ddf-04aa-4ba4-b1dd-2327169981b7
++c177a32c-e685-4b02-884c-6489c3449f7c
 \ No newline at end of file
 diff --git a/node_modules/react-native-vosk/android/build/generated/source/buildConfig/debug/com/vosk/BuildConfig.java b/node_modules/react-native-vosk/android/build/generated/source/buildConfig/debug/com/vosk/BuildConfig.java
 new file mode 100644
@@ -740410,11 +740410,11 @@ index 0000000..960cd2e
 +--right-context=3
 diff --git a/node_modules/react-native-vosk/android/build/intermediates/assets/debug/mergeDebugAssets/model-en/uuid b/node_modules/react-native-vosk/android/build/intermediates/assets/debug/mergeDebugAssets/model-en/uuid
 new file mode 100644
-index 0000000..b3b2ea9
+index 0000000..068d1b0
 --- /dev/null
 +++ b/node_modules/react-native-vosk/android/build/intermediates/assets/debug/mergeDebugAssets/model-en/uuid
 @@ -0,0 +1 @@
-+f7d6c27e-bcf2-4b67-9e88-c9532abc7b0d
++c177a32c-e685-4b02-884c-6489c3449f7c
 \ No newline at end of file
 diff --git a/node_modules/react-native-vosk/android/build/intermediates/assets/release/mergeReleaseAssets/model-en-i/README b/node_modules/react-native-vosk/android/build/intermediates/assets/release/mergeReleaseAssets/model-en-i/README
 new file mode 100644
