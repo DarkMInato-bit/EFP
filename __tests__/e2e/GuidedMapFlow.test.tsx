@@ -41,8 +41,7 @@ describe('Automation: Guided Map Flow', () => {
     doublePress(mapButton);
 
     // 4. Verify Map Screen UI
-    await waitFor(() => expect(screen.getByLabelText(/Tap to select start point/i)).toBeTruthy());
-    expect(screen.getByLabelText(/Tap to select destination/i)).toBeTruthy();
+    await waitFor(() => expect(screen.getByLabelText(/Tap to search destination by voice, or long press on the map/i)).toBeTruthy());
     expect(screen.getByLabelText(/Start Navigation/i)).toBeTruthy();
 
     // 5. Verify voice feedback for Map Screen

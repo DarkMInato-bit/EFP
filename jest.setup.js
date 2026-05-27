@@ -20,6 +20,11 @@ jest.mock('react-native-vision-camera', () => {
   return {
     Camera,
     useCameraDevice: jest.fn(() => ({ name: 'back' })),
+    useCameraFormat: jest.fn(() => ({
+      videoResolution: { width: 1280, height: 720 },
+      photoResolution: { width: 1280, height: 720 },
+      fps: 30,
+    })),
     useFrameProcessor: jest.fn(),
     runAtTargetFps: jest.fn((fps, callback) => callback()),
     CameraPermissionStatus: jest.fn(),
@@ -146,7 +151,7 @@ jest.mock('react-native-vector-icons/MaterialIcons', () => 'Icon', { virtual: tr
 jest.mock('react-native-background-actions', () => ({
   start: jest.fn(),
   stop: jest.fn(),
-  isRunning: jest.fn(),
+  isRunning: jest.fn(() => true),
 }), { virtual: true });
 
 // Mock react-native-worklets-core
@@ -201,4 +206,17 @@ jest.mock('vision-camera-resize-plugin', () => ({
   useResizePlugin: jest.fn(() => ({
     resize: jest.fn(),
   })),
+}), { virtual: true });
+
+// Mocks for @react-native-voice/voice
+jest.mock('@react-native-voice/voice', () => ({
+  start: jest.fn(),
+  stop: jest.fn(),
+  destroy: jest.fn(),
+  onSpeechStart: jest.fn(),
+  onSpeechEnd: jest.fn(),
+  onSpeechResults: jest.fn(),
+  onSpeechError: jest.fn(),
+  addEventListener: jest.fn(),
+  removeEventListener: jest.fn(),
 }), { virtual: true });

@@ -1,0 +1,1808 @@
+
+> eyeforblindpeople@0.0.1 test
+> jest
+
+FAIL __tests__/integration/VoiceInteraction.test.tsx
+  ● Integration: Voice Assistant and TTS Interaction › Scenario 10: Recognition pauses when TTS starts and resumes when it finishes
+
+    expect(jest.fn()).toHaveBeenCalled()
+
+    Expected number of calls: >= 1
+    Received number of calls:    0
+
+      67 |
+      68 |     // 3. Verify Vosk.stop was called (to pause recognition)
+    > 69 |     expect(Vosk.stop).toHaveBeenCalled();
+         |                       ^
+      70 |     // @ts-ignore
+      71 |     expect(VoiceCommandService.isPaused).toBe(true);
+      72 |
+
+      at Object.toHaveBeenCalled (__tests__/integration/VoiceInteraction.test.tsx:69:23)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL __tests__/VoiceCommandService.test.ts
+  ● Console
+
+    console.log
+      Voice Command Service: Native speech ended, resuming wake word detection...
+
+      at VoiceCommandService.log (src/utils/VoiceCommandService.ts:456:17)
+
+    console.error
+      Error stopping voice recognition: ReferenceError: Voice is not defined
+          at VoiceCommandService.<anonymous> (/Users/hammadawan/Desktop/Eyeforblindpeople/src/utils/VoiceCommandService.ts:458:13)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+          at _next (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+          at /Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+          at new Promise (<anonymous>)
+          at VoiceCommandService.<anonymous> (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+          at VoiceCommandService.apply [as onNativeSpeechEnd] (/Users/hammadawan/Desktop/Eyeforblindpeople/src/utils/VoiceCommandService.ts:455:35)
+          at Object.onNativeSpeechEnd (/Users/hammadawan/Desktop/Eyeforblindpeople/__tests__/VoiceCommandService.test.ts:50:31)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+          at _next (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+          at /Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+          at new Promise (<anonymous>)
+          at Object.<anonymous> (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+          at Promise.then.completed (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/jest-circus/build/utils.js:298:28)
+          at new Promise (<anonymous>)
+          at callAsyncCircusFn (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/jest-circus/build/utils.js:231:10)
+          at _callCircusTest (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/jest-circus/build/run.js:316:40)
+          at processTicksAndRejections (node:internal/process/task_queues:95:5)
+          at _runTest (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/jest-circus/build/run.js:252:3)
+          at _runTestsForDescribeBlock (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/jest-circus/build/run.js:126:9)
+          at _runTestsForDescribeBlock (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/jest-circus/build/run.js:121:9)
+          at run (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/jest-circus/build/run.js:71:3)
+          at runAndTransformResultsToJestFormat (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+          at jestAdapter (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+          at runTestInternal (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/jest-runner/build/runTest.js:367:16)
+          at runTest (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/jest-runner/build/runTest.js:444:34)
+          at Object.worker (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/jest-runner/build/testWorker.js:106:12)
+
+      458 |             await Voice.stop();
+      459 |         } catch (e) {
+    > 460 |             console.error('Error stopping voice recognition:', e);
+          |                     ^
+      461 |         }
+      462 |         // Resume Vosk for wake word detection
+      463 |         if (this.modelLoaded) {
+
+      at VoiceCommandService.error (src/utils/VoiceCommandService.ts:460:21)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at VoiceCommandService.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at VoiceCommandService.apply [as onNativeSpeechEnd] (src/utils/VoiceCommandService.ts:455:35)
+      at Object.onNativeSpeechEnd (__tests__/VoiceCommandService.test.ts:50:31)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● VoiceCommandService Hybrid Architecture › handleWakeWord switches from Vosk to Native Voice
+
+    expect(jest.fn()).toHaveBeenCalled()
+
+    Expected number of calls: >= 1
+    Received number of calls:    0
+
+      34 |     await VoiceCommandService.handleWakeWord();
+      35 |
+    > 36 |     expect(Vosk.stop).toHaveBeenCalled();
+         |                       ^
+      37 |     expect(TTSService.speak).toHaveBeenCalledWith("Yes? I am listening.");
+      38 |     
+      39 |     // Simulate TTS Finish event to trigger the native voice start
+
+      at Object.toHaveBeenCalled (__tests__/VoiceCommandService.test.ts:36:23)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● VoiceCommandService Hybrid Architecture › onNativeSpeechEnd resumes Vosk in wake-only mode
+
+    expect(jest.fn()).toHaveBeenCalled()
+
+    Expected number of calls: >= 1
+    Received number of calls:    0
+
+      50 |     await VoiceCommandService.onNativeSpeechEnd();
+      51 |
+    > 52 |     expect(Voice.stop).toHaveBeenCalled();
+         |                        ^
+      53 |     // Should resume Vosk with the restricted wake grammar
+      54 |     expect(Vosk.start).toHaveBeenCalledWith({ 
+      55 |       grammar: expect.arrayContaining(["assistant"]) 
+
+      at Object.toHaveBeenCalled (__tests__/VoiceCommandService.test.ts:52:24)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/App.test.ts
+  ● Console
+
+    console.warn
+      TTS voice selection failed: TypeError: _reactNativeTts.default.voices is not a function
+          at TTSService.voices (/Users/hammadawan/Desktop/Eyeforblindpeople/src/utils/TTSService.ts:29:53)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+          at _next (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+          at processTicksAndRejections (node:internal/process/task_queues:95:5)
+
+      44 |                     }
+      45 |                 } catch (e) {
+    > 46 |                     console.warn('TTS voice selection failed:', e);
+         |                             ^
+      47 |                 }
+      48 |             }
+      49 |
+
+      at TTSService.warn (src/utils/TTSService.ts:46:29)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.log
+      TTS Initialized
+
+      at TTSService.log (src/utils/TTSService.ts:51:21)
+
+  ● App Voice Command Logic › Tab keywords are correctly mapped
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "VisionTab"
+    Received: "NavigationTab"
+
+      20 |
+      21 |   test('Tab keywords are correctly mapped', () => {
+    > 22 |     expect(TAB_KEYWORDS['camera'].tab).toBe('VisionTab');
+         |                                        ^
+      23 |     expect(TAB_KEYWORDS['history'].tab).toBe('HistoryTab');
+      24 |     expect(TAB_KEYWORDS['map'].tab).toBe('MapTab');
+      25 |   });
+
+      at Object.toBe (__tests__/App.test.ts:22:40)
+
+FAIL __tests__/e2e/DashboardNavigation.test.tsx
+  ● Console
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+  ● Automation: Dashboard Navigation › Scenario 3: Navigate from Dashboard to Assistant and Back
+
+    TypeError: (0 , _reactNativeVisionCamera.useCameraFormat) is not a function
+
+      50 |   //   - 30 fps cap (default is sometimes 60 on flagship devices)
+      51 |   // useCameraFormat picks the closest available format on the actual device.
+    > 52 |   const format = useCameraFormat(device, [
+         |                                 ^
+      53 |     { videoResolution: { width: 1280, height: 720 } },
+      54 |     { photoResolution: { width: 1280, height: 720 } },
+      55 |     { fps: 30 },
+
+      at NavigationScreen (src/screens/main/NavigationScreen.tsx:52:33)
+      at Object.react_stack_bottom_frame (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13976:20)
+      at renderWithHooks (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2866:22)
+      at updateFunctionComponent (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6006:19)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7474:18)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10980:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10816:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10797:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10384:39)
+      at performSyncWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2109:7)
+      at flushSyncWorkAcrossRoots_impl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1954:21)
+      at processRootScheduleInMicrotask (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1985:7)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2119:11
+      at flushActQueue (node_modules/react/cjs/react.development.js:566:34)
+      at Object.<anonymous>.process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:860:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at fireEvent (node_modules/@testing-library/react-native/src/fire-event.ts:122:11)
+      at Function.fireEvent [as press] (node_modules/@testing-library/react-native/src/fire-event.ts:130:3)
+      at press (__tests__/e2e/DashboardNavigation.test.tsx:29:13)
+      at Object.doublePress (__tests__/e2e/DashboardNavigation.test.tsx:44:5)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/aligned/unit/Nav_TC06.test.tsx
+  ● Console
+
+    console.warn
+      TTS voice selection failed: TypeError: _reactNativeTts.default.voices is not a function
+          at TTSService.voices (/Users/hammadawan/Desktop/Eyeforblindpeople/src/utils/TTSService.ts:29:53)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+          at _next (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+          at processTicksAndRejections (node:internal/process/task_queues:95:5)
+
+      44 |                     }
+      45 |                 } catch (e) {
+    > 46 |                     console.warn('TTS voice selection failed:', e);
+         |                             ^
+      47 |                 }
+      48 |             }
+      49 |
+
+      at TTSService.warn (src/utils/TTSService.ts:46:29)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.log
+      TTS Initialized
+
+      at TTSService.log (src/utils/TTSService.ts:51:21)
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+  ● Unit Testing: Navigation (TC-06) › TC-06: Check assistant navigation
+
+    TypeError: (0 , _reactNativeVisionCamera.useCameraFormat) is not a function
+
+      50 |   //   - 30 fps cap (default is sometimes 60 on flagship devices)
+      51 |   // useCameraFormat picks the closest available format on the actual device.
+    > 52 |   const format = useCameraFormat(device, [
+         |                                 ^
+      53 |     { videoResolution: { width: 1280, height: 720 } },
+      54 |     { photoResolution: { width: 1280, height: 720 } },
+      55 |     { fps: 30 },
+
+      at NavigationScreen (src/screens/main/NavigationScreen.tsx:52:33)
+      at Object.react_stack_bottom_frame (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13976:20)
+      at renderWithHooks (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2866:22)
+      at updateFunctionComponent (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6006:19)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7474:18)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10980:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10816:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10797:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10384:39)
+      at performSyncWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2109:7)
+      at flushSyncWorkAcrossRoots_impl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1954:21)
+      at processRootScheduleInMicrotask (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1985:7)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2119:11
+      at flushActQueue (node_modules/react/cjs/react.development.js:566:34)
+      at Object.<anonymous>.process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:860:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at fireEvent (node_modules/@testing-library/react-native/src/fire-event.ts:122:11)
+      at Function.fireEvent [as press] (node_modules/@testing-library/react-native/src/fire-event.ts:130:3)
+      at Object.press (__tests__/aligned/unit/Nav_TC06.test.tsx:37:15)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/aligned/unit/Utils_TC10.test.tsx
+  ● Console
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+  ● Unit Testing: Final Utils (TC-10) › TC-10: Check TTS output - Accessibility Feedback
+
+    TypeError: (0 , _reactNativeVisionCamera.useCameraFormat) is not a function
+
+      50 |   //   - 30 fps cap (default is sometimes 60 on flagship devices)
+      51 |   // useCameraFormat picks the closest available format on the actual device.
+    > 52 |   const format = useCameraFormat(device, [
+         |                                 ^
+      53 |     { videoResolution: { width: 1280, height: 720 } },
+      54 |     { photoResolution: { width: 1280, height: 720 } },
+      55 |     { fps: 30 },
+
+      at NavigationScreen (src/screens/main/NavigationScreen.tsx:52:33)
+      at Object.react_stack_bottom_frame (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13976:20)
+      at renderWithHooks (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2866:22)
+      at updateFunctionComponent (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6006:19)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7474:18)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10980:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10816:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10797:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10384:39)
+      at performSyncWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2109:7)
+      at flushSyncWorkAcrossRoots_impl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1954:21)
+      at processRootScheduleInMicrotask (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1985:7)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2119:11
+      at flushActQueue (node_modules/react/cjs/react.development.js:566:34)
+      at Object.<anonymous>.process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:860:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at fireEvent (node_modules/@testing-library/react-native/src/fire-event.ts:122:11)
+      at Function.fireEvent [as press] (node_modules/@testing-library/react-native/src/fire-event.ts:130:3)
+      at Object.press (__tests__/aligned/unit/Utils_TC10.test.tsx:45:15)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+PASS __tests__/aligned/functional/FunctionalTests.test.tsx
+  ● Console
+
+    console.warn
+      TTS voice selection failed: TypeError: _reactNativeTts.default.voices is not a function
+          at TTSService.voices (/Users/hammadawan/Desktop/Eyeforblindpeople/src/utils/TTSService.ts:29:53)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+          at _next (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+          at processTicksAndRejections (node:internal/process/task_queues:95:5)
+
+      44 |                     }
+      45 |                 } catch (e) {
+    > 46 |                     console.warn('TTS voice selection failed:', e);
+         |                             ^
+      47 |                 }
+      48 |             }
+      49 |
+
+      at TTSService.warn (src/utils/TTSService.ts:46:29)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.log
+      TTS Initialized
+
+      at TTSService.log (src/utils/TTSService.ts:51:21)
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+PASS __tests__/aligned/unit/Auth_TC03.test.tsx
+  ● Console
+
+    console.warn
+      TTS voice selection failed: TypeError: _reactNativeTts.default.voices is not a function
+          at TTSService.voices (/Users/hammadawan/Desktop/Eyeforblindpeople/src/utils/TTSService.ts:29:53)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+          at _next (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+          at processTicksAndRejections (node:internal/process/task_queues:95:5)
+
+      44 |                     }
+      45 |                 } catch (e) {
+    > 46 |                     console.warn('TTS voice selection failed:', e);
+         |                             ^
+      47 |                 }
+      48 |             }
+      49 |
+
+      at TTSService.warn (src/utils/TTSService.ts:46:29)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.log
+      TTS Initialized
+
+      at TTSService.log (src/utils/TTSService.ts:51:21)
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+PASS __tests__/e2e/ProfileEditFlow.test.tsx
+  ● Console
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.error
+      The action 'GO_BACK' was not handled by any navigator.
+      
+      Is there any screen to go back to?
+      
+      This is a development-only warning and won't be shown in production.
+
+      54 |             await updateUser(email, { fullname: name, password: password });
+      55 |             Alert.alert('Success', 'Profile updated!', [
+    > 56 |                 { text: 'OK', onPress: () => navigation.goBack() }
+         |                                                         ^
+      57 |             ]);
+      58 |         } catch (e) {
+      59 |             console.error('Failed to update user:', e);
+
+      at error (node_modules/@react-navigation/core/src/BaseNavigationContainer.tsx:441:17)
+      at latestCallback (node_modules/@react-navigation/core/node_modules/use-latest-callback/lib/src/index.js:21:28)
+      at onUnhandledActionParent (node_modules/@react-navigation/core/src/useNavigationBuilder.tsx:934:5)
+      at latestCallback (node_modules/@react-navigation/core/node_modules/use-latest-callback/lib/src/index.js:21:28)
+      at Object.onUnhandledAction [as dispatch] (node_modules/@react-navigation/core/src/useNavigationHelpers.tsx:55:9)
+      at dispatch (node_modules/@react-navigation/core/src/useNavigationCache.tsx:154:22)
+      at dispatch (node_modules/@react-navigation/core/src/useNavigationCache.tsx:190:15)
+      at callback (node_modules/@react-navigation/core/src/useNavigationCache.tsx:172:11)
+      at Object.withStack [as goBack] (node_modules/@react-navigation/core/src/useNavigationCache.tsx:188:13)
+      at Object.goBack [as onPress] (src/screens/main/EditProfileScreen.tsx:56:57)
+      at Function.onPress (__tests__/e2e/ProfileEditFlow.test.tsx:41:20)
+      at alert (src/screens/main/EditProfileScreen.tsx:55:19)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+PASS __tests__/e2e/NotificationsFlow.test.tsx
+  ● Console
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+PASS __tests__/e2e/OnboardingFlow.test.tsx
+  ● Console
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.log
+      LocationService: Initializing...
+
+      at LocationService.log (src/utils/LocationService.ts:25:13)
+
+    console.log
+      LocationService: Initializing...
+
+      at LocationService.log (src/utils/LocationService.ts:25:13)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+PASS __tests__/aligned/system/SystemScenarios.test.tsx
+  ● Console
+
+    console.warn
+      TTS voice selection failed: TypeError: _reactNativeTts.default.voices is not a function
+          at TTSService.voices (/Users/hammadawan/Desktop/Eyeforblindpeople/src/utils/TTSService.ts:29:53)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+          at _next (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+          at processTicksAndRejections (node:internal/process/task_queues:95:5)
+
+      44 |                     }
+      45 |                 } catch (e) {
+    > 46 |                     console.warn('TTS voice selection failed:', e);
+         |                             ^
+      47 |                 }
+      48 |             }
+      49 |
+
+      at TTSService.warn (src/utils/TTSService.ts:46:29)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.log
+      TTS Initialized
+
+      at TTSService.log (src/utils/TTSService.ts:51:21)
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.log
+      LocationService: Initializing...
+
+      at LocationService.log (src/utils/LocationService.ts:25:13)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.log
+      App received voice command: show me the guided map
+
+      at log (App.tsx:44:15)
+
+    console.log
+      App: Switching to tab MapTab
+
+      at log (App.tsx:121:17)
+
+    console.error
+      An update to ForwardRef(BaseNavigationContainer) inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+       5 |   if (navigationRef.isReady()) {
+       6 |     // @ts-ignore - navigationRef.navigate type is complex
+    >  7 |     navigationRef.navigate(name, params);
+         |                   ^
+       8 |   } else {
+       9 |     console.warn('NavigationService: Attempted to navigate before navigation container was ready.');
+      10 |   }
+
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at forceStoreRerender (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3430:24)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3415:41
+      at listener (node_modules/@react-navigation/core/src/useSyncState.tsx:31:39)
+          at Array.forEach (<anonymous>)
+      at forEach (node_modules/@react-navigation/core/src/useSyncState.tsx:31:17)
+      at setCurrentState (node_modules/@react-navigation/core/src/useNavigationBuilder.tsx:470:7)
+      at latestCallback (node_modules/@react-navigation/core/node_modules/use-latest-callback/lib/src/index.js:21:28)
+      at setState (node_modules/@react-navigation/core/src/useOnAction.tsx:110:13)
+      at onActionParent (node_modules/@react-navigation/core/src/useOnAction.tsx:129:13)
+      at Object.onAction (node_modules/@react-navigation/core/src/useNavigationHelpers.tsx:52:23)
+      at dispatch (node_modules/@react-navigation/core/src/BaseNavigationContainer.tsx:134:57)
+      at callback (node_modules/@react-navigation/core/src/useFocusedListenersChildrenAdapter.tsx:36:41)
+      at Array.listener (node_modules/@react-navigation/core/src/useFocusedListenersChildrenAdapter.tsx:29:39)
+      at node_modules/@react-navigation/core/src/BaseNavigationContainer.tsx:134:29
+      at latestCallback (node_modules/@react-navigation/core/node_modules/use-latest-callback/lib/src/index.js:21:28)
+      at Object.dispatch (node_modules/@react-navigation/core/src/BaseNavigationContainer.tsx:199:13)
+      at Object.apply [as navigate] (node_modules/@react-navigation/core/src/createNavigationContainerRef.tsx:91:31)
+      at navigate (src/utils/NavigationService.ts:7:19)
+      at handleVoiceCommand (App.tsx:122:17)
+      at handleVoiceCommand (App.tsx:45:7)
+      at RCTDeviceEventEmitterImpl.apply (node_modules/react-native/Libraries/vendor/emitter/EventEmitter.js:130:31)
+      at apply (node_modules/react-native/Libraries/EventEmitter/RCTDeviceEventEmitter.js:14:59)
+      at RCTDeviceEventEmitterImpl.emit (node_modules/react-native/Libraries/EventEmitter/RCTDeviceEventEmitter.js:33:5)
+      at Object.emit (__tests__/aligned/system/SystemScenarios.test.tsx:96:24)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+PASS __tests__/aligned/unit/Nav_TC08.test.tsx
+  ● Console
+
+    console.warn
+      TTS voice selection failed: TypeError: _reactNativeTts.default.voices is not a function
+          at TTSService.voices (/Users/hammadawan/Desktop/Eyeforblindpeople/src/utils/TTSService.ts:29:53)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+          at _next (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+          at processTicksAndRejections (node:internal/process/task_queues:95:5)
+
+      44 |                     }
+      45 |                 } catch (e) {
+    > 46 |                     console.warn('TTS voice selection failed:', e);
+         |                             ^
+      47 |                 }
+      48 |             }
+      49 |
+
+      at TTSService.warn (src/utils/TTSService.ts:46:29)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.log
+      TTS Initialized
+
+      at TTSService.log (src/utils/TTSService.ts:51:21)
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+PASS __tests__/e2e/DataAndSettingsFlow.test.tsx
+  ● Console
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+PASS __tests__/e2e/ResetPasswordFlow.test.tsx
+  ● Console
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+PASS __tests__/aligned/unit/Auth_TC01.test.tsx
+  ● Console
+
+    console.warn
+      TTS voice selection failed: TypeError: _reactNativeTts.default.voices is not a function
+          at TTSService.voices (/Users/hammadawan/Desktop/Eyeforblindpeople/src/utils/TTSService.ts:29:53)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+          at _next (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+          at processTicksAndRejections (node:internal/process/task_queues:95:5)
+
+      44 |                     }
+      45 |                 } catch (e) {
+    > 46 |                     console.warn('TTS voice selection failed:', e);
+         |                             ^
+      47 |                 }
+      48 |             }
+      49 |
+
+      at TTSService.warn (src/utils/TTSService.ts:46:29)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.log
+      TTS Initialized
+
+      at TTSService.log (src/utils/TTSService.ts:51:21)
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+PASS __tests__/e2e/AuthenticationFlow.test.tsx
+  ● Console
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+PASS __tests__/aligned/unit/Auth_TC02.test.tsx
+  ● Console
+
+    console.warn
+      TTS voice selection failed: TypeError: _reactNativeTts.default.voices is not a function
+          at TTSService.voices (/Users/hammadawan/Desktop/Eyeforblindpeople/src/utils/TTSService.ts:29:53)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+          at _next (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+          at processTicksAndRejections (node:internal/process/task_queues:95:5)
+
+      44 |                     }
+      45 |                 } catch (e) {
+    > 46 |                     console.warn('TTS voice selection failed:', e);
+         |                             ^
+      47 |                 }
+      48 |             }
+      49 |
+
+      at TTSService.warn (src/utils/TTSService.ts:46:29)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.log
+      TTS Initialized
+
+      at TTSService.log (src/utils/TTSService.ts:51:21)
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+PASS __tests__/GeocodingService.test.ts
+  ● Console
+
+    console.warn
+      TTS voice selection failed: TypeError: _reactNativeTts.default.voices is not a function
+          at TTSService.voices (/Users/hammadawan/Desktop/Eyeforblindpeople/src/utils/TTSService.ts:29:53)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+          at _next (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+          at processTicksAndRejections (node:internal/process/task_queues:95:5)
+
+      44 |                     }
+      45 |                 } catch (e) {
+    > 46 |                     console.warn('TTS voice selection failed:', e);
+         |                             ^
+      47 |                 }
+      48 |             }
+      49 |
+
+      at TTSService.warn (src/utils/TTSService.ts:46:29)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.log
+      TTS Initialized
+
+      at TTSService.log (src/utils/TTSService.ts:51:21)
+
+    console.log
+      Geocoding: raw="hospital" cleaned="hospital"
+
+      at GeocodingService.log (src/utils/GeocodingService.ts:157:13)
+
+    console.log
+      Geocoding pass 0 (tight bounded): https://nominatim.openstreetmap.org/search?q=hospital&format=json&limit=20&viewbox=73.0400,31.4951,73.1400,31.3951&bounded=1&addressdetails=1&lat=31.4451&lon=73.09
+
+      at GeocodingService.log (src/utils/GeocodingService.ts:201:17)
+
+PASS __tests__/ModelLoading.test.ts
+PASS __tests__/App.test.tsx
+  ● Console
+
+    console.warn
+      TTS voice selection failed: TypeError: _reactNativeTts.default.voices is not a function
+          at TTSService.voices (/Users/hammadawan/Desktop/Eyeforblindpeople/src/utils/TTSService.ts:29:53)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+          at _next (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+          at processTicksAndRejections (node:internal/process/task_queues:95:5)
+
+      44 |                     }
+      45 |                 } catch (e) {
+    > 46 |                     console.warn('TTS voice selection failed:', e);
+         |                             ^
+      47 |                 }
+      48 |             }
+      49 |
+
+      at TTSService.warn (src/utils/TTSService.ts:46:29)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.log
+      TTS Initialized
+
+      at TTSService.log (src/utils/TTSService.ts:51:21)
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+PASS __tests__/aligned/unit/Utils_TC09.test.tsx
+  ● Console
+
+    console.warn
+      TTS voice selection failed: TypeError: _reactNativeTts.default.voices is not a function
+          at TTSService.voices (/Users/hammadawan/Desktop/Eyeforblindpeople/src/utils/TTSService.ts:29:53)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+          at _next (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+          at processTicksAndRejections (node:internal/process/task_queues:95:5)
+
+      44 |                     }
+      45 |                 } catch (e) {
+    > 46 |                     console.warn('TTS voice selection failed:', e);
+         |                             ^
+      47 |                 }
+      48 |             }
+      49 |
+
+      at TTSService.warn (src/utils/TTSService.ts:46:29)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.log
+      TTS Initialized
+
+      at TTSService.log (src/utils/TTSService.ts:51:21)
+
+PASS __tests__/aligned/unit/Nav_TC07.test.tsx
+  ● Console
+
+    console.warn
+      TTS voice selection failed: TypeError: _reactNativeTts.default.voices is not a function
+          at TTSService.voices (/Users/hammadawan/Desktop/Eyeforblindpeople/src/utils/TTSService.ts:29:53)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+          at _next (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+          at processTicksAndRejections (node:internal/process/task_queues:95:5)
+
+      44 |                     }
+      45 |                 } catch (e) {
+    > 46 |                     console.warn('TTS voice selection failed:', e);
+         |                             ^
+      47 |                 }
+      48 |             }
+      49 |
+
+      at TTSService.warn (src/utils/TTSService.ts:46:29)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.log
+      TTS Initialized
+
+      at TTSService.log (src/utils/TTSService.ts:51:21)
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+PASS __tests__/aligned/unit/Auth_TC04.test.tsx
+  ● Console
+
+    console.warn
+      TTS voice selection failed: TypeError: _reactNativeTts.default.voices is not a function
+          at TTSService.voices (/Users/hammadawan/Desktop/Eyeforblindpeople/src/utils/TTSService.ts:29:53)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+          at _next (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+          at processTicksAndRejections (node:internal/process/task_queues:95:5)
+
+      44 |                     }
+      45 |                 } catch (e) {
+    > 46 |                     console.warn('TTS voice selection failed:', e);
+         |                             ^
+      47 |                 }
+      48 |             }
+      49 |
+
+      at TTSService.warn (src/utils/TTSService.ts:46:29)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.log
+      TTS Initialized
+
+      at TTSService.log (src/utils/TTSService.ts:51:21)
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+PASS __tests__/aligned/unit/Nav_TC05.test.tsx
+  ● Console
+
+    console.warn
+      TTS voice selection failed: TypeError: _reactNativeTts.default.voices is not a function
+          at TTSService.voices (/Users/hammadawan/Desktop/Eyeforblindpeople/src/utils/TTSService.ts:29:53)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+          at _next (/Users/hammadawan/Desktop/Eyeforblindpeople/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+          at processTicksAndRejections (node:internal/process/task_queues:95:5)
+
+      44 |                     }
+      45 |                 } catch (e) {
+    > 46 |                     console.warn('TTS voice selection failed:', e);
+         |                             ^
+      47 |                 }
+      48 |             }
+      49 |
+
+      at TTSService.warn (src/utils/TTSService.ts:46:29)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.log
+      TTS Initialized
+
+      at TTSService.log (src/utils/TTSService.ts:51:21)
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+FAIL __tests__/e2e/GuidedMapFlow.test.tsx
+  ● Console
+
+    console.log
+      [TensorflowContext] YOLOv8 model loaded successfully.
+
+      at log (src/context/TensorflowContext.tsx:41:15)
+
+    console.log
+      [TensorflowContext] Delegate: core-ml
+
+      at log (src/context/TensorflowContext.tsx:42:15)
+
+    console.log
+      [TensorflowContext] Platform: ios
+
+      at log (src/context/TensorflowContext.tsx:43:15)
+
+    console.log
+      Cleanup: Vosk already stopped or unloaded
+
+      at VoiceCommandService.log [as cleanup] (src/utils/VoiceCommandService.ts:252:21)
+
+  ● Automation: Guided Map Flow › Scenario 4: Navigate to Guided Map and Verify UI
+
+    Unable to find an element with accessibility label: /Tap to select start point/i
+
+    [36m<View>[39m
+      [36m<View>[39m
+        [36m<View[39m
+          [33maria-hidden[39m=[32m{false}[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View>[39m
+                [36m<View[39m
+                  [33maria-hidden[39m=[32m{true}[39m
+                [36m>[39m
+                  [36m<View>[39m
+                    [36m<RCTScrollView>[39m
+                      [36m<View>[39m
+                        [36m<View>[39m
+                          [36m<Text>[39m
+                            [0mDashboard[0m
+                          [36m</Text>[39m
+                          [36m<Text>[39m
+                            [0mSelect an option to start[0m
+                          [36m</Text>[39m
+                        [36m</View>[39m
+                        [36m<View>[39m
+                          [36m<View[39m
+                            [33maccessibilityLabel[39m=[32m"Start Assistant"[39m
+                            [33maccessible[39m=[32m{true}[39m
+                          [36m>[39m
+                            [36m<Text>[39m
+                              [0mStart Assistant[0m
+                            [36m</Text>[39m
+                          [36m</View>[39m
+                          [36m<View[39m
+                            [33maccessibilityLabel[39m=[32m"Guided Map"[39m
+                            [33maccessible[39m=[32m{true}[39m
+                          [36m>[39m
+                            [36m<Text>[39m
+                              [0mGuided Map[0m
+                            [36m</Text>[39m
+                          [36m</View>[39m
+                        [36m</View>[39m
+                        [36m<View>[39m
+                          [36m<View>[39m
+                            [36m<Text>[39m
+                              [0mRecent History[0m
+                            [36m</Text>[39m
+                            [36m<View[39m
+                              [33maccessibilityLabel[39m=[32m"View All History"[39m
+                              [33maccessible[39m=[32m{true}[39m
+                            [36m>[39m
+                              [36m<Text>[39m
+                                [0mView All[0m
+                              [36m</Text>[39m
+                            [36m</View>[39m
+                          [36m</View>[39m
+                          [36m<View>[39m
+                            [36m<Text>[39m
+                              [0mNo recent trips found[0m
+                            [36m</Text>[39m
+                          [36m</View>[39m
+                        [36m</View>[39m
+                      [36m</View>[39m
+                    [36m</RCTScrollView>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+              [36m<View>[39m
+                [36m<View[39m
+                  [33maria-hidden[39m=[32m{false}[39m
+                [36m>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<View />[39m
+                      [36m<View[39m
+                        [33mpointerEvents[39m=[32m"box-none"[39m
+                      [36m>[39m
+                        [36m<View[39m
+                          [33mpointerEvents[39m=[32m"box-none"[39m
+                        [36m>[39m
+                          [36m<View>[39m
+                            [36m<View[39m
+                              [33maccessibilityLabel[39m=[32m"Tap to search destination by voice, or long press on the map."[39m
+                              [33maccessibilityState[39m=[32m{
+                                {
+                                  "disabled": false,
+                                }
+                              }[39m
+                              [33maccessible[39m=[32m{true}[39m
+                            [36m>[39m
+                              [36m<Text>[39m
+                                [0mSearch Destination (Voice)[0m
+                              [36m</Text>[39m
+                            [36m</View>[39m
+                            [36m<View[39m
+                              [33maccessibilityLabel[39m=[32m"Clear destination"[39m
+                              [33maccessible[39m=[32m{true}[39m
+                            [36m>[39m
+                              [36m<Icon />[39m
+                            [36m</View>[39m
+                          [36m</View>[39m
+                        [36m</View>[39m
+                        [36m<View[39m
+                          [33mpointerEvents[39m=[32m"none"[39m
+                        [36m/>[39m
+                        [36m<View[39m
+                          [33maccessibilityLabel[39m=[32m"Start Navigation"[39m
+                          [33maccessibilityState[39m=[32m{
+                            {
+                              "disabled": true,
+                            }
+                          }[39m
+                          [33maccessible[39m=[32m{true}[39m
+                        [36m>[39m
+                          [36m<Text>[39m
+                            [0mStart Navigation[0m
+                          [36m</Text>[39m
+                        [36m</View>[39m
+                      [36m</View>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<View>[39m
+                [36m<View[39m
+                  [33maccessible[39m=[32m{true}[39m
+                [36m>[39m
+                  [36m<Icon />[39m
+                  [36m<Text>[39m
+                    [0mHome[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33maccessible[39m=[32m{true}[39m
+                [36m>[39m
+                  [36m<Icon />[39m
+                  [36m<Text>[39m
+                    [0mMap[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33maccessible[39m=[32m{true}[39m
+                [36m>[39m
+                  [36m<View>[39m
+                    [36m<Icon />[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33maccessible[39m=[32m{true}[39m
+                [36m>[39m
+                  [36m<Icon />[39m
+                  [36m<Text>[39m
+                    [0mHistory[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33maccessible[39m=[32m{true}[39m
+                [36m>[39m
+                  [36m<Icon />[39m
+                  [36m<Text>[39m
+                    [0mProfile[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</View>[39m
+
+      42 |
+      43 |     // 4. Verify Map Screen UI
+    > 44 |     await waitFor(() => expect(screen.getByLabelText(/Tap to select start point/i)).toBeTruthy());
+         |                  ^
+      45 |     expect(screen.getByLabelText(/Tap to select destination/i)).toBeTruthy();
+      46 |     expect(screen.getByLabelText(/Start Navigation/i)).toBeTruthy();
+      47 |
+
+      at Object.<anonymous> (__tests__/e2e/GuidedMapFlow.test.tsx:44:18)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+📦 report is created on: /Users/hammadawan/Desktop/Eyeforblindpeople/html-report/report.html
+Summary of all failing tests
+FAIL __tests__/integration/VoiceInteraction.test.tsx
+  ● Integration: Voice Assistant and TTS Interaction › Scenario 10: Recognition pauses when TTS starts and resumes when it finishes
+
+    expect(jest.fn()).toHaveBeenCalled()
+
+    Expected number of calls: >= 1
+    Received number of calls:    0
+
+      67 |
+      68 |     // 3. Verify Vosk.stop was called (to pause recognition)
+    > 69 |     expect(Vosk.stop).toHaveBeenCalled();
+         |                       ^
+      70 |     // @ts-ignore
+      71 |     expect(VoiceCommandService.isPaused).toBe(true);
+      72 |
+
+      at Object.toHaveBeenCalled (__tests__/integration/VoiceInteraction.test.tsx:69:23)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL __tests__/VoiceCommandService.test.ts
+  ● VoiceCommandService Hybrid Architecture › handleWakeWord switches from Vosk to Native Voice
+
+    expect(jest.fn()).toHaveBeenCalled()
+
+    Expected number of calls: >= 1
+    Received number of calls:    0
+
+      34 |     await VoiceCommandService.handleWakeWord();
+      35 |
+    > 36 |     expect(Vosk.stop).toHaveBeenCalled();
+         |                       ^
+      37 |     expect(TTSService.speak).toHaveBeenCalledWith("Yes? I am listening.");
+      38 |     
+      39 |     // Simulate TTS Finish event to trigger the native voice start
+
+      at Object.toHaveBeenCalled (__tests__/VoiceCommandService.test.ts:36:23)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● VoiceCommandService Hybrid Architecture › onNativeSpeechEnd resumes Vosk in wake-only mode
+
+    expect(jest.fn()).toHaveBeenCalled()
+
+    Expected number of calls: >= 1
+    Received number of calls:    0
+
+      50 |     await VoiceCommandService.onNativeSpeechEnd();
+      51 |
+    > 52 |     expect(Voice.stop).toHaveBeenCalled();
+         |                        ^
+      53 |     // Should resume Vosk with the restricted wake grammar
+      54 |     expect(Vosk.start).toHaveBeenCalledWith({ 
+      55 |       grammar: expect.arrayContaining(["assistant"]) 
+
+      at Object.toHaveBeenCalled (__tests__/VoiceCommandService.test.ts:52:24)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/App.test.ts
+  ● App Voice Command Logic › Tab keywords are correctly mapped
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "VisionTab"
+    Received: "NavigationTab"
+
+      20 |
+      21 |   test('Tab keywords are correctly mapped', () => {
+    > 22 |     expect(TAB_KEYWORDS['camera'].tab).toBe('VisionTab');
+         |                                        ^
+      23 |     expect(TAB_KEYWORDS['history'].tab).toBe('HistoryTab');
+      24 |     expect(TAB_KEYWORDS['map'].tab).toBe('MapTab');
+      25 |   });
+
+      at Object.toBe (__tests__/App.test.ts:22:40)
+
+FAIL __tests__/e2e/DashboardNavigation.test.tsx
+  ● Automation: Dashboard Navigation › Scenario 3: Navigate from Dashboard to Assistant and Back
+
+    TypeError: (0 , _reactNativeVisionCamera.useCameraFormat) is not a function
+
+      50 |   //   - 30 fps cap (default is sometimes 60 on flagship devices)
+      51 |   // useCameraFormat picks the closest available format on the actual device.
+    > 52 |   const format = useCameraFormat(device, [
+         |                                 ^
+      53 |     { videoResolution: { width: 1280, height: 720 } },
+      54 |     { photoResolution: { width: 1280, height: 720 } },
+      55 |     { fps: 30 },
+
+      at NavigationScreen (src/screens/main/NavigationScreen.tsx:52:33)
+      at Object.react_stack_bottom_frame (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13976:20)
+      at renderWithHooks (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2866:22)
+      at updateFunctionComponent (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6006:19)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7474:18)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10980:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10816:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10797:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10384:39)
+      at performSyncWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2109:7)
+      at flushSyncWorkAcrossRoots_impl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1954:21)
+      at processRootScheduleInMicrotask (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1985:7)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2119:11
+      at flushActQueue (node_modules/react/cjs/react.development.js:566:34)
+      at Object.<anonymous>.process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:860:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at fireEvent (node_modules/@testing-library/react-native/src/fire-event.ts:122:11)
+      at Function.fireEvent [as press] (node_modules/@testing-library/react-native/src/fire-event.ts:130:3)
+      at press (__tests__/e2e/DashboardNavigation.test.tsx:29:13)
+      at Object.doublePress (__tests__/e2e/DashboardNavigation.test.tsx:44:5)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/aligned/unit/Nav_TC06.test.tsx
+  ● Unit Testing: Navigation (TC-06) › TC-06: Check assistant navigation
+
+    TypeError: (0 , _reactNativeVisionCamera.useCameraFormat) is not a function
+
+      50 |   //   - 30 fps cap (default is sometimes 60 on flagship devices)
+      51 |   // useCameraFormat picks the closest available format on the actual device.
+    > 52 |   const format = useCameraFormat(device, [
+         |                                 ^
+      53 |     { videoResolution: { width: 1280, height: 720 } },
+      54 |     { photoResolution: { width: 1280, height: 720 } },
+      55 |     { fps: 30 },
+
+      at NavigationScreen (src/screens/main/NavigationScreen.tsx:52:33)
+      at Object.react_stack_bottom_frame (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13976:20)
+      at renderWithHooks (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2866:22)
+      at updateFunctionComponent (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6006:19)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7474:18)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10980:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10816:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10797:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10384:39)
+      at performSyncWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2109:7)
+      at flushSyncWorkAcrossRoots_impl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1954:21)
+      at processRootScheduleInMicrotask (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1985:7)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2119:11
+      at flushActQueue (node_modules/react/cjs/react.development.js:566:34)
+      at Object.<anonymous>.process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:860:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at fireEvent (node_modules/@testing-library/react-native/src/fire-event.ts:122:11)
+      at Function.fireEvent [as press] (node_modules/@testing-library/react-native/src/fire-event.ts:130:3)
+      at Object.press (__tests__/aligned/unit/Nav_TC06.test.tsx:37:15)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/aligned/unit/Utils_TC10.test.tsx
+  ● Unit Testing: Final Utils (TC-10) › TC-10: Check TTS output - Accessibility Feedback
+
+    TypeError: (0 , _reactNativeVisionCamera.useCameraFormat) is not a function
+
+      50 |   //   - 30 fps cap (default is sometimes 60 on flagship devices)
+      51 |   // useCameraFormat picks the closest available format on the actual device.
+    > 52 |   const format = useCameraFormat(device, [
+         |                                 ^
+      53 |     { videoResolution: { width: 1280, height: 720 } },
+      54 |     { photoResolution: { width: 1280, height: 720 } },
+      55 |     { fps: 30 },
+
+      at NavigationScreen (src/screens/main/NavigationScreen.tsx:52:33)
+      at Object.react_stack_bottom_frame (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:13976:20)
+      at renderWithHooks (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2866:22)
+      at updateFunctionComponent (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6006:19)
+      at beginWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:7474:18)
+      at runWithFiberInDEV (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at performUnitOfWork (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10980:22)
+      at workLoopSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10816:41)
+      at renderRootSync (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10797:11)
+      at performWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10384:39)
+      at performSyncWorkOnRoot (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2109:7)
+      at flushSyncWorkAcrossRoots_impl (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1954:21)
+      at processRootScheduleInMicrotask (node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1985:7)
+      at node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2119:11
+      at flushActQueue (node_modules/react/cjs/react.development.js:566:34)
+      at Object.<anonymous>.process.env.NODE_ENV.exports.act (node_modules/react/cjs/react.development.js:860:10)
+      at actImplementation (node_modules/@testing-library/react-native/src/act.ts:30:25)
+      at fireEvent (node_modules/@testing-library/react-native/src/fire-event.ts:122:11)
+      at Function.fireEvent [as press] (node_modules/@testing-library/react-native/src/fire-event.ts:130:3)
+      at Object.press (__tests__/aligned/unit/Utils_TC10.test.tsx:45:15)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/e2e/GuidedMapFlow.test.tsx
+  ● Automation: Guided Map Flow › Scenario 4: Navigate to Guided Map and Verify UI
+
+    Unable to find an element with accessibility label: /Tap to select start point/i
+
+    [36m<View>[39m
+      [36m<View>[39m
+        [36m<View[39m
+          [33maria-hidden[39m=[32m{false}[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View>[39m
+                [36m<View[39m
+                  [33maria-hidden[39m=[32m{true}[39m
+                [36m>[39m
+                  [36m<View>[39m
+                    [36m<RCTScrollView>[39m
+                      [36m<View>[39m
+                        [36m<View>[39m
+                          [36m<Text>[39m
+                            [0mDashboard[0m
+                          [36m</Text>[39m
+                          [36m<Text>[39m
+                            [0mSelect an option to start[0m
+                          [36m</Text>[39m
+                        [36m</View>[39m
+                        [36m<View>[39m
+                          [36m<View[39m
+                            [33maccessibilityLabel[39m=[32m"Start Assistant"[39m
+                            [33maccessible[39m=[32m{true}[39m
+                          [36m>[39m
+                            [36m<Text>[39m
+                              [0mStart Assistant[0m
+                            [36m</Text>[39m
+                          [36m</View>[39m
+                          [36m<View[39m
+                            [33maccessibilityLabel[39m=[32m"Guided Map"[39m
+                            [33maccessible[39m=[32m{true}[39m
+                          [36m>[39m
+                            [36m<Text>[39m
+                              [0mGuided Map[0m
+                            [36m</Text>[39m
+                          [36m</View>[39m
+                        [36m</View>[39m
+                        [36m<View>[39m
+                          [36m<View>[39m
+                            [36m<Text>[39m
+                              [0mRecent History[0m
+                            [36m</Text>[39m
+                            [36m<View[39m
+                              [33maccessibilityLabel[39m=[32m"View All History"[39m
+                              [33maccessible[39m=[32m{true}[39m
+                            [36m>[39m
+                              [36m<Text>[39m
+                                [0mView All[0m
+                              [36m</Text>[39m
+                            [36m</View>[39m
+                          [36m</View>[39m
+                          [36m<View>[39m
+                            [36m<Text>[39m
+                              [0mNo recent trips found[0m
+                            [36m</Text>[39m
+                          [36m</View>[39m
+                        [36m</View>[39m
+                      [36m</View>[39m
+                    [36m</RCTScrollView>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+              [36m<View>[39m
+                [36m<View[39m
+                  [33maria-hidden[39m=[32m{false}[39m
+                [36m>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<View />[39m
+                      [36m<View[39m
+                        [33mpointerEvents[39m=[32m"box-none"[39m
+                      [36m>[39m
+                        [36m<View[39m
+                          [33mpointerEvents[39m=[32m"box-none"[39m
+                        [36m>[39m
+                          [36m<View>[39m
+                            [36m<View[39m
+                              [33maccessibilityLabel[39m=[32m"Tap to search destination by voice, or long press on the map."[39m
+                              [33maccessibilityState[39m=[32m{
+                                {
+                                  "disabled": false,
+                                }
+                              }[39m
+                              [33maccessible[39m=[32m{true}[39m
+                            [36m>[39m
+                              [36m<Text>[39m
+                                [0mSearch Destination (Voice)[0m
+                              [36m</Text>[39m
+                            [36m</View>[39m
+                            [36m<View[39m
+                              [33maccessibilityLabel[39m=[32m"Clear destination"[39m
+                              [33maccessible[39m=[32m{true}[39m
+                            [36m>[39m
+                              [36m<Icon />[39m
+                            [36m</View>[39m
+                          [36m</View>[39m
+                        [36m</View>[39m
+                        [36m<View[39m
+                          [33mpointerEvents[39m=[32m"none"[39m
+                        [36m/>[39m
+                        [36m<View[39m
+                          [33maccessibilityLabel[39m=[32m"Start Navigation"[39m
+                          [33maccessibilityState[39m=[32m{
+                            {
+                              "disabled": true,
+                            }
+                          }[39m
+                          [33maccessible[39m=[32m{true}[39m
+                        [36m>[39m
+                          [36m<Text>[39m
+                            [0mStart Navigation[0m
+                          [36m</Text>[39m
+                        [36m</View>[39m
+                      [36m</View>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<View>[39m
+                [36m<View[39m
+                  [33maccessible[39m=[32m{true}[39m
+                [36m>[39m
+                  [36m<Icon />[39m
+                  [36m<Text>[39m
+                    [0mHome[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33maccessible[39m=[32m{true}[39m
+                [36m>[39m
+                  [36m<Icon />[39m
+                  [36m<Text>[39m
+                    [0mMap[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33maccessible[39m=[32m{true}[39m
+                [36m>[39m
+                  [36m<View>[39m
+                    [36m<Icon />[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33maccessible[39m=[32m{true}[39m
+                [36m>[39m
+                  [36m<Icon />[39m
+                  [36m<Text>[39m
+                    [0mHistory[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+                [36m<View[39m
+                  [33maccessible[39m=[32m{true}[39m
+                [36m>[39m
+                  [36m<Icon />[39m
+                  [36m<Text>[39m
+                    [0mProfile[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</View>[39m
+
+      42 |
+      43 |     // 4. Verify Map Screen UI
+    > 44 |     await waitFor(() => expect(screen.getByLabelText(/Tap to select start point/i)).toBeTruthy());
+         |                  ^
+      45 |     expect(screen.getByLabelText(/Tap to select destination/i)).toBeTruthy();
+      46 |     expect(screen.getByLabelText(/Start Navigation/i)).toBeTruthy();
+      47 |
+
+      at Object.<anonymous> (__tests__/e2e/GuidedMapFlow.test.tsx:44:18)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 7 failed, 19 passed, 26 total
+Tests:       8 failed, 26 passed, 34 total
+Snapshots:   0 total
+Time:        3.417 s
+Ran all test suites.

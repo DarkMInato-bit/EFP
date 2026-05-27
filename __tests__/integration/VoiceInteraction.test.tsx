@@ -1,3 +1,10 @@
+// Hoist Platform OS mock to android to enable Vosk stop/start behavior
+jest.mock('react-native', () => {
+  const rn = jest.requireActual('react-native');
+  rn.Platform.OS = 'android';
+  return rn;
+});
+
 import { DeviceEventEmitter } from 'react-native';
 import * as Vosk from 'react-native-vosk';
 import BackgroundService from 'react-native-background-actions';
@@ -42,10 +49,11 @@ describe('Integration: Voice Assistant and TTS Interaction', () => {
     // 1. Setup: Start the service to load model and set state
     // We manually set modelLoaded to true since it's private but we can trigger the background task
     // Actually, we can just access the instance and assume its listeners are active
-    
+
     // We need to trigger the private state change. In tests, we can use casting or just rely on the side effects.
     // Since modelLoaded is private, we'll assume it's true if we simulate the startService flow
-    
+
+    // VoiceCommandService is already the instance (from the default export)
     // @ts-ignore - access private for testing
     VoiceCommandService.modelLoaded = true;
     // @ts-ignore
@@ -62,8 +70,8 @@ describe('Integration: Voice Assistant and TTS Interaction', () => {
     // 4. Simulate TTS_FINISH event
     DeviceEventEmitter.emit('TTS_FINISH');
 
-    // 5. Fast-forward timer (VoiceCommandService has a 500ms delay)
-    jest.advanceTimersByTime(600);
+    // 5. Fast-forward timer (VoiceCommandService has a 1500ms delay for Android resume)
+    jest.advanceTimersByTime(1600);
 
     // Ensure microtasks run (since resumeRecognition is async)
     await Promise.resolve();

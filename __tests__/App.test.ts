@@ -19,7 +19,7 @@ describe('App Voice Command Logic', () => {
   });
 
   test('Tab keywords are correctly mapped', () => {
-    expect(TAB_KEYWORDS['camera'].tab).toBe('VisionTab');
+    expect(TAB_KEYWORDS['camera'].tab).toBe('NavigationTab');
     expect(TAB_KEYWORDS['history'].tab).toBe('HistoryTab');
     expect(TAB_KEYWORDS['map'].tab).toBe('MapTab');
   });

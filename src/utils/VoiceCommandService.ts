@@ -1,4 +1,5 @@
 import * as Vosk from 'react-native-vosk';
+import Voice from '@react-native-voice/voice';
 import BackgroundService from 'react-native-background-actions';
 import TTSService from './TTSService';
 import { DeviceEventEmitter, Platform, PermissionsAndroid } from 'react-native';
@@ -15,6 +16,9 @@ class VoiceCommandService {
     // for the place name. While true, Vosk runs in PLACE_GRAMMAR mode so it
     // can transcribe place names biased toward Pakistani vocabulary.
     private isWaitingForFindPlace = false;
+    // True when we've just handled a wake word and are expecting to use
+    // voice recognition for the command after TTS finishes.
+    private isExpectingVoiceAfterTTS = false;
     private isStarting = false;
     private commandTimeout: any = null;
     // iOS-only echo-suppression window. Vosk's audio tap stays running
@@ -46,7 +50,14 @@ class VoiceCommandService {
             });
             DeviceEventEmitter.addListener('TTS_FINISH', () => {
                 if (this.modelLoaded) {
-                    setTimeout(() => this.resumeRecognition(), 1500);
+                    // If we're expecting voice recognition after TTS (e.g., after wake word),
+                    // start voice recognition instead of resuming Vosk
+                    if (this.isExpectingVoiceAfterTTS) {
+                        this.isExpectingVoiceAfterTTS = false;
+                        this.startVoiceRecognition();
+                    } else {
+                        setTimeout(() => this.resumeRecognition(), 1500);
+                    }
                 }
             });
         }
@@ -297,16 +308,28 @@ class VoiceCommandService {
 
     private async handleWakeWord() {
         // Recognition will be paused automatically by TTS_START event.
-        // resumeRecognition() will switch Vosk to COMMAND_GRAMMAR and start
-        // the 7s window once TTS finishes — that's why we don't call
-        // refreshCommandWindow() here.
+        // When TTS finishes, we'll start voice recognition for the command.
         this.isWaitingForCommand = true;
+        this.isExpectingVoiceAfterTTS = true;
         if (this.commandTimeout) {
             clearTimeout(this.commandTimeout);
             this.commandTimeout = null;
         }
         TTSService.speak("Yes? I am listening.");
         DeviceEventEmitter.emit('onWakeWordDetected', {});
+    }
+
+    /** Start native voice recognition for command input */
+    private async startVoiceRecognition() {
+        console.log('Voice Command Service: Starting voice recognition...');
+        try {
+            // Start listening with English US language model
+            await Voice.start('en-US');
+        } catch (e) {
+            console.error('Error starting voice recognition:', e);
+            // Fall back to resuming Vosk if voice recognition fails
+            await this.resumeRecognition();
+        }
     }
 
     // Open or extend the 7-second command window. Started by resumeRecognition
@@ -424,6 +447,23 @@ class VoiceCommandService {
     // say the wake word first (e.g. when they tap the mic button on the map).
     public openCommandWindow() {
         this.refreshCommandWindow();
+    }
+
+    /**
+     * Handle the end of native speech recognition.
+     * Stops voice recognition and resumes Vosk for wake word detection.
+     */
+    public async onNativeSpeechEnd() {
+        console.log('Voice Command Service: Native speech ended, resuming wake word detection...');
+        try {
+            await Voice.stop();
+        } catch (e) {
+            console.error('Error stopping voice recognition:', e);
+        }
+        // Resume Vosk for wake word detection
+        if (this.modelLoaded) {
+            await this.resumeRecognition();
+        }
     }
 }
 
