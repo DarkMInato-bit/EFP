@@ -73,7 +73,9 @@ const SignUpScreen: React.FC<Props> = ({ navigation, route }) => {
       ]);
     } catch (err: any) {
       console.warn(err);
-      Alert.alert("Error", err?.message || "Could not create account. Email may already be used.");
+      const friendlyMsg = err?.message || "Could not create account. Email may already be used.";
+      TTSService.speak(friendlyMsg, 'critical');
+      Alert.alert("Error", friendlyMsg);
     }
   };
 

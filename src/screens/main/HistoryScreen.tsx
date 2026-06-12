@@ -10,6 +10,7 @@ import { getTrips, Trip } from '../../database/userDatabase';
 import { useTheme } from '../../context/ThemeContext';
 import AccessibleButton from '../../components/AccessibleButton';
 import TTSService from '../../utils/TTSService';
+import { useWalkthrough } from '../../context/WalkthroughContext';
 
 type Props = BottomTabScreenProps<MainTabParamList, 'HistoryTab'>;
 
@@ -18,16 +19,19 @@ const HistoryScreen: React.FC<Props> = ({ navigation }) => {
     const { colors, isDark } = useTheme();
     const isFocused = useIsFocused();
     const [trips, setTrips] = useState<Trip[]>([]);
+    const { isWalkthroughActive } = useWalkthrough();
 
     useEffect(() => {
         if (isFocused) {
             loadTrips();
-            TTSService.speak("History Screen. You can review your past trip logs here.");
+            if (!isWalkthroughActive) {
+                TTSService.speak("History Screen. You can review your past trip logs here.");
+            }
         }
         return () => {
             TTSService.stop();
         };
-    }, [isFocused]);
+    }, [isFocused, isWalkthroughActive]);
 
     const loadTrips = async () => {
         try {

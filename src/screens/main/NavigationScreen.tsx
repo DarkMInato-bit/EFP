@@ -26,12 +26,14 @@ import {
   turnInstruction,
   nearestRouteIndex,
 } from '../../utils/locationUtils';
+import { useWalkthrough } from '../../context/WalkthroughContext';
 
 type Props = BottomTabScreenProps<MainTabParamList, 'NavigationTab'>;
 
 const NavigationScreen: React.FC<Props> = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
+  const { isWalkthroughActive } = useWalkthrough();
   const params = route.params;
   const destinationText = params ? 'Navigating to Plan Set' : 'Navigation Started';
 
@@ -132,8 +134,17 @@ const NavigationScreen: React.FC<Props> = ({ navigation, route }) => {
     if (newInstruction) {
       setInstruction(newInstruction);
       const tier = engineRef.current.getLastTier();
-      TTSService.speak(newInstruction, tier === 'near' ? 'critical' : 'normal');
-      fireHaptic(tier);
+      if (!isWalkthroughActive) {
+        TTSService.speak(newInstruction, tier === 'near' ? 'critical' : 'normal');
+      }
+    }
+
+    // Drive continuous haptic feedback independently of the rate-limited instruction pipeline.
+    // This ensures that even when the user is standing still and the instruction returns null
+    // (due to repeat suppression), haptics will continue to pulse if an object is in the zone.
+    const activePathTier = engineRef.current.getCurrentPathTier(d as any);
+    if (activePathTier && !isWalkthroughActive) {
+      fireHaptic(activePathTier);
     }
 
     // Debug snapshot every 2 sec
@@ -147,7 +158,7 @@ const NavigationScreen: React.FC<Props> = ({ navigation, route }) => {
       }));
       console.log('[DETECT]', JSON.stringify(top));
     }
-  }, []);
+  }, [isWalkthroughActive]);
 
   const { modelState, processFrame, detectionsShared } = useObjectDetection(handleDetections);
 
@@ -185,7 +196,9 @@ const NavigationScreen: React.FC<Props> = ({ navigation, route }) => {
         arrivedRef.current = false;
 
         const distStr = params.distance ? `Distance to target is ${formatDistance(params.distance)}.` : '';
-        TTSService.speak(`Navigation started. ${distStr} Please keep your camera straight.`);
+        if (!isWalkthroughActive) {
+          TTSService.speak(`Navigation started. ${distStr} Please keep your camera straight.`);
+        }
 
         const now = new Date();
         const dateStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -289,7 +302,9 @@ const NavigationScreen: React.FC<Props> = ({ navigation, route }) => {
           }
         );
       } else {
-        TTSService.speak('Navigation started. Keep your camera pointed forward.');
+        if (!isWalkthroughActive) {
+          TTSService.speak('Navigation started. Keep your camera pointed forward.');
+        }
       }
     };
 

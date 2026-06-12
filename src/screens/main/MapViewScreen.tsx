@@ -15,6 +15,7 @@ import VoiceCommandService from '../../utils/VoiceCommandService';
 import OfflineMapService from '../../utils/OfflineMapService';
 import LocationService from '../../utils/LocationService';
 import { DeviceEventEmitter } from 'react-native';
+import { useWalkthrough } from '../../context/WalkthroughContext';
 
 MapLibreGL.setAccessToken(null);
 
@@ -28,6 +29,7 @@ interface Location {
 const MapViewScreen: React.FC<Props> = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const { isWalkthroughActive } = useWalkthrough();
 
   // Handle destination passed via route params (e.g. from App.tsx voice handler)
   useEffect(() => {
@@ -107,7 +109,9 @@ const MapViewScreen: React.FC<Props> = ({ navigation, route }) => {
       }
     });
 
-    TTSService.speak("Map Screen. Say 'Assistant' followed by 'Find' followed by a place name, or long press on the map. Your current location will be used as the starting point.");
+    if (!isWalkthroughActive) {
+      TTSService.speak("Map Screen. Say 'Assistant' followed by 'Find' followed by a place name, or long press on the map. Your current location will be used as the starting point.");
+    }
 
     const voiceSubscription = DeviceEventEmitter.addListener('onVoiceCommand', async (text: string) => {
       console.log('MapViewScreen received voice command:', text);

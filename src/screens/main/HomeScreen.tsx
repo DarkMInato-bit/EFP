@@ -12,6 +12,7 @@ import { scale, iconSize } from '../../utils/responsive';
 import { useTheme } from '../../context/ThemeContext';
 import AccessibleButton from '../../components/AccessibleButton';
 import TTSService from '../../utils/TTSService';
+import { useWalkthrough } from '../../context/WalkthroughContext';
 
 type Props = BottomTabScreenProps<MainTabParamList, 'HomeTab'>;
 
@@ -20,17 +21,25 @@ const HomeScreen: React.FC<Props> = ({ navigation }) => {
   const { colors, isDark } = useTheme();
   const isFocused = useIsFocused();
   const [history, setHistory] = useState<Trip[]>([]);
+  const { isWalkthroughActive, checkAndTriggerFirstTime } = useWalkthrough();
 
   useEffect(() => {
-    if (isFocused) {
-      loadHistory();
-      TTSService.speak("Home Dashboard. Here you can start the vision assistant, access the guided map, or view your recent travel history.");
-    }
+    const handleFocus = async () => {
+      if (isFocused) {
+        loadHistory();
+        const started = await checkAndTriggerFirstTime();
+        if (!started && !isWalkthroughActive) {
+          TTSService.speak("Home Dashboard. Here you can start the vision assistant, access the guided map, or view your recent travel history.");
+        }
+      }
+    };
+
+    handleFocus();
 
     return () => {
       TTSService.stop();
     };
-  }, [isFocused]);
+  }, [isFocused, isWalkthroughActive]);
 
   const loadHistory = async () => {
     try {

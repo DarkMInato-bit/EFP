@@ -14,6 +14,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { getSessionEmail, findUserByEmail, User, clearSession, getUserStats } from '../../database/userDatabase';
 import AccessibleButton from '../../components/AccessibleButton';
 import TTSService from '../../utils/TTSService';
+import { useWalkthrough } from '../../context/WalkthroughContext';
 
 type Props = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, 'ProfileTab'>,
@@ -26,6 +27,7 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
   const isFocused = useIsFocused();
   const [user, setUser] = useState<User | null>(null);
   const [stats, setStats] = useState({ trips: 0, distance: 0 });
+  const { startWalkthrough, isWalkthroughActive } = useWalkthrough();
 
   useEffect(() => {
     if (isFocused) {
@@ -34,12 +36,14 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
   }, [isFocused]);
 
   useEffect(() => {
-    if (isFocused && user) {
-      TTSService.speak(`Profile Screen for ${user.fullname}. Your total trips are ${stats.trips}, and your total distance covered is ${stats.distance} kilometers.`);
-    } else if (isFocused) {
-      TTSService.speak("Profile Screen. You can manage your account settings and view your statistics here.");
+    if (!isWalkthroughActive) {
+      if (isFocused && user) {
+        TTSService.speak(`Profile Screen for ${user.fullname}. Your total trips are ${stats.trips}, and your total distance covered is ${stats.distance} kilometers.`);
+      } else if (isFocused) {
+        TTSService.speak("Profile Screen. You can manage your account settings and view your statistics here.");
+      }
     }
-  }, [isFocused, user, stats]);
+  }, [isFocused, user, stats, isWalkthroughActive]);
 
   const loadUserData = async () => {
     try {
@@ -134,6 +138,9 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
           <View style={[styles.menuCard, { backgroundColor: colors.surface }]}>
             {renderMenuItem('person-outline', 'Personal Info', 'Manage your profile data', false, handleEditProfile)}
             {renderMenuItem('notifications-none', 'Notifications', 'Manage alerts & sounds', false, handleNotifications)}
+            {renderMenuItem('play-circle-outline', 'Replay App Tour', 'Launch the voice and visual guide of the application\'s screens and commands', false, () => {
+              startWalkthrough();
+            })}
           </View>
         </View>
 

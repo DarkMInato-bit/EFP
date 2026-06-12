@@ -1,14 +1,15 @@
 import { TAB_KEYWORDS } from '../App';
 
 describe('App Voice Command Logic', () => {
-  const navigationRegex = /(?:navigate|take me|go|head|drive|never get|find|search)\s+(?:to|toward|for)?\s*(.+)$/;
+  const navigationRegex = /(?:navigate|navigation|take me|go|head|drive|never get|find|search)\s+(?:to|toward|for)?\s*(.+)$/;
 
   test('Navigation regex matches new keywords', () => {
     const commands = [
       "find allied hospital",
       "search for kfc",
       "navigate to gulistan colony",
-      "head for liberty market"
+      "head for liberty market",
+      "navigation to d-ground"
     ];
 
     commands.forEach(cmd => {
@@ -19,7 +20,7 @@ describe('App Voice Command Logic', () => {
   });
 
   test('Tab keywords are correctly mapped', () => {
-    expect(TAB_KEYWORDS['camera'].tab).toBe('NavigationTab');
+    expect(TAB_KEYWORDS['navigation'].tab).toBe('NavigationTab');
     expect(TAB_KEYWORDS['history'].tab).toBe('HistoryTab');
     expect(TAB_KEYWORDS['map'].tab).toBe('MapTab');
   });

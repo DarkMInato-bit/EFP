@@ -1,0 +1,155 @@
+EYEFORBLINDPEOPLE - DETAILED DEMO RECORDING SCRIPT
+==================================================
+
+TOTAL ESTIMATED TIME: 3-4 minutes
+
+[0:00-0:05] SPLASH SCREEN
+- Visual: App launches, animated logo appears
+- Audio: Soft chime or whoosh sound
+- NARRATOR (warm, clear voice): "Welcome to Eye For Blind - See Beyond Sight."
+- Visual: Loading initialization (invisible to user but happening in background)
+- NARRATOR: "Empowering your journey with advanced vision assistance."
+
+[0:05-0:10] INTRO SCREEN
+- Visual: Welcome screen with Eye For Blind logo centered
+- Visual: Tagline: "Empowering your journey with advanced vision assistance."
+- Visual: Large "Get Started" button at bottom
+- NARRATOR: "This innovative app uses your smartphone's camera and AI-powered object detection to help visually impaired users navigate safely and independently."
+- Visual: Finger tapping "Get Started" button
+- SFX: Button click sound
+
+[0:10-0:20] PERMISSION SCREENS (QUICK MONTAGE)
+- Visual: Location permission request
+- NARRATOR: "First, we need your location for accurate navigation..."
+- Visual: Tap "Allow"
+- Visual: Camera permission request
+- NARRATOR: "Then camera access for real-time obstacle detection..."
+- Visual: Tap "Allow"
+- Visual: Microphone permission request
+- NARRATOR: "And microphone access for voice commands..."
+- Visual: Tap "Allow"
+- SFX: Permission granted sounds
+
+[0:20-0:30] AUTHENTICATION SCREEN
+- Visual: Sign In/Sign Up screen
+- Visual: User taps "Sign Up" tab
+- Visual: User enters: Full Name: "Alex Johnson", Email: "alex@example.com", Password: "secure123"
+- Visual: User taps "Create Account" button
+- SFX: Form filling sounds, button click
+- NARRATOR: "Creating an account lets you save your navigation history and track your progress over time."
+
+[0:30-0:45] HOME DASHBOARD
+- Visual: Home screen loads with dashboard
+- Visual: Large title "Dashboard" at top
+- Visual: Description text: "Select an option to start"
+- Visual: Two large cards: "Start Assistant" and "Guided Map"
+- Visual: Recent history section (empty for new user)
+- NARRATOR: "You're now on the Home Dashboard - your central hub for all app features."
+- NARRATOR: "The large, high-contrast buttons make navigation easy: 'Start Assistant' activates real-time object detection and navigation guidance, while 'Guided Map' opens our accessible mapping interface."
+- Visual: Finger tapping "Start Assistant" button
+- SFX: Button click
+
+[0:45-1:00] VOICE COMMAND DEMO - HELP
+- Visual: Navigation screen loading (camera view)
+- Visual: TTS service indicator
+- NARRATOR: "Let's try a voice command for help. Simply say 'Help' to get contextual assistance."
+- Visual: User speaking toward device
+- SFX: Voice input visual indicator
+- APP RESPONSE (clear female voice): "You are on the Live Assistant. Keep your camera facing forward, and I will announce obstacles ahead. You can say open home or open map to return to other screens."
+- NARRATOR: "The app provides contextual help based on which screen you're currently viewing."
+
+[1:00-1:20] VOICE COMMAND DEMO - NAVIGATE TO DESTINATION
+- Visual: Home screen (user navigated back via voice command "open home")
+- NARRATOR: "Now let's set a destination using natural language."
+- Visual: User speaking toward device
+- SFX: Voice input visual indicator
+- USER: "Navigate to City Central Hospital"
+- APP RESPONSE: "Finding a route to City Central Hospital."
+- Visual: Screen transitions to MapViewScreen
+- Visual: Map loads, user location dot appears
+- Visual: Searching animation
+- APP RESPONSE: "I heard: City Central Hospital. Searching..."
+- Visual: Map pin drops on hospital location
+- Visual: Route appears as blue line
+- APP RESPONSE: "Destination set to City Central Hospital. Calculating route."
+- Visual: Route details appear
+- APP RESPONSE: "Route calculated. Distance is 3.2 kilometers."
+- NARRATOR: "The app uses voice recognition to understand your destination request, finds the location using geocoding services, and calculates the optimal route."
+
+[1:20-1:40] MAP SCREEN INTERACTION
+- Visual: Map screen with route displayed
+- Visual: Distance card showing "3.2 km"
+- Visual: Destination marker at hospital
+- Visual: User location dot with accuracy circle
+- NARRATOR: "On the map screen, you can see your current location, the destination, and the calculated route. The distance is clearly displayed."
+- Visual: User taps "Start Navigation" button
+- SFX: Button click
+- NARRATOR: "When ready, simply tap 'Start Navigation' or say 'Start navigation' to begin your journey with real-time guidance."
+
+[1:40-2:20] NAVIGATION SCREEN - REAL-TIME GUIDANCE
+- Visual: Navigation screen loads - camera view active
+- Visual: TFLite model loading indicator (brief)
+- Visual: Camera feed showing street/sidewalk view
+- Visual: Object detection bounding boxes appearing around detected objects
+- NARRATOR: "The navigation screen activates your camera and uses TensorFlow Lite with YOLOv8 model to detect obstacles in real-time, processed at 5 FPS for optimal performance without draining your battery."
+- Visual: Bounding box around a person with label "person 0.85"
+- APP RESPONSE (clear, urgent but calm): "Person ahead, slightly left. Please move right."
+- Visual: Gentle haptic pulse visualization (controller vibration)
+- NARRATOR: "When obstacles are detected in your path, the app provides clear directional audio cues and optional haptic feedback to help you navigate safely."
+- Visual: Bounding box around a car
+- APP RESPONSE: "Car to the right. Keep moving forward."
+- Visual: Bounding box around low branch
+- APP RESPONSE: "Low branch ahead. Please duck or move backward."
+- Visual: Distance counter updating: "2.8 km remaining", "2.1 km remaining", etc.
+- APP RESPONSE: "Continue forward. 1.5 kilometers to go."
+- Visual: Navigation instruction at bottom: "Keep your camera straight"
+- NARRATOR: "The app also provides turn-by-turn navigation guidance, updating you on distance remaining and upcoming turns."
+- Visual: Approaching destination, distance: "0.02 km remaining"
+- APP RESPONSE: "You are approaching your destination."
+- Visual: Distance: "0.005 km remaining"
+- APP RESPONSE: "You have arrived at your destination."
+- Visual: Celebration animation/confetti
+- SFX: Pleasant chime sound
+
+[2:20-2:40] HISTORY SCREEN
+- Visual: User says "Open history" or taps history tab
+- Visual: History screen loads with trip logged
+- Visual: List showing: "Trip to City Central Hospital, on Jun 11, 2026, at 2:30 PM. Distance: 3.2 km"
+- Visual: Navigation icon, location text, date/time, distance completed badge
+- NARRATOR: "After each trip, the app automatically saves your journey to your history log. Here you can review all your past trips, including destinations, dates, times, and distances traveled."
+- Visual: User taps on history item
+- SFX: Tap sound
+- NARRATOR: "Each entry provides detailed information about your journey, helping you track your mobility and independence over time."
+
+[2:40-3:00] PROFILE SCREEN & WALKTHROUGH
+- Visual: User says "Open profile" or taps profile tab
+- Visual: Profile screen loads with user info
+- Visual: Header: "Alex Johnson" @alexjohnson
+- Visual: Stats cards: "Trips Total: 1", "Km Done: 3.2"
+- Visual: Account Settings section with buttons
+- Visual: Other section with "Sign Out" button
+- Visual: User taps "Replay App Tour" button
+- SFX: Button click
+- NARRATOR: "In your profile, you can view your account information and statistics. The 'Replay App Tour' feature launches an interactive walkthrough that guides you through all screens and features."
+- Visual: Walkthrough overlay appears highlighting dashboard buttons
+- WALKTHROUGH VOICE: "This is your Home Dashboard. Tap 'Start Assistant' to begin navigation with object detection, or 'Guided Map' to set a destination."
+- Visual: Overlay moves to map screen
+- WALKTHROUGH VOICE: "On the Map Screen, you can set destinations by voice command or long-pressing on the map."
+- Visual: Overlay moves to navigation screen
+- WALKTHROUGH VOICE: "The Navigation Screen provides real-time obstacle detection and guidance to help you navigate safely."
+- Visual: Overlay fades out
+- NARRATOR: "This ensures you never forget how to use any part of the app, even if you haven't used it in a while."
+
+[3:00-3:15] CLOSING MONTAGE
+- Visual: Quick cuts showing:
+  - User walking confidently with phone in hand
+  - App detecting obstacles and providing guidance
+  - User checking history and seeing progress
+  - User smiling and giving thumbs up
+- NARRATOR (inspiring tone): "Eye For Blind combines cutting-edge AI, accessible design, and thoughtful features to empower visually impaired users with confidence and independence in their daily journeys."
+- Visual: App logo and tagline appear
+- NARRATOR: "Download Eye For Blind today and experience the freedom of seeing beyond sight."
+- SFX: App store download chime sound
+- Visual: Fade to black
+
+[END]

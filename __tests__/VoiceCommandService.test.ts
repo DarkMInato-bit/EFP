@@ -58,14 +58,14 @@ describe('VoiceCommandService Hybrid Architecture', () => {
     await VoiceCommandService.handleWakeWord();
 
     expect(Vosk.stop).toHaveBeenCalled();
-    expect(TTSService.speak).toHaveBeenCalledWith("Yes? I am listening.");
+    expect(TTSService.speak).toHaveBeenCalledWith("Yes? I'm listening.");
     
     // Simulate TTS Finish event to trigger the native voice start
     const { DeviceEventEmitter } = require('react-native');
     DeviceEventEmitter.emit('TTS_FINISH');
 
     // Wait for async start
-    await new Promise(resolve => setTimeout(resolve, 0));
+    await new Promise<void>(resolve => setTimeout(() => resolve(), 0));
     expect(Voice.start).toHaveBeenCalledWith('en-US');
   });
 
@@ -78,7 +78,7 @@ describe('VoiceCommandService Hybrid Architecture', () => {
     expect(Voice.stop).toHaveBeenCalled();
     // Should resume Vosk with the restricted wake grammar
     expect(Vosk.start).toHaveBeenCalledWith({ 
-      grammar: expect.arrayContaining(["assistant"]) 
+      grammar: expect.arrayContaining(["aya"]) 
     });
   });
 });

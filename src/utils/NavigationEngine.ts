@@ -106,10 +106,10 @@ export class NavigationEngine {
   public checkCollision(d: NavigationDetection): boolean {
     if (!d) return false;
 
-    const groundY = d.y2;                    // bottom edge of bbox
+    const groundY = Math.min(d.y2, TRAPEZOID.yMax); // Clamp bottom edge to baseline if it's too close
     const groundX = (d.x1 + d.x2) / 2;     // horizontal centre
 
-    if (groundY < TRAPEZOID.yMin || groundY > TRAPEZOID.yMax) return false;
+    if (groundY < TRAPEZOID.yMin) return false;
 
     const t = (groundY - TRAPEZOID.yMin) / (TRAPEZOID.yMax - TRAPEZOID.yMin);
     const minX = TRAPEZOID.xTopLeft + t * (TRAPEZOID.xBottomLeft - TRAPEZOID.xTopLeft);

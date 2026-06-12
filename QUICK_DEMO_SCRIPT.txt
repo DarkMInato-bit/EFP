@@ -1,0 +1,42 @@
+EYEFORBLINDPEOPLE - QUICK DEMO SCRIPT (60-90 SECONDS)
+====================================================
+
+[0:00-0:05] OPENING
+(App splash screen with logo)
+NARRATOR: "Eye For Blind - See Beyond Sight. Empowering your journey with advanced vision assistance."
+
+[0:05-0:15] VOICE ACTIVATION
+(App on home screen)
+NARRATOR: "Simply say 'Help' to get started."
+(Speaker: "Help")
+APP: "You are on the Dashboard. You can say open map, open navigation, open history, or open profile to navigate. Or, ask me to navigate to a destination directly."
+
+[0:15-0:25] SET DESTINATION
+(Speaker: "Navigate to Main Library")
+APP: "Finding a route to Main Library."
+(Screen transitions to map)
+APP: "Destination set to Main Library. Calculating route."
+APP: "Route calculated. Distance is 1.4 kilometers."
+
+[0:25-0:45] START NAVIGATION
+(Speaker: "Start navigation")
+(App shows navigation screen with camera view)
+APP: "Navigation started. Please keep your camera straight."
+(Virtual scene: Person walking toward crossing)
+APP: "Person ahead, slightly left. Please move right."
+(Gentle vibration)
+APP: "Crosswalk ahead. Continue forward."
+APP: "Turn left in 5 meters. 800 meters to go."
+(Virtual scene: Approaching library)
+APP: "You are approaching your destination."
+APP: "You have arrived at your destination."
+(Cheerful chime)
+
+[0:45-0:55] REVIEW TRIP
+(Speaker: "Open history")
+APP: "History Screen. You can review your past trip logs here."
+(Shows history entry: "Trip to Main Library, today, 1.4 km")
+
+[0:55-1:00] CLOSING
+(App shows various screens quickly)
+NARRATOR: "Eye For Blind combines AI-powered obstacle detection with voice navigation to empower independent travel. Download today and experience seeing beyond sight."

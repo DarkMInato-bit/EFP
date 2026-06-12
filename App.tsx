@@ -9,12 +9,15 @@ import TTSService from "./src/utils/TTSService";
 import { navigationRef, navigate } from "./src/utils/NavigationService";
 import { getMetadata } from "./src/database/userDatabase";
 import LocationService from "./src/utils/LocationService";
+import { WalkthroughProvider } from "./src/context/WalkthroughContext";
+import { WalkthroughOverlay } from "./src/components/WalkthroughOverlay";
 
 export const TAB_KEYWORDS: Record<string, { tab: string; phrase: string }> = {
   home: { tab: 'HomeTab', phrase: 'Going home.' },
   map: { tab: 'MapTab', phrase: 'Opening map.' },
   navigation: { tab: 'NavigationTab', phrase: 'Opening navigation.' },
-  camera: { tab: 'NavigationTab', phrase: 'Opening navigation.' },
+  // NOTE: 'camera' intentionally removed — the word appears in real place names
+  // (e.g. "navigate to camera hospital") and was causing false tab switches.
   history: { tab: 'HistoryTab', phrase: 'Opening history.' },
   profile: { tab: 'ProfileTab', phrase: 'Opening your profile.' },
 };
@@ -42,6 +45,10 @@ const App = () => {
     // Listen for wake word/command events if we add them later
     const subscription = DeviceEventEmitter.addListener('onVoiceCommand', (command: string) => {
       console.log('App received voice command:', command);
+      if (VoiceCommandService.getIsWalkthroughActive()) {
+        console.log('App: Walkthrough is active, ignoring general commands.');
+        return;
+      }
       handleVoiceCommand(command);
     });
 
@@ -68,7 +75,23 @@ const App = () => {
     lastCommandRef.current = { text: lowerCommand, time: now };
 
     if (lowerCommand.includes('help')) {
-      TTSService.speak("I can help you navigate. Say 'navigate to' followed by a place, or 'open history' to see past trips.");
+      const currentRoute = navigationRef.isReady() ? navigationRef.getCurrentRoute() : null;
+      const currentScreen = currentRoute ? currentRoute.name : '';
+      console.log('App: Help requested for screen:', currentScreen);
+
+      if (currentScreen === 'HomeTab') {
+        TTSService.speak("You are on the Dashboard. You can say open map, open navigation, open history, or open profile to navigate. Or, ask me to navigate to a destination directly.");
+      } else if (currentScreen === 'MapTab') {
+        TTSService.speak("You are on the Guided Map. Say navigate to followed by a destination, like navigate to Allied Hospital. If a route is active, you can also say start navigation to begin guidance.");
+      } else if (currentScreen === 'NavigationTab') {
+        TTSService.speak("You are on the Live Assistant. Keep your camera facing forward, and I will announce obstacles ahead. You can say open home or open map to return to other screens.");
+      } else if (currentScreen === 'HistoryTab') {
+        TTSService.speak("You are on your Travel History. Here you can find your past trips. You can say open home or open map to navigate away.");
+      } else if (currentScreen === 'ProfileTab') {
+        TTSService.speak("You are on the Profile screen. You can say open home to return to the dashboard, or tap replay app tour to hear the guide again.");
+      } else {
+        TTSService.speak("I can help you navigate. Say open home, open map, open navigation, open history, or open profile to move between screens.");
+      }
       return;
     }
 
@@ -88,14 +111,19 @@ const App = () => {
     // 1. "navigate / go / take me to <place>" — try to extract a destination
     //    phrase. Shortened to allow "navigate <place>" directly.
     //    Added "never get" as a fallback since Vosk often mishears "navigate" as "never get".
+    //    Added "navigation" in case Vosk maps "navigate to" to "navigation" due to grammar.
     const navMatch = lowerCommand.match(
-      /(?:navigate|take me|go|head|drive|never get|find|search)\s+(?:to|toward|for)?\s*(.+)$/
+      /(?:navigate|navigation|take me|go|head|drive|never get|find|search)\s+(?:to|toward|for)?\s*(.+)$/
     );
     if (navMatch) {
       const place = navMatch[1].trim().replace(/^the\s+/, '');
 
       // Tab-name short-circuit: "navigate to home" → HomeTab
-      const tabKey = Object.keys(TAB_KEYWORDS).find(k => place === k || place.startsWith(k + ' '));
+      // Only match when the *entire* place string equals a tab keyword.
+      // Prefix matching (place.startsWith(k + ' ')) was causing commands like
+      // "navigate to navigation hospital" to open the NavigationTab instead of
+      // geocoding the destination.
+      const tabKey = Object.keys(TAB_KEYWORDS).find(k => place === k);
       if (tabKey) {
         const entry = TAB_KEYWORDS[tabKey];
         TTSService.speak(entry.phrase);
@@ -117,6 +145,10 @@ const App = () => {
 
     // 2. Bare tab keywords ("open map", "go history", etc.)
     for (const [kw, entry] of Object.entries(TAB_KEYWORDS)) {
+      // Avoid matching "navigation to/for/toward" as bare tab switch to camera screen (NavigationTab)
+      if (kw === 'navigation' && (lowerCommand.includes('navigation to') || lowerCommand.includes('navigation for') || lowerCommand.includes('navigation toward'))) {
+        continue;
+      }
       if (lowerCommand.includes(kw)) {
         console.log('App: Switching to tab', entry.tab);
         navigate('Main', { screen: entry.tab });
@@ -142,7 +174,10 @@ const App = () => {
     <TensorflowProvider>
       <ThemeProvider>
         <NavigationContainer ref={navigationRef}>
-          <AppNavigator />
+          <WalkthroughProvider>
+            <AppNavigator />
+            <WalkthroughOverlay />
+          </WalkthroughProvider>
         </NavigationContainer>
       </ThemeProvider>
     </TensorflowProvider>

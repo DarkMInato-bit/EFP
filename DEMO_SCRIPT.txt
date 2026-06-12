@@ -1,0 +1,87 @@
+EYEFORBLINDPEOPLE - COMPLETE APP DEMO SCRIPT
+=============================================
+
+[OPENING SPLASH SCREEN]
+(App launches with animated logo)
+NARRATOR: "Welcome to Eye For Blind - See Beyond Sight. Empowering your journey with advanced vision assistance."
+
+[INTRO SCREEN]
+(App shows welcome screen with logo and "Get Started" button)
+NARRATOR: "This innovative app uses your smartphone's camera and AI-powered object detection to help visually impaired users navigate safely and independently."
+
+[PERMISSION SCREENS]
+(App shows permission requests)
+NARRATOR: "To provide real-time assistance, the app needs access to your device's location, camera, and microphone. These permissions enable accurate navigation, obstacle detection, and voice command functionality."
+
+[USER AUTHENTICATION]
+(App shows sign-in/sign-up screens)
+NARRATOR: "Users can create an account or sign in to save their navigation history, track progress, and personalize their experience."
+
+[MAIN DASHBOARD/HOME SCREEN]
+(App shows home screen with dashboard)
+NARRATOR: "You're now on the Home Dashboard - your central hub for all app features. From here, you can start the vision assistant, access the guided map, or review your travel history."
+
+NARRATOR (pointing to buttons): "The large, high-contrast buttons make navigation easy: 'Start Assistant' activates real-time object detection and navigation guidance, while 'Guided Map' opens our accessible mapping interface."
+
+[VOICE COMMAND DEMONSTRATION]
+(User taps screen or uses wake word)
+NARRATOR: "The app responds to voice commands for hands-free operation. For example, saying 'Help' provides contextual assistance based on your current screen."
+
+(Speaker says: "Help")
+APP RESPONDS: "You are on the Dashboard. You can say open map, open navigation, open history, or open profile to navigate. Or, ask me to navigate to a destination directly."
+
+NARRATOR: "You can also navigate directly to destinations using natural language."
+
+(Speaker says: "Navigate to Allied Hospital")
+APP RESPONDS: "Finding a route to Allied Hospital."
+(Screen transitions to map view)
+
+[GUIDED MAP SCREEN]
+(App shows map interface)
+NARRATOR: "The Guided Map screen allows you to set destinations through voice commands or by long-pressing on the map. Your current location is automatically detected and used as the starting point."
+
+(Speaker says: "Find Allied Hospital")
+APP RESPONDS: "I heard: Allied Hospital. Searching..."
+(App processes and finds location)
+APP RESPONDS: "Destination set to Allied Hospital. Calculating route."
+(App shows route on map)
+APP RESPONDS: "Route calculated. Distance is 2.5 kilometers."
+
+NARRATOR: "Once you've set your destination, you can start navigation with a single tap or by saying 'Start navigation'."
+
+[NAVIGATION SCREEN - OBJECT DETECTION & GUIDANCE]
+(App shows camera view with navigation interface)
+NARRATOR: "The Navigation Screen activates your device's camera and uses advanced AI to detect obstacles in real-time. The system provides audio guidance and haptic feedback to help you navigate safely."
+
+(Object detection boxes appear on screen around objects)
+APP RESPONDS: "Person ahead, slightly left. Keep moving forward."
+(App provides gentle vibration)
+
+NARRATOR: "The app detects common obstacles like people, vehicles, furniture, and low-hanging branches, providing clear directional guidance: 'Person ahead', 'Car to the right', 'Low branch ahead', etc."
+
+APP RESPONDS: "Turn left in 10 meters. Continue forward."
+(App provides navigation guidance)
+
+NARRATOR: "As you approach your destination, the app provides proximity updates and announces arrival."
+
+APP RESPONDS: "You have arrived at your destination."
+
+[TRAVEL HISTORY SCREEN]
+(App shows history screen with list of trips)
+NARRATOR: "The History Screen automatically logs all your navigation trips, including destination, date, time, and distance traveled. This helps you track your mobility and independence over time."
+
+[PROFILE SCREEN]
+(App shows profile screen)
+NARRATOR: "In your Profile, you can view your account information, navigation statistics, and access settings. Here you can see your total trips and distance covered, edit your profile, manage notifications, and replay the app tutorial if needed."
+
+[WALKTHROUGH/REPLAY FEATURE]
+(User taps "Replay App Tour" in profile)
+NARRATOR: "Need a refresher? The 'Replay App Tour' feature launches an interactive walkthrough that guides you through all screens and features, ensuring you never forget how to use any part of the app."
+
+[CLOSING]
+(App shows various screens in quick montage)
+NARRATOR: "Eye For Blind combines cutting-edge AI, accessible design, and thoughtful features to empower visually impaired users with confidence and independence in their daily journeys. Download today and experience the freedom of seeing beyond sight."
+
+[END SCREEN]
+(App shows logo and tagline)
+NARRATOR: "Eye For Blind - See Beyond Sight"

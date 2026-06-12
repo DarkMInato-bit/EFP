@@ -27,10 +27,11 @@ const BoundingBoxOverlay: React.FC<BoundingBoxOverlayProps> = ({ detections }) =
 
   // Helper to check if a point is inside the trapezoid
   const isInsideTrapezoid = (x: number, y: number) => {
-    if (y < TRAPEZOID.p1.y || y > TRAPEZOID.p3.y) return false;
+    const clampedY = Math.min(y, TRAPEZOID.p3.y);
+    if (clampedY < TRAPEZOID.p1.y) return false;
 
     // Linear interpolation for X bounds at a given Y
-    const t = (y - TRAPEZOID.p1.y) / (TRAPEZOID.p3.y - TRAPEZOID.p1.y);
+    const t = (clampedY - TRAPEZOID.p1.y) / (TRAPEZOID.p3.y - TRAPEZOID.p1.y);
     const minX = TRAPEZOID.p1.x + t * (TRAPEZOID.p4.x - TRAPEZOID.p1.x);
     const maxX = TRAPEZOID.p2.x + t * (TRAPEZOID.p3.x - TRAPEZOID.p2.x);
 

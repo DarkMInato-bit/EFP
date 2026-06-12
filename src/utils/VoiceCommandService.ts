@@ -4,7 +4,7 @@ import BackgroundService from 'react-native-background-actions';
 import TTSService from './TTSService';
 import { DeviceEventEmitter, Platform, PermissionsAndroid } from 'react-native';
 
-const WAKE_WORD = "assistant"; // Vosk is better with lower case single words for wake
+const WAKE_WORD = "aya"; // Vosk is better with lower case single words for wake
 
 class VoiceCommandService {
     private static instance: VoiceCommandService;
@@ -28,6 +28,15 @@ class VoiceCommandService {
     // ms tail catches batched audio that Vosk emits a moment after TTS
     // finishes, which still contains the speaker's tail/echo.
     private iosTtsActiveUntil = 0;
+    private isWalkthroughActive = false;
+
+    public setWalkthroughActive(active: boolean) {
+        this.isWalkthroughActive = active;
+    }
+
+    public getIsWalkthroughActive() {
+        return this.isWalkthroughActive;
+    }
 
     private constructor() {
         if (Platform.OS === 'ios') {
@@ -66,17 +75,18 @@ class VoiceCommandService {
     // Wake-word phrases. ANY of these fires handleWakeWord(). Closed grammar
     // so only these tokens come through during idle listening — everything
     // else gets [unk] and is ignored. Cheap, prevents random transcription.
-    private WAKE_GRAMMAR = ["assistant", "you there", "hey you", "are you there"];
-    private WAKE_PHRASES = ["assistant", "you there", "hey you", "are you there"];
+    private WAKE_GRAMMAR = ["aya", "you there", "hey you", "are you there"];
+    private WAKE_PHRASES = ["aya", "you there", "hey you", "are you there"];
 
     // Grammar used DURING the post-wake command window. Closed list of tab
     // names + common verbs so Vosk reliably recognizes "go to camera",
     // "open history", etc. Closed grammar = high accuracy for these exact
     // words (better than full vocab for short tab names).
     private COMMAND_GRAMMAR = [
-        "go", "to", "the", "open", "show", "take", "me", "find", "search",
+        "go", "to", "the", "open", "show", "take", "me", "find", "search", "navigate",
         "home", "dashboard", "map", "navigation", "camera", "history", "profile",
         "stop", "cancel", "exit", "help",
+        "next", "back", "previous", "continue", "skip", "finish", "done",
         // start/begin/now → "start navigation" / "begin navigation" /
         // "start now" voice command to kick off the route the user already
         // marked on the map (replaces the on-screen Start Navigation button).
@@ -315,7 +325,7 @@ class VoiceCommandService {
             clearTimeout(this.commandTimeout);
             this.commandTimeout = null;
         }
-        TTSService.speak("Yes? I am listening.");
+        TTSService.speak("Yes? I'm listening.");
         DeviceEventEmitter.emit('onWakeWordDetected', {});
     }
 
@@ -398,7 +408,17 @@ class VoiceCommandService {
     }
 
     public async startService() {
-        if (BackgroundService.isRunning()) return;
+        // If a stale background service is running from a previous JS context
+        // (e.g. after a hot reload in dev), stop it first so the task is always
+        // re-registered in the current JS bundle. Without this, the native service
+        // tries to call back with key "VoiceAssistant1" but finds no registered
+        // handler → "No task registered for key VoiceAssistant1" warning.
+        if (BackgroundService.isRunning()) {
+            console.log('Voice Command Service: Stopping stale background service before restart...');
+            await BackgroundService.stop();
+            this.cleanup();
+        }
+
 
         // Check for microphone permission at runtime for Android 14+
         if (Platform && Platform.OS === 'android') {

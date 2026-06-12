@@ -1,4 +1,14 @@
 import SQLite from "react-native-sqlite-2";
+import bcrypt from "bcryptjs";
+
+// Set a random fallback for React Native environments where WebCrypto / Node Crypto is not available
+bcrypt.setRandomFallback((len: number) => {
+  const arr = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    arr[i] = Math.floor(Math.random() * 256);
+  }
+  return Array.from(arr);
+});
 
 const DB_NAME = "eye_for_blind.db";
 const DB_VERSION = "1.0";
@@ -209,16 +219,22 @@ export async function createUser(user: {
   userType?: string | null;
 }): Promise<void> {
   const { fullname, email, password, userType } = user;
+  const hashedPassword = bcrypt.hashSync(password, 10);
 
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         `INSERT INTO users (fullname, email, password, userType)
          VALUES (?, ?, ?, ?);`,
-        [fullname, email, password, userType],
+        [fullname, email, hashedPassword, userType],
         () => resolve(),
         (_, err) => {
-          reject(err);
+          const errMsg = err?.message || '';
+          if (errMsg.includes('UNIQUE constraint failed: users.email') || errMsg.includes('code 2067')) {
+            reject(new Error("This email address is already registered. Please use a different email or sign in."));
+          } else {
+            reject(err);
+          }
           return false;
         }
       );
@@ -337,10 +353,40 @@ export async function validateUser(
   try {
     const user = await findUserByEmail(email);
     if (!user) return null;
-    if (user.password === password) {
+
+    // First try standard bcrypt comparison
+    let isMatch = false;
+    try {
+      isMatch = bcrypt.compareSync(password, user.password);
+    } catch (e) {
+      // bcrypt.compareSync throws if stored password is not a valid hash
+      isMatch = false;
+    }
+
+    if (isMatch) {
       await setSession(email);
       return user;
     }
+
+    // Fallback migration: If the stored password matches plain-text, hash it now!
+    if (user.password === password) {
+      const newHash = bcrypt.hashSync(password, 10);
+      await new Promise<void>((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            `UPDATE users SET password = ? WHERE email = ?;`,
+            [newHash, email],
+            () => resolve(),
+            (_, err) => { reject(err); return false; }
+          );
+        });
+      });
+      // Update local object to reflect the new hash
+      user.password = newHash;
+      await setSession(email);
+      return user;
+    }
+
     return null;
   } catch (err) {
     console.error("validateUser error:", err);
@@ -352,11 +398,12 @@ export async function validateUser(
 // Reset password
 // ───────────────────────────────────────────────
 export function resetPassword(email: string, newPassword: string): Promise<void> {
+  const hashedPassword = bcrypt.hashSync(newPassword, 10);
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         `UPDATE users SET password = ? WHERE email = ?;`,
-        [newPassword, email],
+        [hashedPassword, email],
         (_, res) => {
           if (res.rowsAffected > 0) resolve();
           else reject(new Error("No user found with this email."));
@@ -386,8 +433,9 @@ export function updateUser(
       values.push(updatedData.fullname);
     }
     if (updatedData.password) {
+      const hashedPassword = bcrypt.hashSync(updatedData.password, 10);
       fields.push("password = ?");
-      values.push(updatedData.password);
+      values.push(hashedPassword);
     }
 
     if (fields.length === 0) {

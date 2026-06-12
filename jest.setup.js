@@ -220,3 +220,23 @@ jest.mock('@react-native-voice/voice', () => ({
   addEventListener: jest.fn(),
   removeEventListener: jest.fn(),
 }), { virtual: true });
+
+// Mocks for WalkthroughContext
+jest.mock('./src/context/WalkthroughContext', () => {
+  const React = require('react');
+  return {
+    useWalkthrough: () => ({
+      isWalkthroughActive: false,
+      currentStep: 0,
+      steps: [],
+      startWalkthrough: jest.fn(),
+      nextStep: jest.fn(),
+      prevStep: jest.fn(),
+      skipWalkthrough: jest.fn(),
+      finishWalkthrough: jest.fn(),
+      checkAndTriggerFirstTime: jest.fn(() => Promise.resolve(false)),
+    }),
+    WalkthroughProvider: ({ children }) => children,
+    WalkthroughOverlay: () => null,
+  };
+}, { virtual: true });

@@ -70,7 +70,7 @@ function applyNMS(detections: Detection[]): Detection[] {
       );
       if (overlap > IOU_THRESHOLD) {
         suppressed = true;
-        break; 
+        break;
       }
     }
 
@@ -121,7 +121,7 @@ export function useObjectDetection(
           scale: { width: MODEL_INPUT_SIZE, height: MODEL_INPUT_SIZE },
           rotation: rotation as any, // Use captured constant
           pixelFormat: 'rgb',
-          dataType: 'float32',  
+          dataType: 'float32',
         });
 
         if (resized == null || resized.length === 0) return;
@@ -165,8 +165,8 @@ export function useObjectDetection(
 
           const cx = output[anchor];
           const cy = output[NUM_ANCHORS + anchor];
-          const w  = output[2 * NUM_ANCHORS + anchor];
-          const h  = output[3 * NUM_ANCHORS + anchor];
+          const w = output[2 * NUM_ANCHORS + anchor];
+          const h = output[3 * NUM_ANCHORS + anchor];
 
           if (w <= 0 || h <= 0) continue;
 
@@ -192,7 +192,7 @@ export function useObjectDetection(
         const finalDetections = applyNMS(rawDetections);
 
         detectionsShared.value = finalDetections;
-        if (onDetectionsJS && finalDetections.length > 0) {
+        if (onDetectionsJS) {
           onDetectionsJS(finalDetections);
         }
 
